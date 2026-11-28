@@ -56,11 +56,13 @@ export function $fill(text: string, caret: boolean): void {
 
 /**
  * Replaces the whole content with a text, and clears the undo history: after Send, an undo must not
- * bring back the message that was sent. The history clears after the update has been committed, or the
- * history plugin would save the new empty state as a step.
+ * bring back the message that was sent. The history clears BEFORE the update. The history plugin then
+ * takes the new state as its current state, so the next edit of the user makes an undo step back to it.
+ * A clear after the update would leave no current state, and the next edit would make no step (N1).
  */
 export function resetEditor(editor: LexicalEditor, text: string, caret: boolean): void {
-  editor.update(() => $fill(text, caret), { onUpdate: () => editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined) })
+  editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined)
+  editor.update(() => $fill(text, caret))
 }
 
 /** The text before a point, in the order of the document. A tag counts as no text. */

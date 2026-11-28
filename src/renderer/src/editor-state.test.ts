@@ -159,6 +159,49 @@ describe('resetEditor', () => {
     await settle()
     expect(read(cleared).text).toBe('')
   })
+
+  const sentThen = async (typed: string) => {
+    const editor = editorWith('')
+    registerHistory(editor, createEmptyHistoryState(), 0)
+    type(editor, 'first message')
+    await settle()
+    resetEditor(editor, '', true)
+    await settle()
+    if (typed !== '') {
+      type(editor, typed)
+      await settle()
+    }
+    editor.dispatchCommand(UNDO_COMMAND, undefined)
+    await settle()
+    return read(editor).text
+  }
+
+  it('N1 (a): after Send, an undo gives an empty field and never the sent message', async () => {
+    expect(await sentThen('')).toBe('')
+  })
+
+  it('N1 (b): after Send, text that the user types makes an undo step: an undo gives the empty field', async () => {
+    expect(await sentThen('abc')).toBe('')
+  })
+
+  it('N1 (c): a second edit after Send is one more step: undo, then undo again, stays empty', async () => {
+    const editor = editorWith('')
+    registerHistory(editor, createEmptyHistoryState(), 0)
+    type(editor, 'first message')
+    await settle()
+    resetEditor(editor, '', true)
+    await settle()
+    type(editor, 'ab')
+    await settle()
+    type(editor, 'c')
+    await settle()
+    editor.dispatchCommand(UNDO_COMMAND, undefined)
+    await settle()
+    expect(read(editor).text).toBe('ab')
+    editor.dispatchCommand(UNDO_COMMAND, undefined)
+    await settle()
+    expect(read(editor).text).toBe('')
+  })
 })
 
 describe('F2 and rule 17: the caret steps over the tag', () => {
