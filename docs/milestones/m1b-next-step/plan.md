@@ -1,6 +1,6 @@
 # Milestone m1b-next-step: design and plan
 
-Status: approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS).
+Status: S1 approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS). S2 added on 2026-11-28 from the hand test (user: "Image paste should run now like the next step inside m1b"); S2 is a draft for its design review.
 
 Brief: `brief.md` in this folder.
 
@@ -19,16 +19,18 @@ Brief: `brief.md` in this folder.
 - `sessions.send-message` gets the optional input `nextStep` and the error `next-step-closed`. New command `sessions.dismiss-next-step`. `sessions.list` gets `nextStepBlocked`.
 - `PermissionCard.tsx` becomes one `DecisionCard.tsx` with two sources (permission request, next-step entry). Ctrl+Enter with an empty reply composer presses the primary button.
 - The simulated agent sends `mcp/message` requests and records the start params.
+- S2: the agent port gets images in `prompt` and the image capability. `sessions.send-message` gets `images` and two errors. New contract `sessions.image`. Migration `007-entry-images.sql` (hot item). The `user` entry gets optional image IDs.
 - Decision 0018 records the tool, its auto-allow and the system prompt text. `docs/architecture.md` "Agents" and "Skills and MCP servers" get the change.
 
 ## Stories
 
 | Story | Behavior a person can see | Checks | Depends on |
 |---|---|---|---|
-| S1 Next-step card | Claude asks a decision with a card under its last message. A click sends the label. | N1 to N19, live check | `main` |
+| S1 Next-step card | Claude asks a decision with a card under its last message. A click sends the label. | N1 to N20, live check | `main` |
+| S2 Image paste | The user pastes a screenshot into a composer. It goes to Claude with the message and shows in the transcript. | P1 to P18, live check | S1, finding 1 fix |
 
 - Story spec and mockup: `stories/` in this folder.
-- The coordinator builds S1 itself (user, 2026-11-28). A test author locks the tests first, and a reviewer checks the PR.
+- The coordinator builds S1 and S2 itself (user, 2026-11-28). A test author locks the tests first, and a reviewer checks the PR.
 
 ## Todo
 
@@ -38,12 +40,20 @@ Brief: `brief.md` in this folder.
 - [x] S1 acceptance tests locked (test author)
 - [x] S1 build and PR (#63)
 - [x] S1 review PASS, squash merge (`dd8c86a`)
-- [ ] Hand test of the user
-  - [ ] Finding 1 (2026-11-28): the Claude folder field of the profile dialog is empty. The user wants it filled with the default and editable. Fix PR `fix/m1b-claude-default-folder`:
+- [ ] Hand test of the user (run 1: 2026-11-28; the next-step card passed)
+  - [x] Finding 1 (2026-11-28): the Claude folder field of the profile dialog is empty. The user wants it filled with the default and editable. Fix PR `fix/m1b-claude-default-folder`:
     - The field shows the default Claude folder, `.claude` in the home folder (`os.homedir()`), while the profile has no Claude folder.
     - The default saves as null, so Aether does not set `CLAUDE_CONFIG_DIR`. A picked path equal to the default (without case or a trailing separator) is the default too, and so is a typed one on save. Typing keeps the raw text, so a subfolder of the default can be typed (review finding).
     - Another folder saves as before. "Use default" sets the field back to the default.
     - Browse opens in the folder that the field shows.
     - Accepted gap: no acceptance test locks the field. Unit tests lock the helper (`claude-folder.test.ts`). The hand test and the validator check the dialog.
+  - [x] Finding 1 merged: #64 (`1eba7b3`). Reviewer notes, follow-ups: a re-picked saved default saves null; the folder IPC channels skip the contract registry (before #64 too).
+  - [ ] Finding 2 (2026-11-28): the user cannot paste an image into the composer. Story S2.
+  - [ ] Finding 3 (2026-11-28): the plan widget (m1) does not show. Probe `probe5.mjs`: Claude Code 2.1.331 over ACP has no task-list tool, with and without the m1b start params, on the default model and on Haiku. Not an m1b regression. Root cause not known yet; the user decides where it goes.
+- [ ] S2 design review, user approval
+- [ ] S2 acceptance tests locked (test author)
+- [ ] S2 build and PR
+- [ ] S2 review PASS, squash merge
+- [ ] Hand test run 2 (S2)
 - [ ] Step 7 validation, live check with Claude
 - [ ] Milestone PR to `main`

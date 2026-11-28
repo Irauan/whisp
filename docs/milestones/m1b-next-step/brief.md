@@ -1,10 +1,13 @@
 # Milestone m1b-next-step: brief
 
-Status: approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS).
+Status: approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS). Changed on 2026-11-28 for S2 (image paste, from the hand test); the changes wait for the user's approval in the S2 design review.
 
 Placement: the user said "I want it now ... It should land before the M2" (2026-11-28). This milestone starts from `main` and goes to `main` before `milestone/m2-slash-menu`. M2 and M3 then sync it from `main`.
 
 ## Outcome
+
+S2 (added 2026-11-28): the user can paste an image into a composer, like in the Claude desktop app. It goes to Claude with the message and shows in the transcript. Spec: `stories/s2-image-paste.md`.
+
 
 Claude can ask the user for a decision with a next-step card, like the next-step box of the Claude desktop app (Code tab). The card shows under the last message of the turn: a short recap, one bold question, 1 or 2 buttons and a close button. A click on a button sends its label as the next user message.
 
@@ -68,7 +71,7 @@ Rejected:
 
 ## Acceptance checks
 
-See `stories/s1-next-step-card.md`, "Checks": N1 to N19, and the live check.
+See `stories/s1-next-step-card.md`, "Checks": N1 to N20, and the live check. S2: `stories/s2-image-paste.md`, "Checks": P1 to P18, and the live check.
 
 ## Non-goals
 
@@ -80,7 +83,7 @@ See `stories/s1-next-step-card.md`, "Checks": N1 to N19, and the live check.
 ## Constraints
 
 - No new library. The MCP methods are three handwritten handlers.
-- No migration. One new entry kind (hot item).
+- S1: no migration, one new entry kind (hot item). S2: one migration, `007-entry-images.sql`, and an optional field of the `user` entry (hot item). M3 renumbers its planned `007-session-effort`.
 - One process per session stays (decision 0006).
 
 ## Decisions
@@ -109,4 +112,4 @@ None yet. The design review lists them.
 
 ## Budget
 
-10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
+10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used before S2: 7 (design review 2, test author 1, reviewer 1 for S1; reviewer 2 for the fix #64). Proposed for S2 (user approval): raise to 15, for S2 design review 2, test author 1, reviewer 2, and the validator and the M2-sync test-author run of the original budget. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
