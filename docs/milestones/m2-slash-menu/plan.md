@@ -70,15 +70,16 @@ Each spec lists its open choices with a recommendation. Design review run 1 (202
 - [x] Step 2: specs and mockups for S1, S2, S3 and S4 in `stories/`.
 - [x] Step 2: design review run 1 (FAIL, 2026-11-28). Specs revised; the user answered four hot items.
 - [x] User approves the design review (2026-11-28).
-- [ ] Coordinator reads the files and lists what it cannot answer. User answers.
-- [ ] Coordinator creates `milestone/m2-slash-menu` from `milestone/m1-chat`.
-- [ ] Sync `milestone/m1-chat` after M1 S10 and S11 merge.
+- [x] Coordinator reads the files and lists what it cannot answer. User answers.
+- [x] Coordinator creates `milestone/m2-slash-menu` from `milestone/m1-chat`.
+- [x] Sync `milestone/m1-chat` after M1 S10 and S11 merge.
 - [ ] S1 Slash menu in a running session.
 - [ ] Demo of the walking skeleton to the user, after the S1 merge.
 - [ ] S2 Agent starts when a session opens, with decision 0015.
 - [ ] S3 Draft agent on the "New session" page.
 - [ ] S4 File list for `@`.
 - [ ] Sync `milestone/m1-chat` after each later M1 merge.
+- [ ] Hand test by the user on the milestone head, before step 7 (process rule of 2026-11-28).
 - [ ] Step 7: milestone validation, with the live checks.
 - [ ] User merges M1 to `main`. Then the M2 milestone PR opens.
 - [ ] Step 8: user acceptance.
