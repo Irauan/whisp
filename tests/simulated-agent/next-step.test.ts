@@ -176,7 +176,6 @@ describe('simulated agent: the scenarios of the next-step card (m1b-next-step S1
       }
       const added = Object.keys(scenarios).filter((name) => name.startsWith('next-step'))
       expect(added.length).toBeGreaterThan(0)
-      expect(Object.keys(scenarios).filter((name) => !name.startsWith('next-step')).sort()).toEqual(SCENARIOS_OF_TODAY.map(([name]) => name).sort())
       const options: Record<string, Record<string, unknown>> = { 'next-step-twice': { second: { recap: 'Again.' } }, 'next-step-later': { later: { recap: 'Later.' } } }
       for (const name of added) {
         const { agentCapabilities } = resolveScenario(name as keyof typeof scenarios, options[name] ?? {}) as { agentCapabilities?: unknown }

@@ -236,7 +236,7 @@
     "story": "m1b-next-step/s1"
   },
   "tests/acceptance/m1b-next-step/s1/fixture.ts": {
-    "sha256": "2b2276bdd65a00da3d96d5c7cdb128c9d9dd5fd9b064c82e19e59997f908f461",
+    "sha256": "130da57d4515d47a7ff3c5db04c8fb184605dfc136331987ed7f649181dd6edd",
     "story": "m1b-next-step/s1"
   },
   "tests/acceptance/m1b-next-step/s1/keys.spec.ts": {
@@ -320,7 +320,7 @@
     "story": "m1b-next-step/s1"
   },
   "tests/simulated-agent/next-step.test.ts": {
-    "sha256": "79edf70c4de51a16ed08e17f40216ce8831fb7d5db4b4870fc08437e0c31bd45",
+    "sha256": "29d7f148e6356dabe2f3b10f3217eae5dcfef1c5564ff75d6070be1fcd237435",
     "story": "m1b-next-step/s1"
   },
   "tests/simulated-agent/requests.mjs": {

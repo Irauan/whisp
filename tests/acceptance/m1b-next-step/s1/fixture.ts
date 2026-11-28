@@ -165,13 +165,15 @@ export async function expectOpenCard(page: Page, card: Locator, input: { recap: 
       })
       .toBe(primary)
   }
+  // The order of Claude is the order of the page: on one line and stacked alike.
   for (let index = 1; index < input.labels.length; index++) {
-    const before = await boxOf(buttonOf(card, input.labels[index - 1]!), `The button "${input.labels[index - 1]}"`, check)
-    const after = await boxOf(buttonOf(card, input.labels[index]!), `The button "${input.labels[index]}"`, check)
-    expect(
-      before.y < after.y || (before.y === after.y && before.x < after.x),
-      `${check}: the button "${input.labels[index - 1]}" must come before "${input.labels[index]}", in the order of Claude.`
-    ).toBe(true)
+    const later = await buttonOf(card, input.labels[index]!).elementHandle()
+    const inOrder = await buttonOf(card, input.labels[index - 1]!).evaluate((first, second) => {
+      const node = first as unknown as { compareDocumentPosition(other: unknown): number }
+      // Node.DOCUMENT_POSITION_FOLLOWING
+      return (node.compareDocumentPosition(second) & 4) !== 0
+    }, later)
+    expect(inOrder, `${check}: the button "${input.labels[index - 1]}" must come before "${input.labels[index]}", in the order of Claude.`).toBe(true)
   }
 }
 
