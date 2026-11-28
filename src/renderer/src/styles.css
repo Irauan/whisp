@@ -1286,7 +1286,9 @@ dialog.image-dialog {
   display: grid;
   gap: 4px;
   min-width: 0;
-  margin-left: 16px;
+  margin: 4px 0 0 16px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
 }
 
 .tool-group-body[hidden] {

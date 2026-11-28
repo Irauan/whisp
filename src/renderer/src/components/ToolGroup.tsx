@@ -58,7 +58,7 @@ function ToolRow({ call }: { call: ToolCall }) {
       </div>
       {expandable && open && (
         <div className="tool-details">
-          {label !== entry.title && <pre className="tool-command">{entry.title}</pre>}
+          <pre className="tool-command">{entry.title}</pre>
           {entry.output !== undefined && entry.output !== '' && <pre className={`tool-output ${entry.status === 'failed' ? 'tool-output-failed' : ''}`}>{entry.output}</pre>}
         </div>
       )}
