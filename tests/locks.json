@@ -96,7 +96,7 @@
     "story": "m1-chat/s4"
   },
   "tests/acceptance/m1-chat/s4/fixture.ts": {
-    "sha256": "2a8bb2ba1d4af4f433ec2cb187081e9e16f8f349daa12a588896871eac41f367",
+    "sha256": "e38e46e72d63375e187b06daa631b47e65657298b6bac89d811f67ba6439ff25",
     "story": "m1-chat/s4"
   },
   "tests/acceptance/m1-chat/s4/mode.spec.ts": {
@@ -200,7 +200,7 @@
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/frame.spec.ts": {
-    "sha256": "78dfe135064e90b18d554733047442a31decbc1aa646ef7781ddc70f7b693cc7",
+    "sha256": "1241955603eeb3e1603a7d6011dc7b85122af63c11ee4069cfd33e7a3ebd8a38",
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/frame.ts": {
