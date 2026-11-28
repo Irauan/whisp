@@ -3,6 +3,9 @@
 // - the locked paths: tests/acceptance/**, tests/simulated-agent/** and tests/locks.json
 // - the files that make the lock and the guard: scripts/check-lock.mjs, scripts/hooks/**,
 //   .github/workflows/**, .claude/agents/** and .claude/settings.json
+// - the acceptance evidence and the files that write and check it (decision 0017):
+//   tests/evidence/**, scripts/acceptance-evidence.mjs, scripts/evidence-reporter.mjs,
+//   scripts/acceptance-scope.mjs and .github/allowed_signers
 // - the real Aether data folder: %APPDATA%\aether\** (and AETHER_DATA_DIR when it is set)
 //
 // A change of .github/workflows/ci.yml stays an accepted gap: the builder cannot edit it
@@ -35,6 +38,7 @@ const GUARDED_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
 const PROTECTED_FOLDERS = [
   ['tests', 'acceptance'],
   ['tests', 'simulated-agent'],
+  ['tests', 'evidence'],
   ['scripts', 'hooks'],
   ['.github', 'workflows'],
   ['.claude', 'agents']
@@ -42,6 +46,10 @@ const PROTECTED_FOLDERS = [
 const PROTECTED_FILES = [
   ['tests', 'locks.json'],
   ['scripts', 'check-lock.mjs'],
+  ['scripts', 'acceptance-evidence.mjs'],
+  ['scripts', 'evidence-reporter.mjs'],
+  ['scripts', 'acceptance-scope.mjs'],
+  ['.github', 'allowed_signers'],
   ['.claude', 'settings.json']
 ]
 
