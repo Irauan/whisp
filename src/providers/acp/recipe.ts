@@ -27,6 +27,21 @@ export interface Launch {
 }
 
 /**
+ * What only the agent knows about the tool `next_step` of Aether (decision 0017). A recipe that has it
+ * lets Aether declare its MCP server to an agent with the capabilities. A recipe without it declares none.
+ */
+export interface NextStepRecipe {
+  /** The full name of the tool in this agent, for example `mcp__aether__next_step`. */
+  toolName: string
+  /** The `_meta` of the tool in its list, for example `anthropic/alwaysLoad`. */
+  toolMeta: Record<string, unknown>
+  /** The `_meta` of each start request (new, resume and load): the rule that allows the tool without a permission request. */
+  sessionMeta: Record<string, unknown>
+  /** The full name of the tool that the `_meta` of a tool update of the agent names, or null when it names none. */
+  toolNameOf(meta: unknown): string | null
+}
+
+/**
  * What `providers/acp` needs to know about one agent: how to start it and how it names things.
  * `providers/claude-code` is the recipe of Claude Code. The composition root connects both.
  */
@@ -46,4 +61,6 @@ export interface AcpRecipe {
   formFacts(form: FormShape): FormFacts
   /** The message for a missing sign-in, with the sign-in steps of these settings. */
   notSignedIn(settings: Readonly<Record<string, unknown>>): string
+  /** The tool `next_step` of Aether, for an agent that can serve it. Absent: no server is declared. */
+  nextStep?: NextStepRecipe
 }

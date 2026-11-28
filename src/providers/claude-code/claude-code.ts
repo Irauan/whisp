@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { MODES, type Mode } from '../../building-blocks/mode'
 import { err, ok, type Result } from '../../building-blocks/result'
-import type { AcpRecipe, FormFacts, FormShape, Launch } from '../acp/recipe'
+import { SERVER_NAME, TOOL_NAME } from '../acp/next-step-tool'
+import type { AcpRecipe, FormFacts, FormShape, Launch, NextStepRecipe } from '../acp/recipe'
 
 /** The permission mode of Claude for each mode of the port (decision 0012). */
 export const CLAUDE_MODES: Record<Mode, string> = {
@@ -117,6 +118,30 @@ export function claudeFormFacts(form: FormShape): FormFacts {
   return { recommended: null, keepsText: false, completes: {} }
 }
 
+/** The full name of the tool of Aether in Claude Code: `mcp__<server>__<tool>`. */
+export const NEXT_STEP_TOOL = `mcp__${SERVER_NAME}__${TOOL_NAME}`
+
+/** The key of the `_meta` of a tool update, where the adapter names the tool. */
+const NAMED_BY = 'claudeCode'
+
+/**
+ * The tool `next_step` of Aether in Claude Code (decision 0017). Claude never asks a permission for the
+ * rule `allowedTools`, which names exactly this tool, never a wildcard. `anthropic/alwaysLoad` keeps the
+ * tool out of the tool search, so Claude always has it.
+ */
+export const claudeNextStep: NextStepRecipe = {
+  toolName: NEXT_STEP_TOOL,
+  toolMeta: { 'anthropic/alwaysLoad': true },
+  sessionMeta: { [NAMED_BY]: { options: { allowedTools: [NEXT_STEP_TOOL] } } },
+  toolNameOf(meta) {
+    if (typeof meta !== 'object' || meta === null) return null
+    const named = (meta as Record<string, unknown>)[NAMED_BY]
+    if (typeof named !== 'object' || named === null) return null
+    const name = (named as Record<string, unknown>).toolName
+    return typeof name === 'string' ? name : null
+  }
+}
+
 /** The launch recipe of Claude Code (decision 0006, 0012). */
 export function claudeCodeRecipe(options: ClaudeCodeOptions = {}): AcpRecipe {
   return {
@@ -138,6 +163,7 @@ export function claudeCodeRecipe(options: ClaudeCodeOptions = {}): AcpRecipe {
     modeId: (mode) => CLAUDE_MODES[mode],
     modeOf: (id) => MODES.find((mode) => CLAUDE_MODES[mode] === id) ?? null,
     formFacts: claudeFormFacts,
-    notSignedIn: signInSteps
+    notSignedIn: signInSteps,
+    nextStep: claudeNextStep
   }
 }
