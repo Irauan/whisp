@@ -5,7 +5,8 @@
 // `noAuto`: the models that cannot use the permission mode `auto` (see the scenario `no-auto`), and
 // `exitGate`: a gate that the agent waits at after the client closes its stdin, before it ends
 // (see the scenario `slow-exit`), and `agentCapabilities`: the capabilities that `initialize`
-// advertises instead of the ones of every scenario of today (see the scenarios `next-step…`).
+// advertises instead of the ones of every scenario of today (see the scenarios `next-step…` and
+// `image…`).
 //
 //   { do: 'gate', name }                          wait until the test opens the gate `name`
 //   { do: 'say', text }                           stream a chunk of the reply
@@ -59,6 +60,24 @@ export const NEXT_STEP_INPUT = {
 
 /** A call of the tool `next_step` (see `mcp.mjs`). `id` is the toolCallId. */
 const nextStep = (id, input, session) => ({ do: 'next-step', id, input, ...(session ? { session } : {}) })
+
+// Added for story S2 of milestone m1b-next-step (image paste). Only the scenarios `image…` advertise
+// `promptCapabilities.image`. Every other scenario keeps its capabilities. Each repeats the
+// `sessionCapabilities` of its base (`resume` and `additionalDirectories`), so a session resumes as
+// today (spec, "Locked tests").
+
+/** The capabilities of today with images in a prompt (`promptCapabilities.image`), as Claude Code reports them. */
+export const IMAGE_CAPABILITIES = {
+  promptCapabilities: { image: true },
+  sessionCapabilities: { resume: {}, additionalDirectories: {} }
+}
+
+/** The capabilities of the next-step card (`NEXT_STEP_CAPABILITIES`) with images in a prompt. */
+export const IMAGE_NEXT_STEP_CAPABILITIES = {
+  promptCapabilities: { image: true },
+  mcpCapabilities: { acp: true },
+  sessionCapabilities: { resume: {}, additionalDirectories: {}, systemPrompt: {} }
+}
 
 /** A scenario with the capabilities of the next-step card. */
 const withNextStep = (prompt, { initialize = [], load = false } = {}) => ({
@@ -231,7 +250,33 @@ export const scenarios = {
 
   // Takes the steps from the options, as `steps` does, with the capabilities of the next-step card.
   // With `load`, the agent loads a session and cannot resume one (`LOAD_ONLY_CAPABILITIES`).
-  'next-step-steps': ({ initialize = [], prompt = [], load = false } = {}) => withNextStep(prompt, { initialize, load })
+  'next-step-steps': ({ initialize = [], prompt = [], load = false } = {}) => withNextStep(prompt, { initialize, load }),
+
+  // The scenarios below were added for story S2 of milestone m1b-next-step (image paste). Each
+  // advertises `promptCapabilities.image`, so Aether sends the pasted images as ACP `image` blocks.
+  // The agent reports each `session/prompt` with its `params.prompt`, as in every scenario.
+
+  // Streams a reply, as `text` does, with `IMAGE_CAPABILITIES`.
+  image: ({ chunks = ['Hel', 'lo'], gate } = {}) => ({
+    initialize: [],
+    prompt: [...(gate ? [gateStep(gate)] : []), ...chunks.map(say)],
+    agentCapabilities: IMAGE_CAPABILITIES
+  }),
+
+  // Takes the steps from the options, as `steps` does, with `IMAGE_CAPABILITIES`. With `nextStep`, it
+  // has `IMAGE_NEXT_STEP_CAPABILITIES` instead.
+  'image-steps': ({ initialize = [], prompt = [], nextStep: card = false } = {}) => ({
+    initialize,
+    prompt,
+    agentCapabilities: card ? IMAGE_NEXT_STEP_CAPABILITIES : IMAGE_CAPABILITIES
+  }),
+
+  // Calls `next_step` with `input`, then replies, as `next-step` does, with `IMAGE_NEXT_STEP_CAPABILITIES`.
+  'image-next-step': ({ input = NEXT_STEP_INPUT, reply = 'Done.' } = {}) => ({
+    initialize: [],
+    prompt: [nextStep('next-1', input), say(reply)],
+    agentCapabilities: IMAGE_NEXT_STEP_CAPABILITIES
+  })
 }
 
 /** Returns `{ initialize, prompt }`, and `noAuto`, `exitGate` and `agentCapabilities` when the scenario has them, for a scenario name and its options. */

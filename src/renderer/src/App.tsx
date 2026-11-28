@@ -22,10 +22,12 @@ import { SESSIONS_CHANGED, sessionEventSchema } from '../../features/sessions/op
 import { sendMessage } from '../../features/sessions/send-message/send-message.contract'
 import { setViewing } from '../../features/sessions/set-viewing/set-viewing.contract'
 import type { SessionSettings } from '../../shared/model'
+import { problemOfFirstSend } from './first-send'
 import { invokeContract } from './invoke'
 import { useNavigation, type View } from './navigation'
 import { applySidebarEvent, replaySidebarEvents } from './sidebar-state'
 import type { SessionEvent } from './session-view'
+import type { MessageImage } from './useComposerImages'
 import { useProfiles, type SessionView } from './useProfiles'
 import { useQuestions } from './useQuestions'
 
@@ -181,7 +183,7 @@ export function App() {
     return message
   }
 
-  const startSession = (profileId: string) => async (prompt: string, settings: SessionSettings) => {
+  const startSession = (profileId: string) => async (prompt: string, settings: SessionSettings, images: MessageImage[]) => {
     const created = await createSession({
       profileId,
       prompt,
@@ -193,9 +195,10 @@ export function App() {
     if ('message' in created) return created.message
     // Flow 2: the session window opens, and the prompt goes as the first message. The session exists
     // already, so a refusal leaves a draft with its prompt. The window of the draft shows it.
-    const sent = await invokeContract(sendMessage, { id: created.id, text: prompt })
+    // The images go with the first message. A refusal leaves the draft with its prompt and without its images.
+    const sent = await invokeContract(sendMessage, { id: created.id, text: prompt, ...(images.length > 0 ? { images } : {}) })
     go({ kind: 'session', sessionId: created.id })
-    setProblem(sent.ok ? null : sent.error.message)
+    setProblem(problemOfFirstSend(sent, images.length))
     return null
   }
 

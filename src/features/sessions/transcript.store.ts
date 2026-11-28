@@ -23,7 +23,7 @@ import {
   type TextKind
 } from './entry'
 import type { AgentUpdate } from '../../building-blocks/agent.port'
-import type { SessionStore } from './session.store'
+import type { SessionStore, StoredImage } from './session.store'
 
 /** The next-step card that a call of Claude gave in a turn that runs. It becomes an entry at the end of the turn. */
 export type PendingNextStep = Extract<AgentUpdate, { type: 'next-step' }>
@@ -241,6 +241,26 @@ export class Transcript {
     this.flush(sessionId)
     const view: EntryView = { id: this.ids.next(), entry }
     this.store.insertEntry(sessionId, view, this.takePosition(sessionId), this.clock.now().toISOString())
+    this.emit(sessionId, { type: 'entry-added', entry: view })
+    return view
+  }
+
+  /**
+   * Adds a message of the user after the last entry. With images, the entry names them by ID and the store saves the
+   * entry and its images in one transaction (story S2 of m1b-next-step). The event carries the IDs only: the bytes
+   * come from `sessions.image`. Without images, it is `addEntry` with a plain `user` entry.
+   */
+  addUserMessage(sessionId: string, text: string, images: readonly Omit<StoredImage, 'id'>[]): EntryView | null {
+    if (images.length === 0) return this.addEntry(sessionId, { kind: 'user', text })
+    if (this.gone.has(sessionId)) return null
+    this.flush(sessionId)
+    const id = this.ids.next()
+    const saved: StoredImage[] = images.map((image) => ({ ...image, id: this.ids.next() }))
+    const view: EntryView = {
+      id,
+      entry: { kind: 'user', text, images: saved.map(({ id, mimeType }) => ({ id, mimeType })) }
+    }
+    this.store.insertEntryWithImages(sessionId, view, this.takePosition(sessionId), this.clock.now().toISOString(), saved)
     this.emit(sessionId, { type: 'entry-added', entry: view })
     return view
   }

@@ -19,6 +19,10 @@ class FakeProcess implements AgentProcess {
   closes = 0
   readonly end = deferred()
 
+  capabilities(): ReturnType<AgentProcess['capabilities']> {
+    return { images: false }
+  }
+
   prompt(): ReturnType<AgentProcess['prompt']> {
     return Promise.resolve(ok('end_turn' as const))
   }

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "fingerprint": "95fe559ab113eae8982094ef5cc103b8af8616710ae136bd4c07ffdcf3982eaa",
+  "commit": "7269bbd6f6c4c15b71d0feba0b7189781560009c",
+  "branch": "story/m1b-s2-image-paste",
+  "scope": {
+    "all": false,
+    "folders": [
+      "tests/acceptance/m1b-next-step/s2"
+    ]
+  },
+  "startedAt": "2026-11-28T22:58:55.926Z",
+  "endedAt": "2026-11-28T23:00:05.426Z",
+  "node": "v24.22.3",
+  "playwright": "1.65.1",
+  "os": "win32 x64",
+  "tests": [
+    {
+      "id": "m1b-next-step/s2/capability.spec.ts › P10a and P10b: an agent without the image capability › P10a: a live agent without promptCapabilities.image: Send shows \"This agent does not accept images.\", adds no user entry, and the composer keeps the text and the thumbnail",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 6280
+    },
+    {
+      "id": "m1b-next-step/s2/capability.spec.ts › P10a and P10b: an agent without the image capability › P10b: the first message of a draft with a file attachment, an image and \"Hi\", to an agent without promptCapabilities.image: the user entry keeps the image, the agent gets \"Hi\" and the link without the image, and the notice says the images were not sent",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 5352
+    },
+    {
+      "id": "m1b-next-step/s2/card.spec.ts › P11 and P12: images and the next-step card › P11: with an open card, one thumbnail and no text, Ctrl+Enter sends the image as a message, and the card closes with \"Not answered: you sent another message.\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4863
+    },
+    {
+      "id": "m1b-next-step/s2/card.spec.ts › P11 and P12: images and the next-step card › P12: with an open card and one thumbnail, a click on a card button sends the label without the image, and the thumbnail stays",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4458
+    },
+    {
+      "id": "m1b-next-step/s2/composer.spec.ts › P1, P3, P4, P5, P6, P19 and P24: the paste into the reply composer › P1: a paste with one PNG file and no text adds one thumbnail above the text; the text does not change",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3490
+    },
+    {
+      "id": "m1b-next-step/s2/composer.spec.ts › P1, P3, P4, P5, P6, P19 and P24: the paste into the reply composer › P19: a paste of a PNG of 10,485,761 bytes adds no thumbnail and shows \"image.png is larger than 10 MB.\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3698
+    },
+    {
+      "id": "m1b-next-step/s2/composer.spec.ts › P1, P3, P4, P5, P6, P19 and P24: the paste into the reply composer › P24: the error line goes away at a click on its ×, at the next paste, and at the next send",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3396
+    },
+    {
+      "id": "m1b-next-step/s2/composer.spec.ts › P1, P3, P4, P5, P6, P19 and P24: the paste into the reply composer › P3: a paste with plain text and a PNG file adds no thumbnail and does not prevent the default, so the text pastes",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3458
+    },
+    {
+      "id": "m1b-next-step/s2/composer.spec.ts › P1, P3, P4, P5, P6, P19 and P24: the paste into the reply composer › P4: a paste with one SVG file adds no thumbnail and shows \"Aether can add only PNG, JPEG, GIF and WebP images.\" under the box",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4025
+    },
+    {
+      "id": "m1b-next-step/s2/composer.spec.ts › P1, P3, P4, P5, P6, P19 and P24: the paste into the reply composer › P5: with 9 thumbnails, a paste with 2 PNG files gives 10 thumbnails and the line \"A message can have at most 10 images.\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3245
+    },
+    {
+      "id": "m1b-next-step/s2/composer.spec.ts › P1, P3, P4, P5, P6, P19 and P24: the paste into the reply composer › P6: with two thumbnails, a click on \"Remove image 1\" leaves one thumbnail, the second image",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3277
+    },
+    {
+      "id": "m1b-next-step/s2/send.spec.ts › P2, P7, P8, P9, P20 and P22: a message with images › P2: the message \"What is this?\" with one PNG reaches the agent as a text block and one image block, and the user entry shows the thumbnail above the text",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3853
+    },
+    {
+      "id": "m1b-next-step/s2/send.spec.ts › P2, P7, P8, P9, P20 and P22: a message with images › P20: a file that says PNG and has other bytes: Send shows \"Image 1 is not a valid PNG, JPEG, GIF or WebP image.\" and the composer keeps the text and the thumbnail",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3100
+    },
+    {
+      "id": "m1b-next-step/s2/send.spec.ts › P2, P7, P8, P9, P20 and P22: a message with images › P22: \"Look\" and one thumbnail in the composer of a new session: the session window opens, the user entry shows the thumbnail and \"Look\", and the agent gets the text and the image",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3173
+    },
+    {
+      "id": "m1b-next-step/s2/send.spec.ts › P2, P7, P8, P9, P20 and P22: a message with images › P7: one thumbnail and no text in the reply composer: Send sends only the image block, and the user entry shows only the thumbnail",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3321
+    },
+    {
+      "id": "m1b-next-step/s2/send.spec.ts › P2, P7, P8, P9, P20 and P22: a message with images › P8: one thumbnail and no text in the composer of a new session: \"Start session\" is disabled",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1610
+    },
+    {
+      "id": "m1b-next-step/s2/send.spec.ts › P2, P7, P8, P9, P20 and P22: a message with images › P9: after a restart of Aether the user entry shows its thumbnail; a click opens the dialog \"Image 1\", and Escape closes it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4147
+    }
+  ]
+}

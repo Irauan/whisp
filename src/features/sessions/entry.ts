@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { AgentUpdate } from '../../building-blocks/agent.port'
+import { IMAGE_TYPES } from '../../building-blocks/image'
 import { MODE_LABELS, MODES, type Mode } from '../../building-blocks/mode'
 
 /** The states of a tool call (ACP names them the same way). */
@@ -30,7 +31,14 @@ export type NextStepOutcome = (typeof NEXT_STEP_OUTCOMES)[number]
  * this JSON, and the main process validates it on every write and every read.
  */
 export const entrySchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('user'), text: z.string() }),
+  // A user message. `images` names the pasted images of the message by ID, in the order of the thumbnails (story S2
+  // of m1b-next-step). The bytes live in `entry_images`, and only `sessions.image` returns them. An entry
+  // without images keeps the old shape, so the old rows parse.
+  z.strictObject({
+    kind: z.literal('user'),
+    text: z.string(),
+    images: z.array(z.strictObject({ id: z.string().min(1), mimeType: z.enum(IMAGE_TYPES) })).min(1).max(10).optional()
+  }),
   z.strictObject({ kind: z.literal('agent'), text: z.string() }),
   z.strictObject({ kind: z.literal('thought'), text: z.string() }),
   z.strictObject({

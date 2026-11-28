@@ -421,3 +421,45 @@ describe('Transcript: the unread mark and the live state of the list (S11)', () 
     expect(transcript.revisionOf('s1')).toBe(0)
   })
 })
+
+describe('Transcript: a user message with images (S2 of m1b-next-step)', () => {
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 7])
+  const gif = new Uint8Array([71, 73, 70, 56, 57, 97, 1])
+
+  it('saves the entry with the IDs of its images and the images in one step, and tells the renderer the IDs only', () => {
+    const { store, events, transcript } = setup()
+    const view = transcript.addUserMessage('s1', 'Look', [
+      { mimeType: 'image/png', bytes: png },
+      { mimeType: 'image/gif', bytes: gif }
+    ])
+    expect(view).toEqual({ id: 'e1', entry: { kind: 'user', text: 'Look', images: [{ id: 'e2', mimeType: 'image/png' }, { id: 'e3', mimeType: 'image/gif' }] } })
+    expect(store.entriesOf('s1')).toEqual([view])
+    expect(store.imageOf('e2')).toEqual({ mimeType: 'image/png', bytes: png })
+    expect(store.imageOf('e3')).toEqual({ mimeType: 'image/gif', bytes: gif })
+    expect(events).toEqual([{ sessionId: 's1', revision: 1, change: { type: 'entry-added', entry: view } }])
+    expect(JSON.stringify(events)).not.toContain('iVBOR')
+  })
+
+  it('adds a message without images as the plain user entry of today', () => {
+    const { store, transcript } = setup()
+    transcript.addUserMessage('s1', 'Hi', [])
+    expect(store.entriesOf('s1')).toEqual([{ id: 'e1', entry: { kind: 'user', text: 'Hi' } }])
+  })
+
+  it('adds an image-only message with an empty text', () => {
+    const { store, transcript } = setup()
+    transcript.addUserMessage('s1', '', [{ mimeType: 'image/png', bytes: png }])
+    expect(store.entriesOf('s1')).toEqual([{ id: 'e1', entry: { kind: 'user', text: '', images: [{ id: 'e2', mimeType: 'image/png' }] } }])
+  })
+
+  it('closes the open text first, so the order stays, and saves nothing for a session that was forgotten', () => {
+    const { store, transcript } = setup()
+    transcript.addText('s1', 'agent', 'Earlier reply')
+    transcript.addUserMessage('s1', 'Look', [{ mimeType: 'image/png', bytes: png }])
+    expect(store.entriesOf('s1').map((view) => view.entry.kind)).toEqual(['agent', 'user'])
+    transcript.forget('s1')
+    expect(transcript.addUserMessage('s1', 'Again', [{ mimeType: 'image/png', bytes: png }])).toBeNull()
+    expect(store.entriesOf('s1')).toHaveLength(2)
+  })
+})
+

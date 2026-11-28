@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '../../building-blocks/database'
 import { MIGRATIONS } from '../../building-blocks/migrations'
+import type { EntryView } from './entry'
 import { SessionStore } from './session.store'
 
 function setup(): { database: Database; store: SessionStore } {
@@ -364,5 +365,81 @@ describe('SessionStore: the folders and the unread mark (S11)', () => {
     store.insert(session('d1', 'p1', 'C:\\Work\\One', '2026-02-01'))
     store.insert(session('d2', 'p1', 'C:\\Work\\Two', '2026-02-02'))
     expect(database.prepare("SELECT count(*) AS n FROM folders WHERE profile_id = 'p1' AND path IN (?, ?)").get('C:\\Work\\One', 'C:\\Work\\Two')).toEqual({ n: 2 })
+  })
+})
+
+describe('SessionStore: the images of a user entry (S2 of m1b-next-step)', () => {
+  const BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+  const entry = (text = 'Look'): EntryView => ({
+    id: 'e1',
+    entry: { kind: 'user', text, images: [{ id: 'i1', mimeType: 'image/png' }, { id: 'i2', mimeType: 'image/gif' }] }
+  })
+  const images = [
+    { id: 'i1', mimeType: 'image/png' as const, bytes: BYTES },
+    { id: 'i2', mimeType: 'image/gif' as const, bytes: new Uint8Array([71, 73, 70, 56, 57, 97]) }
+  ]
+
+  it('saves the entry and its images, and gives them back by ID with the bytes', () => {
+    const { store } = setup()
+    store.insertEntryWithImages('s1', entry(), 0, '2026-01-02', images)
+    expect(store.entriesOf('s1')).toEqual([entry()])
+    expect(store.imageOf('i1')).toEqual({ mimeType: 'image/png', bytes: BYTES })
+    expect(store.imageOf('i2')?.mimeType).toBe('image/gif')
+    expect(store.imageOf('missing')).toBeNull()
+  })
+
+  it('keeps the order of the thumbnails in the position column', () => {
+    const { database, store } = setup()
+    store.insertEntryWithImages('s1', entry(), 0, '2026-01-02', images)
+    expect(database.prepare('SELECT id, position FROM entry_images ORDER BY position').all().map((row) => ({ ...row }))).toEqual([
+      { id: 'i1', position: 0 },
+      { id: 'i2', position: 1 }
+    ])
+  })
+
+  it('saves nothing when one image fails: the entry and its images are one transaction', () => {
+    const { database, store } = setup()
+    store.insertEntryWithImages('s2', { id: 'e0', entry: { kind: 'user', text: 'Earlier', images: [{ id: 'i2', mimeType: 'image/png' }] } }, 0, '2026-01-02', [
+      { id: 'i2', mimeType: 'image/png', bytes: BYTES }
+    ])
+    // The second image has the ID of an image that exists: the insert fails after the entry and the first image went in.
+    expect(() => store.insertEntryWithImages('s1', entry(), 0, '2026-01-02', images)).toThrow()
+    expect(store.entriesOf('s1')).toEqual([])
+    expect(store.imageOf('i1')).toBeNull()
+    expect(database.prepare('SELECT count(*) AS total FROM entry_images').get()).toMatchObject({ total: 1 })
+  })
+
+  it('refuses an entry whose image IDs differ from the images that it saves', () => {
+    const { store } = setup()
+    expect(() => store.insertEntryWithImages('s1', entry(), 0, '2026-01-02', [images[0]!])).toThrow()
+    expect(() => store.insertEntryWithImages('s1', { id: 'e2', entry: { kind: 'agent', text: 'x' } }, 0, '2026-01-02', images)).toThrow()
+    expect(store.entriesOf('s1')).toEqual([])
+  })
+
+  it('deletes the images of a session with the session (P15)', () => {
+    const { database, store } = setup()
+    store.insertEntryWithImages('s1', entry(), 0, '2026-01-02', images)
+    store.insertEntryWithImages('s2', { id: 'e9', entry: { kind: 'user', text: '', images: [{ id: 'i9', mimeType: 'image/png' }] } }, 0, '2026-01-02', [
+      { id: 'i9', mimeType: 'image/png', bytes: BYTES }
+    ])
+    expect(store.remove('s1')).toBe(true)
+    expect(database.prepare('SELECT id FROM entry_images').all().map((row) => ({ ...row }))).toEqual([{ id: 'i9' }])
+    expect(store.imageOf('i1')).toBeNull()
+  })
+
+  it('has a strict table: text where the bytes go, and a second image at one position, are refused', () => {
+    const { database, store } = setup()
+    store.insertEntryWithImages('s1', entry(), 0, '2026-01-02', images)
+    const insert = database.prepare('INSERT INTO entry_images (id, entry_id, position, mime_type, bytes) VALUES (?, ?, ?, ?, ?)')
+    expect(() => insert.run('i3', 'e1', 2, 'image/png', 'text, not bytes')).toThrow()
+    expect(() => insert.run('i4', 'e1', 1, 'image/png', BYTES)).toThrow()
+    expect(() => insert.run('i5', 'no-entry', 0, 'image/png', BYTES)).toThrow()
+  })
+
+  it('counts a user entry with images in the entry count and the next position', () => {
+    const { store } = setup()
+    store.insertEntryWithImages('s1', entry(), 0, '2026-01-02', images)
+    expect(store.entryCount('s1')).toBe(1)
+    expect(store.nextPosition('s1')).toBe(1)
   })
 })

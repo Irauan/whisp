@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Database } from '../../building-blocks/database'
 import { folderRowPath } from '../../building-blocks/folder'
+import { IMAGE_TYPES, type ImageType } from '../../building-blocks/image'
 import type { Mode } from '../../building-blocks/mode'
 import { entrySchema, isOpenTool, type EntryView } from './entry'
 import { attachmentSchema, sessionSchema, starterSchema, titleSourceSchema, type Session, type Starter, type TitleSource } from './session'
@@ -34,6 +35,16 @@ export interface ProviderAccount {
   id: string
   settings: ProviderSettings
 }
+
+/** An image that a user entry names, with its bytes. */
+export interface StoredImage {
+  id: string
+  mimeType: ImageType
+  bytes: Uint8Array
+}
+
+/** The type and the bytes of a saved image. */
+export type StoredImageBytes = Pick<StoredImage, 'mimeType' | 'bytes'>
 
 function toEntry(row: Record<string, unknown>): EntryView {
   return { id: String(row.id), entry: entrySchema.parse(JSON.parse(String(row.data))) }
@@ -289,6 +300,31 @@ export class SessionStore {
     this.database
       .prepare('INSERT INTO entries (id, session_id, position, kind, data, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .run(view.id, sessionId, position, entry.kind, JSON.stringify(entry), createdAt)
+  }
+
+  /**
+   * Saves a user entry and its images in one transaction (story S2 of m1b-next-step): a crash or a failed
+   * insert never leaves an entry that names images that are gone, or images without an entry. The IDs in the
+   * entry must be the IDs of the images, in the same order. A mismatch is a defect, so it throws.
+   */
+  insertEntryWithImages(sessionId: string, view: EntryView, position: number, createdAt: string, images: readonly StoredImage[]): void {
+    const entry = entrySchema.parse(view.entry)
+    const named = entry.kind === 'user' ? (entry.images ?? []) : []
+    if (named.length !== images.length || named.some((image, index) => image.id !== images[index]?.id || image.mimeType !== images[index]?.mimeType)) {
+      throw new Error('The images of the entry must be the images that the store saves with it.')
+    }
+    this.database.transaction(() => {
+      this.insertEntry(sessionId, view, position, createdAt)
+      const insert = this.database.prepare('INSERT INTO entry_images (id, entry_id, position, mime_type, bytes) VALUES (?, ?, ?, ?, ?)')
+      images.forEach((image, index) => insert.run(image.id, view.id, index, image.mimeType, image.bytes))
+    })
+  }
+
+  /** The type and the bytes of one saved image, or null when no image has this ID. */
+  imageOf(id: string): StoredImageBytes | null {
+    const row = this.database.prepare('SELECT mime_type, bytes FROM entry_images WHERE id = ?').get(id)
+    if (!row) return null
+    return { mimeType: z.enum(IMAGE_TYPES).parse(row.mime_type), bytes: z.instanceof(Uint8Array).parse(row.bytes) }
   }
 
   /** Replaces the JSON of an entry. Returns false when the entry does not exist. */
