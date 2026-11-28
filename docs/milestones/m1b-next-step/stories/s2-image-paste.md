@@ -1,6 +1,6 @@
 # S2 Image paste: story spec
 
-Status: draft for the design review. The user asked for it in the hand test of m1b on 2026-11-28: "I'm not able to past an image on aether composer the same way I'm able to do it on claude". Then: "Image paste should run now like the next step inside m1b".
+Status: draft for the design review. Run 1: FAIL (3 serious, 9 minor); this version has the fixes. The user asked for it in the hand test of m1b on 2026-11-28: "I'm not able to past an image on aether composer the same way I'm able to do it on claude". Then: "Image paste should run now like the next step inside m1b".
 
 - Milestone: m1b-next-step. Brief: `../brief.md`.
 - Mockup: [s2-image-paste.mockup.html](s2-image-paste.mockup.html).
@@ -32,17 +32,20 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 
 ### Paste rules
 
-- The composer listens to `paste` on the composer box, not on the text area. So the same handler works with the M2 editor (`ComposerEditor`, Lexical) after the M2 sync.
+- The composer listens to the paste in the capture phase on the composer box (`onPasteCapture`), not on the text area. So the handler runs before a handler inside the box, and the same handler works with the M2 editor (`ComposerEditor`, Lexical) after the M2 sync.
 - It reads `event.clipboardData.files` and `event.clipboardData.items` only. It never reads the system clipboard (Electron `clipboard`, `navigator.clipboard`). So tests can send a synthetic paste event, and a test never changes the clipboard of the user.
 - When the clipboard has plain text (`text/plain` with characters other than white space), the paste is a normal text paste. No image is added, also when the clipboard has an image too. Reason: Word, Excel and browsers put a picture of copied text next to the text.
 - When the clipboard has no plain text and one or more image files, the composer prevents the default paste and adds each image as a thumbnail.
 - An image is a file with the type `image/png`, `image/jpeg`, `image/gif` or `image/webp`. A paste with only files of other types (for example SVG or PDF) adds nothing and shows the line "Aether can add only PNG, JPEG, GIF and WebP images." under the box.
+- MB means 1,048,576 bytes, here and in the contract.
 - Each image: at most 10 MB. A larger one is not added. The line says "<name> is larger than 10 MB." The name of a pasted screenshot is "image.png".
+- All images of one message: at most 20 MB together. An image that goes past the total is not added. The line says "The images of a message can have at most 20 MB together."
 - At most 10 images in one message. A paste past the limit adds the images up to the limit. The line says "A message can have at most 10 images."
 - The line goes away at the next paste, the next send or a click on its own ×.
 
 ### The composer with images
 
+- Thumbnails: data URLs (`FileReader.readAsDataURL`). The CSP allows `img-src 'self' data:` only, so the composer never uses `blob:` URLs.
 - Thumbnails: 56 px squares, rounded like the composer chips, `object-fit: cover`. Each has an × button at the top right, name "Remove image <n>". Hover or focus shows it; it is always in the tab order.
 - The thumbnail row sits inside the composer box, above the text, like the desktop app. It wraps to more rows.
 - Send is ready when the text is not empty, or when there is at least one image (reply composer only, see "Image-only message"). The rules of today for a running turn and for open cards stay.
@@ -53,19 +56,23 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 ### Image-only message
 
 - In the reply composer, a message can have images and no text. The `user` entry then has only thumbnails.
+- A draft session uses the reply composer for its first message. When that first message has no text but the session has URL attachments, the text for the agent is the references text of today (`textForAgent`, `session.ts`). "When there is text" (see "Send") means: when that text for the agent is not empty.
 - In the composer of a new session, text is still needed: `sessions.create` makes the title from the first line of the prompt. Send stays disabled with images and no text.
 
 ### Send
 
 - The renderer sends the images in `sessions.send-message` as `images: [{ mimeType, data }]`, with `data` in base64. The renderer reads the bytes of the paste file with `FileReader`.
-- The main process checks each image again (see "Checks in the main process"), saves the images and the `user` entry in one transaction, and sends the prompt.
+- The main process checks each image again (see "Checks in the main process"), saves the images and the `user` entry in one transaction (a new store method, see "Session slice"), and sends the prompt.
 - The prompt of the agent: the text block (when there is text), then the links of the first message (as today), then one `image` block for each image, in the order of the thumbnails.
-- When the agent does not report `promptCapabilities.image`, `send-message` refuses with the new error `images-unsupported`: "<agent name> does not accept images." It saves no entry. The composer keeps the text and the images. The check runs after the start of the agent process, before `session/prompt`. The first message of a session starts the process, so the error can come from the first send too.
+- An agent that does not report `promptCapabilities.image` cannot take images. The capability is known only after `initialize`, so there are two cases:
+  - A live process that did not report the capability: `send-message` refuses at once, in its synchronous part, with the new error `images-unsupported`: "<agent name> does not accept images." It saves no entry. The composer keeps the text and the images.
+  - No live process (the first send, a send after a restart or after an idle release): `send-message` accepts and saves the entry with its images, as for any message. When the process has started and the capability is missing, the turn sends nothing to the agent and ends with an error notice: "<agent name> does not accept images. Nothing was sent. Send the message again without images." The images stay in the saved entry.
 - For a new session, `App.tsx` creates the session first, then sends. When the send refuses, the draft keeps its prompt (as today), and the images are lost. The problem line says the reason and "The images were not sent." Accepted gap: the draft does not save images.
 
 ### Checks in the main process
 
-- The contract checks: at most 10 images; `mimeType` is one of the 4 types; `data` is base64 of at most 10 MB of bytes (at most 13,981,016 base64 characters).
+- The contract checks: at most 10 images; `mimeType` is one of the 4 types; `data` is base64; a refine computes the decoded length (`length × 3 / 4` minus the `=` padding) and refuses more than 10 MB for one image or more than 20 MB for all images.
+- The contract refuses `images` together with `nextStep`: a card button sends the label only.
 - The handler decodes the bytes and checks the magic bytes: PNG `89 50 4E 47 0D 0A 1A 0A`, JPEG `FF D8 FF`, GIF `GIF87a` or `GIF89a`, WebP `RIFF....WEBP`. The type of the bytes must be the `mimeType`. Else it refuses with the new error `invalid-image`: "Image <n> is not a valid PNG, JPEG, GIF or WebP image." It saves nothing.
 - The bytes are never a path. The renderer never names a file.
 
@@ -90,22 +97,29 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 |---|---|---|---|---|
 | P1 | A running session, empty reply composer | A paste event with one PNG file and no text | One thumbnail shows in the composer. The text is unchanged. | Acceptance |
 | P2 | P1 | The user types "What is this?" and sends | The agent gets a prompt with the text block and one `image` block with the bytes and `image/png`. The `user` entry shows the thumbnail above the text. | Acceptance (the simulated agent records the prompt) |
-| P3 | A paste event with plain text and a PNG file | The paste | The text is pasted. No thumbnail. | Acceptance |
+| P3 | A paste event with plain text and a PNG file | The paste | No thumbnail. The handler does not prevent the default (`defaultPrevented` is false), so the browser pastes the text. | Acceptance |
 | P4 | A paste event with one SVG file | The paste | No thumbnail. The line "Aether can add only PNG, JPEG, GIF and WebP images." | Acceptance |
 | P5 | 9 thumbnails | A paste with 2 PNG files | 10 thumbnails. The line "A message can have at most 10 images." | Acceptance |
 | P6 | Two thumbnails | A click on "Remove image 1" | One thumbnail, the second image. | Acceptance |
 | P7 | One thumbnail and no text, reply composer | Send | The prompt has only the `image` block. The `user` entry shows only the thumbnail. | Acceptance |
 | P8 | One thumbnail and no text, composer of a new session | — | Send is disabled. | Acceptance |
 | P9 | P2 | Aether restarts | The `user` entry shows the thumbnail. A click opens the dialog "Image 1"; Escape closes it. | Acceptance |
-| P10 | An agent without `promptCapabilities.image`, one thumbnail | Send | The line "<agent> does not accept images." No `user` entry. The composer keeps the text and the thumbnail. | Acceptance |
+| P10a | A running session of an agent without `promptCapabilities.image`, one thumbnail | Send | The line "<agent> does not accept images." No `user` entry. The composer keeps the text and the thumbnail. | Acceptance |
+| P10b | A draft session of an agent without `promptCapabilities.image` (no process), one thumbnail and "Hi" | Send | The `user` entry shows the thumbnail and "Hi". The agent gets no `session/prompt`. The notice "<agent> does not accept images. Nothing was sent. Send the message again without images." | Acceptance |
 | P11 | An open next-step card (S1), one thumbnail, no text | Ctrl+Enter | The image is sent as a message. The card closes as `replaced`. | Acceptance |
 | P12 | An open next-step card, one thumbnail | A click on a card button | The label is sent without the image. The thumbnail stays. | Acceptance |
 | P13 | A send with `mimeType: 'image/png'` and JPEG bytes, or bytes that are no image | The call | `invalid-image`. Nothing is saved. | Unit |
-| P14 | A send with 11 images, or an image of 10 MB + 1 byte, or the type `image/svg+xml` | The contract | The contract refuses it. | Unit (contract cases) |
+| P14 | A send with 11 images, or an image of 10,485,761 bytes, or images of 20,971,521 bytes together, or the type `image/svg+xml`, or `images` with `nextStep` | The contract | The contract refuses it. An image of exactly 10,485,760 bytes passes. | Unit (contract cases) |
 | P15 | A session with images | Delete session | No image row of the session is left. | Unit |
 | P16 | A `user_message_chunk` or an `agent_message_chunk` with image content | `translateUpdate` | Null: no entry, no text. | Unit |
 | P17 | Each start path of the first message with images and links | The prompt | Order: text, links, images. | Unit |
-| P18 | `sessions.image` for an unknown image ID, or an ID of another profile | The call | `unknown-image`. | Unit |
+| P18 | `sessions.image` for an unknown image ID | The call | `unknown-image`. | Unit |
+| P19 | A paste of a PNG of 10,485,761 bytes | The paste | No thumbnail. The line "image.png is larger than 10 MB." | Acceptance |
+| P20 | One thumbnail; the main process refuses the bytes (a file that says PNG and has other bytes) | Send | The line "Image 1 is not a valid PNG, JPEG, GIF or WebP image." The composer keeps everything. | Acceptance |
+| P21 | A `user` entry whose image row is missing | The transcript shows it | A gray square with "Image not available". | Unit (renderer helper) |
+| P22 | The composer of a new session, "Look" and one thumbnail | Send | The session window opens. The `user` entry shows the thumbnail and "Look". The agent gets the text and the image. | Acceptance |
+| P23 | The composer of a new session; `sessions.create` passes and the first send refuses | Send | The problem line has the reason and "The images were not sent." | Unit (`App` send helper) |
+| P24 | An error line under the box | The next paste, a send, or a click on its × | The line goes away. | Acceptance |
 
 - Live check (validator): with real Claude in Aether, paste a screenshot, ask "What is in this image?", and read a reply that describes it.
 
@@ -113,9 +127,10 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 
 - The simulated agent files are locked (`tests/locks.json`). The test author changes them as needed, not the builder.
 - The simulated agent reports `promptCapabilities.image` only in the new scenarios that need it. Every scenario of today keeps its capabilities. P10 uses a scenario without it.
-- It records the content blocks of each `session/prompt`, so P2, P7 and P17 can read them.
+- It already reports each `session/prompt` with its `params.prompt` on the control pipe (`fixture.ts` 237-247), so P2, P7 and P22 read the blocks without a change.
+- `scenario.agentCapabilities` replaces the default capabilities (`agent.mjs`). Each new image scenario repeats `sessionCapabilities.resume` and `additionalDirectories` of the default, so P9 resumes as today.
 - The locked S1 file `keys.spec.ts` defines "empty composer" by the text. S2 adds "and no images". The S1 tests have no images, so their meaning stays.
-- Trailer: `Locked-Test-Change: m1b S2 image paste (image capability and recorded prompt blocks in new scenarios; meaning kept)`. A change of meaning goes to the user.
+- Trailer: `Locked-Test-Change: m1b S2 image paste (image capability in new scenarios; meaning kept)`. A change of meaning goes to the user.
 
 ## Screens
 
@@ -140,7 +155,7 @@ Hot item: the saved format.
     mime_type  TEXT NOT NULL,
     bytes      BLOB NOT NULL,
     UNIQUE (entry_id, position)
-  );
+  ) STRICT;
   ```
 
   `entries` already cascades from `sessions`, so Delete session deletes the images.
@@ -163,12 +178,13 @@ Hot item: the saved format.
 ### Contracts
 
 - `sessions.send-message`: `text` becomes `z.string().trim().max(200_000)`, and a refine needs text or at least one image. New optional `images`. New errors `images-unsupported` and `invalid-image`. New valid and invalid cases.
-- New contract `sessions.image`: input `{ id }`, output `{ mimeType, data }` (base64), error `unknown-image`. The handler checks that the image belongs to a session of the active profile.
+- New contract `sessions.image`: input `{ id }`, output `{ mimeType, data }` (base64), error `unknown-image`. The handler checks only that the image exists, the same rule as `sessions.open` (the session exists).
 - No new folder IPC and no new preload method. Both go through the contract registry (architecture, IPC).
 
 ### Session slice
 
-- `send-message.handler.ts`: decodes, checks the magic bytes, saves the images and the `user` entry in one transaction, passes the images to `agent.prompt`.
+- `send-message.handler.ts`: decodes, checks the magic bytes, refuses `images-unsupported` for a live process without the capability, saves the entry and its images with the new store method, passes the images to `agent.prompt`. `drive` checks the capability after the start (P10b).
+- `session.store.ts`: new method `insertEntryWithImages(entry, images)`, one transaction for the `entries` row and its `entry_images` rows. `Transcript.addEntry` gets an equal path for a `user` entry with images.
 - New slice `image/` with the contract `sessions.image`.
 
 ### Renderer
@@ -194,7 +210,9 @@ Hot item: the saved format.
 | A file type that is not an image of the 4 types | The line "Aether can add only PNG, JPEG, GIF and WebP images." |
 | An image larger than 10 MB | The line "<name> is larger than 10 MB." |
 | More than 10 images | The line "A message can have at most 10 images." |
-| The agent does not accept images | The line "<agent> does not accept images." The composer keeps everything. |
+| The agent does not accept images (live process) | The line "<agent> does not accept images." The composer keeps everything. |
+| The agent does not accept images (found at the start) | The notice "<agent> does not accept images. Nothing was sent. Send the message again without images." |
+| The images of one message pass 20 MB | The line "The images of a message can have at most 20 MB together." |
 | The main process refuses the bytes | The line "Image <n> is not a valid PNG, JPEG, GIF or WebP image." The composer keeps everything. |
 | A thumbnail of the transcript cannot load | A gray square with "Image not available". |
 | The first send of a new session refuses | The problem line with the reason and "The images were not sent." |
@@ -202,14 +220,15 @@ Hot item: the saved format.
 ## Files and dependencies
 
 - New: `src/database/migrations/007-entry-images.sql`, `src/features/sessions/image/`, `src/renderer/src/pasted-images.ts`, `src/renderer/src/components/ImageStrip.tsx`, the image dialog.
-- Changed: `agent.port.ts`, `providers/acp/acp-agents.ts`, `send-message/`, `entry.ts`, `transcript.store.ts`, `app/contracts.ts`, `ReplyComposer.tsx`, `SessionComposer.tsx`, `SessionPage.tsx`, `Transcript.tsx`, `card-view.ts`, `App.tsx`, `docs/architecture.md`.
+- Changed: `agent.port.ts`, `providers/acp/acp-agents.ts`, `send-message/`, `entry.ts`, `transcript.store.ts`, `session.store.ts`, `app/contracts.ts`, `ReplyComposer.tsx`, `SessionComposer.tsx`, `SessionPage.tsx`, `Transcript.tsx`, `card-view.ts`, `App.tsx`, `docs/architecture.md`.
 - No new library.
 
 ### Sync with M2 and M3
 
-- M2 (`milestone/m2-slash-menu`) replaced the text area of the reply composer with `ComposerEditor` (Lexical). The M2 sync moves the paste handler, the thumbnail row and the `composerKey` image count into the M2 composer. The handler sits on the box, so it does not depend on the text area. Lexical must not handle the image paste itself: the box handler runs first and prevents the default only for an image paste.
+- M2 (`milestone/m2-slash-menu`) replaced the text area of the reply composer with `ComposerEditor` (Lexical). The M2 sync moves the paste handler, the thumbnail row and the `composerKey` image count into the M2 composer. The handler sits on the box, so it does not depend on the text area. Lexical has its own paste listener inside the box. The box handler is a capture-phase handler (`onPasteCapture`), so it runs first and prevents the default (and stops the event) only for an image paste. If the M2 sync uses a Lexical `PASTE_COMMAND` handler instead, it keeps the same rules. The M2 sync adds one paste check (P1 in the M2 composer).
 - M3 plans migration `007-session-effort` (S5). M3 renumbers it to `008` when it syncs `main`. `orderMigrations` refuses a gap or a duplicate, so CI catches a miss.
 - The locked simulated agent: the M2 sync test-author run (brief, budget) takes the S2 changes too.
+- Hand tests: after a hand test of S2, the database of that data folder is at `user_version` 7. A build of M2 or M3 from before its sync refuses it as newer (M2) or takes it for its own `007-session-effort` (M3). M2 and M3 hand tests use their own fake data folder until they sync.
 
 ## Open choices
 
@@ -232,7 +251,7 @@ The advisor's recommendation is first. The user answers the hot ones in the desi
 
 ### 4. Limits
 
-- A (recommended): 4 types, 10 MB each, 10 images per message. Claude Code resized a 7.7 MB image (probe).
+- A (recommended): 4 types, 10 MB each, 10 images and 20 MB together per message. Claude Code resized a 7.7 MB image (probe). The total cap keeps one send at about 27 MB of base64 through IPC and to the adapter.
 - B: other numbers.
 
 ## Skim list

@@ -71,7 +71,7 @@ Rejected:
 
 ## Acceptance checks
 
-See `stories/s1-next-step-card.md`, "Checks": N1 to N20, and the live check. S2: `stories/s2-image-paste.md`, "Checks": P1 to P18, and the live check.
+See `stories/s1-next-step-card.md`, "Checks": N1 to N20, and the live check. S2: `stories/s2-image-paste.md`, "Checks": P1 to P24, and the live check.
 
 ## Non-goals
 
@@ -112,4 +112,4 @@ None yet. The design review lists them.
 
 ## Budget
 
-10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used before S2: 7 (design review 2, test author 1, reviewer 1 for S1; reviewer 2 for the fix #64). Proposed for S2 (user approval): raise to 15, for S2 design review 2, test author 1, reviewer 2, and the validator and the M2-sync test-author run of the original budget. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
+10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used: 8 (S1: design review 2, test author 1, builder 1, reviewer 1; fix #64: reviewer 2; S2: design review 1). Proposed for S2 (user approval): raise to 15. Left after the raise: S2 design review 1, S2 test author 1, S2 reviewer 2, validator 1, M2-sync test author 1, rework 1. The coordinator builds S2 itself. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").

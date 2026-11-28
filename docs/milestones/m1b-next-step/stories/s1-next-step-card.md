@@ -71,7 +71,7 @@ The pending card lives in `Transcript` (main memory). The `finally` of `drive` (
 
 ### Keys
 
-- Ctrl+Enter, with the focus in the reply composer and an empty composer (only white space), presses the first button of the open card of the shown session. It works only while the card is the last entry of the transcript. A turn that Claude starts by itself can add entries after an open card; the card then stays open and clickable, but Ctrl+Enter does nothing, so the key never answers a card that the user cannot see.
+- Ctrl+Enter, with the focus in the reply composer and an empty composer (only white space; S2 adds: and no images), presses the first button of the open card of the shown session. It works only while the card is the last entry of the transcript. A turn that Claude starts by itself can add entries after an open card; the card then stays open and clickable, but Ctrl+Enter does nothing, so the key never answers a card that the user cannot see.
 - With text in the composer, Ctrl+Enter keeps its behavior: on `main` the textarea sends the text (`ReplyComposer.tsx` 34-38 ignores `ctrlKey`). The card then closes as `replaced`.
 - When the M2 editor (`ComposerEditor`) arrives by the sync, the same rule holds there: an empty editor and no open slash or file menu. With an open menu, the menu keeps its keys (`menuKeyAction`).
 - Enter on a focused button presses that button. The close button has the name "Close". Escape does not close the card.

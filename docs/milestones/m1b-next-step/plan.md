@@ -27,7 +27,7 @@ Brief: `brief.md` in this folder.
 | Story | Behavior a person can see | Checks | Depends on |
 |---|---|---|---|
 | S1 Next-step card | Claude asks a decision with a card under its last message. A click sends the label. | N1 to N20, live check | `main` |
-| S2 Image paste | The user pastes a screenshot into a composer. It goes to Claude with the message and shows in the transcript. | P1 to P18, live check | S1, finding 1 fix |
+| S2 Image paste | The user pastes a screenshot into a composer. It goes to Claude with the message and shows in the transcript. | P1 to P24, live check | S1, finding 1 fix |
 
 - Story spec and mockup: `stories/` in this folder.
 - The coordinator builds S1 and S2 itself (user, 2026-11-28). A test author locks the tests first, and a reviewer checks the PR.
