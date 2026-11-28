@@ -256,7 +256,7 @@
     "story": "m1b-next-step/s3"
   },
   "tests/acceptance/m1b-next-step/s3/groups.spec.ts": {
-    "sha256": "07da9c6c1a6a9b30d87251447d40a37dbf221de5ebb765526c52485ea959d1b4",
+    "sha256": "b11b41d1c3ca7e8d69e617c9d7cdc4a4bdd486d59c9de6d88d72bd211066f219",
     "story": "m1b-next-step/s3"
   },
   "tests/acceptance/m1b-next-step/s3/restart.spec.ts": {

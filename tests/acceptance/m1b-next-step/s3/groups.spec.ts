@@ -46,6 +46,7 @@ import {
   STDOUT,
   test,
   textIn,
+  toolCall,
   topOf,
   transcript,
   update,
@@ -90,8 +91,13 @@ test.describe('T1, T2, T3, T4, T6 and T19: the tool groups', () => {
     const second = await expectRow(page, STATUS.title, STATUS.description!, 'Completed', check)
     await expectAbove(line, first, `${check}: the rows must show under the group line.`)
     await expectAbove(first, second, `${check}: the rows must show in the order of the calls.`)
-    // Only the rows are groups: the line is a button, and the wrapper has no role.
-    await expect(transcript(page).getByRole('group'), `${check}: only the two call rows may have the role group (not the line, not the wrapper).`).toHaveCount(2)
+    // The m1 lookup of a row (`toolCall`: a group whose name holds the title) finds only the row, never the line or the wrapper.
+    for (const title of [PRINT.title, STATUS.title]) {
+      await expect(
+        toolCall(page, title),
+        `${check}: a group named with "${title}" must be only its row (the line is a button, and the wrapper has no role and no name).`
+      ).toHaveCount(1)
+    }
 
     // Enter and Space on the line.
     await line.focus()
