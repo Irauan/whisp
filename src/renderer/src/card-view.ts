@@ -11,6 +11,7 @@ export type Option = PermissionView['options'][number]
 export type Field = ElicitationView['fields'][number]
 type EntryView = SessionSnapshot['entries'][number]
 export type AnswersEntry = Extract<EntryView['entry'], { kind: 'answers' }>
+export type NextStepEntry = Extract<EntryView['entry'], { kind: 'next-step' }>
 
 /** The texts of a card that closed without an answer (spec S5, "Cards that closed without an answer"). */
 export const NOT_ANSWERED: Record<Exclude<AnswersEntry['outcome'], 'open' | 'submitted'>, string> = {
@@ -146,4 +147,48 @@ export function pickedText(field: Field, pick: Selection): string | null {
   if (field.kind === 'text') return pick.text.trim()
   const labels = field.options.filter((option) => pick.picked.includes(option.value)).map((option) => option.label)
   return [...labels, ...(pick.other && pick.text.trim() !== '' ? [pick.text.trim()] : [])].join(', ')
+}
+
+/** The reasons of a next-step card that closed without an answer (spec S1, "How a card closes"). */
+export const NEXT_STEP_REASON: Record<Exclude<NextStepEntry['outcome'], 'open' | 'submitted'>, string> = {
+  dismissed: 'Not answered: you closed it.',
+  replaced: 'Not answered: you sent another message.',
+  superseded: 'Not answered: Claude asked again.'
+}
+
+/**
+ * The line of a closed next-step card, in the primary color: the label that the user pressed, or the reason
+ * that the card has no answer. A card that is still open has no such line, so the result is empty for it.
+ */
+export function nextStepAnswerText(entry: Pick<NextStepEntry, 'outcome' | 'answer'>): string {
+  if (entry.outcome === 'submitted') return entry.answer ?? ''
+  return entry.outcome === 'open' ? '' : NEXT_STEP_REASON[entry.outcome]
+}
+
+/**
+ * The open next-step card that is the last entry of the transcript, or null. Ctrl+Enter in an empty composer
+ * presses the first button of this card only: a turn that Claude starts by itself can add entries after an open
+ * card, and the key must never answer a card that the user cannot see (spec S1, "Keys").
+ */
+export function lastOpenNextStep(entries: readonly EntryView[]): EntryView | null {
+  const last = entries.at(-1)
+  return last?.entry.kind === 'next-step' && last.entry.outcome === 'open' ? last : null
+}
+
+/**
+ * The error line of a next-step card whose click `send-message` refused. While a permission card or a question card
+ * waits, a refused click says so (like "Answer refused" of m1 S5). Any other refusal shows its own text.
+ */
+export function nextStepProblem(error: { code: string; message: string }, otherCardOpen: boolean): string {
+  return error.code === 'turn-active' && otherCardOpen ? 'Answer the open question first.' : error.message
+}
+
+/**
+ * What a key in the text field of the reply composer does. Enter sends the text, also with Ctrl. Ctrl+Enter
+ * in an empty composer (only white space) presses the first button of the open next-step card instead
+ * (spec S1, "Keys"). Shift+Enter adds a line, and an Enter in an IME composition belongs to the IME.
+ */
+export function composerKey(input: { key: string; ctrlKey: boolean; shiftKey: boolean; composing: boolean; text: string }): 'send' | 'press-card' | null {
+  if (input.key !== 'Enter' || input.shiftKey || input.composing) return null
+  return input.ctrlKey && input.text.trim() === '' ? 'press-card' : 'send'
 }

@@ -1,8 +1,9 @@
 import { Check, CircleDashed, Info, Loader, X } from 'lucide-react'
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from 'react'
+import { lastOpenNextStep } from '../card-view'
 import { isAtBottom, markedPlanIds, splitFailedTurn, type SessionSnapshot } from '../session-view'
 import { ElicitationCard, AnsweredQuestion } from './ElicitationCard'
-import { AnsweredDecision, PermissionCard } from './PermissionCard'
+import { ClosedDecision, DecisionCard } from './DecisionCard'
 
 type EntryView = SessionSnapshot['entries'][number]
 type Entry = EntryView['entry']
@@ -56,6 +57,10 @@ interface Cards {
   sessionId: string
   permissions: SessionSnapshot['permissions']
   elicitations: SessionSnapshot['elicitations']
+  /** The ID of the open next-step card that is the last entry, or null. Only this card takes Ctrl+Enter. */
+  pressableId: string | null
+  /** The way that the window presses the first button of the pressable card. */
+  primaryRef: RefObject<(() => void) | null>
 }
 
 function EntryRow({ id, entry, marked, cards }: { id: string; entry: Entry; marked: boolean; cards: Cards }) {
@@ -101,11 +106,22 @@ function EntryRow({ id, entry, marked, cards }: { id: string; entry: Entry; mark
       // An open card shows as the live card of its request, never from the entry alone. A closed card, and
       // an entry that no request holds, show from the entry (spec S5, "How a live card and its entry connect").
       const permission = cards.permissions.find((item) => item.entryId === id)
-      if (permission) return <PermissionCard sessionId={cards.sessionId} view={permission} entry={entry} />
+      if (permission) return <DecisionCard sessionId={cards.sessionId} source={{ kind: 'permission', view: permission, entry }} />
       const form = cards.elicitations.find((item) => item.entryId === id)
       if (form) return <ElicitationCard sessionId={cards.sessionId} view={form} entry={entry} />
-      return entry.card === 'decision' ? <AnsweredDecision entry={entry} /> : <AnsweredQuestion entry={entry} />
+      return entry.card === 'decision' ? <ClosedDecision entry={entry} /> : <AnsweredQuestion entry={entry} />
     }
+    case 'next-step':
+      // The saved entry is the card: an open one shows its buttons, also after a restart. It is no request of the agent.
+      return entry.outcome === 'open' ? (
+        <DecisionCard
+          sessionId={cards.sessionId}
+          source={{ kind: 'next-step', entryId: id, entry, otherCardOpen: cards.permissions.length + cards.elicitations.length > 0 }}
+          {...(cards.pressableId === id ? { primaryRef: cards.primaryRef } : {})}
+        />
+      ) : (
+        <ClosedDecision entry={entry} />
+      )
   }
 }
 
@@ -113,6 +129,11 @@ function EntryRow({ id, entry, marked, cards }: { id: string; entry: Entry; mark
 export interface TranscriptHandle {
   /** Brings the open card of an entry into view and moves the focus to it. */
   reveal(entryId: string): void
+  /**
+   * Presses the first button of the open next-step card, when that card is the last entry of the transcript
+   * (Ctrl+Enter in an empty composer, spec S1 "Keys"). Returns true when a card took the key.
+   */
+  pressPrimary(): boolean
 }
 
 /**
@@ -144,9 +165,15 @@ export function Transcript({
   // True while the log shows its end. Only a scroll of the log changes it.
   const following = useRef(true)
   const marked = markedPlanIds(entries)
-  const cards: Cards = { sessionId, permissions, elicitations }
+  const primaryRef = useRef<(() => void) | null>(null)
+  const cards: Cards = { sessionId, permissions, elicitations, pressableId: lastOpenNextStep(entries)?.id ?? null, primaryRef }
 
   useImperativeHandle(ref, () => ({
+    pressPrimary() {
+      const press = primaryRef.current
+      press?.()
+      return press !== null
+    },
     reveal(entryId) {
       const card = log.current?.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(entryId)}"]`)
       if (!card) return

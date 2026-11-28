@@ -10,13 +10,21 @@ export type SessionState = 'Needs your answer' | 'Working' | 'New answer'
 
 /**
  * The state of a session row. The first matching state wins:
- * 1. Needs your answer: a card waits for the user, or the trust or directory question of the session waits.
+ * 1. Needs your answer: a card waits for the user, the trust or directory question of the session waits, or
+ *    the open next-step card says that Claude is blocked until the user answers.
  * 2. Working: the status is `starting` or `working`.
  * 3. New answer: the session has the unread mark.
  * Otherwise the state is normal, and the result is null.
  */
-export function sessionState(input: { status: Status; openCardIds: readonly string[]; unread: boolean; asking: boolean }): SessionState | null {
-  if (input.openCardIds.length > 0 || input.asking) return 'Needs your answer'
+export function sessionState(input: {
+  status: Status
+  openCardIds: readonly string[]
+  unread: boolean
+  asking: boolean
+  /** True while the open next-step card has `blocked: true` (story S1 of m1b-next-step). Absent counts as false. */
+  nextStepBlocked?: boolean
+}): SessionState | null {
+  if (input.openCardIds.length > 0 || input.asking || input.nextStepBlocked === true) return 'Needs your answer'
   if (input.status !== 'idle') return 'Working'
   return input.unread ? 'New answer' : null
 }
@@ -32,6 +40,8 @@ export interface SidebarItem {
   id: string
   status: Status
   openCardIds: readonly string[]
+  /** True while the open next-step card of the session has `blocked: true`. */
+  nextStepBlocked: boolean
   unread: boolean
   /** The revision of the last event that the item holds. */
   revision: number
@@ -41,7 +51,7 @@ export interface SidebarItem {
  * Applies one event of `sessions.changed` to the sidebar map, in the order of the revision:
  * - An event at or below the revision of its item changes nothing.
  * - The next revision applies. Each change moves the revision on. Only `status`, `card-opened`,
- *   `card-closed` and `unread` change a field. The map keeps the open card IDs, not a count.
+ *   `card-closed`, `unread` and the entries of the kind `next-step` change a field. The map keeps the open card IDs, not a count.
  * - A later revision is a gap. The result is null: the caller loads the list again.
  * An event of a session that the map does not hold changes nothing: the next list gives its item.
  */
@@ -84,6 +94,12 @@ function changed<Item extends SidebarItem>(item: Item, change: SessionEvent['cha
       return { ...item, openCardIds: item.openCardIds.filter((id) => id !== change.id) }
     case 'unread':
       return { ...item, unread: change.unread }
+    case 'entry-added':
+    case 'entry-replaced':
+      // A next-step card blocks the session while it is open and says so. Any other entry changes nothing.
+      return change.entry.entry.kind === 'next-step'
+        ? { ...item, nextStepBlocked: change.entry.entry.outcome === 'open' && change.entry.entry.blocked }
+        : item
     default:
       return item
   }

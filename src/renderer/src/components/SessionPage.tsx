@@ -198,6 +198,7 @@ export function SessionPage({
           onModel={changeModel}
           onSend={send}
           onStop={stop}
+          onPressCard={() => transcript.current?.pressPrimary() ?? false}
         />
       </Dock>
     </div>

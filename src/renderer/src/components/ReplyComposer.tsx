@@ -1,5 +1,6 @@
 import { ArrowUp, Plus, Square } from 'lucide-react'
 import type { CSSProperties, KeyboardEvent } from 'react'
+import { composerKey } from '../card-view'
 import type { Mode } from '../useProfiles'
 import { ModeMenu } from './ModeMenu'
 import { ModelMenu } from './ModelMenu'
@@ -13,7 +14,8 @@ export const COMPOSER_MAX_LINES = 8
  * box. The text area is 2 lines high at least, and it grows up to `COMPOSER_MAX_LINES` lines. The
  * control row sits inside the box, at its bottom: "Add context" (disabled), the Mode control and the
  * model button at the left, and Send or Stop at the right. There is no row below the box.
- * Enter sends. Shift+Enter adds a line.
+ * Enter sends. Shift+Enter adds a line. Ctrl+Enter with no text presses the first button of the open
+ * next-step card, when the card takes the key (story S1 of m1b-next-step).
  */
 export function ReplyComposer(props: {
   text: string
@@ -30,11 +32,15 @@ export function ReplyComposer(props: {
   onModel(model: string): void
   onSend(): void
   onStop(): void
+  /** Presses the first button of the open next-step card. It returns false when no card takes the key. */
+  onPressCard?(): boolean
 }) {
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+    const action = composerKey({ key: event.key, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, composing: event.nativeEvent.isComposing, text: props.text })
+    if (action === null) return
     event.preventDefault()
-    props.onSend()
+    if (action === 'press-card') props.onPressCard?.()
+    else props.onSend()
   }
 
   return (

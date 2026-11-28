@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { answerText, binaryChoice, buttonGroups, canSubmit, NOT_ANSWERED, pickedText, submittedValues, type Field, type Option, type Selections } from './card-view'
+import {
+  answerText,
+  binaryChoice,
+  buttonGroups,
+  canSubmit,
+  composerKey,
+  lastOpenNextStep,
+  NEXT_STEP_REASON,
+  nextStepAnswerText,
+  nextStepProblem,
+  NOT_ANSWERED,
+  pickedText,
+  submittedValues,
+  type Field,
+  type NextStepEntry,
+  type Option,
+  type Selections
+} from './card-view'
 
 const allow = (id: string, label = id): Option => ({ id, label, kind: 'allow-once' })
 const always = (id: string, label = id): Option => ({ id, label, kind: 'allow-always' })
@@ -156,5 +173,75 @@ describe('answerText', () => {
   it('says that a submitted question with no answer was skipped, and shows a card that Aether lost as interrupted', () => {
     expect(answerText({ outcome: 'submitted' }, null)).toBe('Not answered: you skipped it.')
     expect(answerText({ outcome: 'open' }, null)).toBe('Not answered: Aether stopped unexpectedly.')
+  })
+})
+
+describe('the next-step card', () => {
+  const entry = (part: Partial<NextStepEntry> = {}): NextStepEntry => ({
+    kind: 'next-step',
+    toolId: null,
+    recap: 'r',
+    ask: 'Go on?',
+    actions: ['Go'],
+    blocked: false,
+    outcome: 'open',
+    answer: null,
+    ...part
+  })
+
+  it('gives the reason of each outcome that has no answer (spec S1, "How a card closes")', () => {
+    expect(NEXT_STEP_REASON).toEqual({
+      dismissed: 'Not answered: you closed it.',
+      replaced: 'Not answered: you sent another message.',
+      superseded: 'Not answered: Claude asked again.'
+    })
+  })
+
+  it('shows the label for a card that the user answered, and the reason for any other closed card', () => {
+    expect(nextStepAnswerText(entry({ outcome: 'submitted', answer: 'Commit it' }))).toBe('Commit it')
+    expect(nextStepAnswerText(entry({ outcome: 'dismissed' }))).toBe('Not answered: you closed it.')
+    expect(nextStepAnswerText(entry({ outcome: 'replaced' }))).toBe('Not answered: you sent another message.')
+    expect(nextStepAnswerText(entry({ outcome: 'superseded' }))).toBe('Not answered: Claude asked again.')
+  })
+
+  it('finds the open card only when it is the last entry of the transcript (Ctrl+Enter, N20)', () => {
+    const view = (id: string, value: NextStepEntry | { kind: 'agent'; text: string }) => ({ id, entry: value })
+    const open = view('e2', entry())
+    expect(lastOpenNextStep([view('e1', { kind: 'agent', text: 'Done.' }), open])?.id).toBe('e2')
+    expect(lastOpenNextStep([open, view('e3', { kind: 'agent', text: 'More.' })])).toBeNull()
+    expect(lastOpenNextStep([view('e2', entry({ outcome: 'dismissed' }))])).toBeNull()
+    expect(lastOpenNextStep([])).toBeNull()
+  })
+
+  it('says "Answer the open question first." for a turn-active refusal while a permission or a form card is open, and the text of the error otherwise', () => {
+    const busy = { code: 'turn-active', message: 'The agent is still working on the last message.' }
+    expect(nextStepProblem(busy, true)).toBe('Answer the open question first.')
+    expect(nextStepProblem(busy, false)).toBe('The agent is still working on the last message.')
+    expect(nextStepProblem({ code: 'invalid-folder', message: 'The session folder does not exist any more.' }, true)).toBe('The session folder does not exist any more.')
+  })
+})
+
+describe('composerKey', () => {
+  const key = (part: Partial<Parameters<typeof composerKey>[0]> = {}) => composerKey({ key: 'Enter', ctrlKey: false, shiftKey: false, composing: false, text: 'hello', ...part })
+
+  it('sends on Enter and on Ctrl+Enter when the composer has text (N4)', () => {
+    expect(key()).toBe('send')
+    expect(key({ ctrlKey: true })).toBe('send')
+  })
+
+  it('presses the first button of the card on Ctrl+Enter in an empty composer, also with only white space (N3)', () => {
+    expect(key({ ctrlKey: true, text: '' })).toBe('press-card')
+    expect(key({ ctrlKey: true, text: ' \n ' })).toBe('press-card')
+  })
+
+  it('keeps Enter with no text as a send, which does nothing, and never presses the card', () => {
+    expect(key({ text: '' })).toBe('send')
+  })
+
+  it('ignores Shift+Enter, an Enter in an IME composition, and any other key', () => {
+    expect(key({ shiftKey: true })).toBeNull()
+    expect(key({ shiftKey: true, ctrlKey: true, text: '' })).toBeNull()
+    expect(key({ composing: true })).toBeNull()
+    expect(key({ key: 'a', ctrlKey: true, text: '' })).toBeNull()
   })
 })
