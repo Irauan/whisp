@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S1 Next-step card mockup</title>
+<style>
+/* Tokens copied from src/renderer/src/styles.css (:root), as in the m1 S5 mockup. */
+:root {
+  color-scheme: dark;
+  --canvas: #070709; --sidebar: #101013; --raised: #0d0d0f; --selected: #212126; --hover: #18181b;
+  --line: #2d2d33; --text: #eeeef1; --muted: #9d9ea6; --accent: #ac99ff; --fill: #6030f0; --on-fill: #fff;
+  --danger: #e5786d; --attention: #d29922;
+  /* Mockup only: the color of the change marks. */
+  --mark: #f2c14e;
+  font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; color: var(--text); background: var(--canvas);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px 64px; background: var(--canvas); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.muted { color: var(--muted); }
+.intro, .state { max-width: 860px; margin: 0 auto 32px; }
+.intro h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+.intro p, .state > p { margin-bottom: 8px; }
+.state > h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.window { border: 1px solid var(--line); border-radius: 12px; padding: 16px 32px 20px; background: var(--canvas); }
+.mark { outline: 2px dashed var(--mark); outline-offset: 4px; }
+.mark-label { display: inline-block; margin-bottom: 6px; padding: 1px 8px; color: var(--canvas); background: var(--mark); border-radius: 6px; font-size: 12px; font-weight: 600; }
+
+/* App parts, from styles.css */
+.transcript { display: grid; gap: 10px; max-width: 760px; }
+.msg { white-space: pre-wrap; }
+.msg.user { justify-self: end; max-width: 85%; padding: 8px 12px; background: var(--selected); border-radius: 12px 12px 4px 12px; }
+.composer-box { margin-top: 16px; max-width: 760px; border: 1px solid var(--line); border-radius: 14px; }
+.composer-box textarea { display: block; width: 100%; padding: 14px 16px 4px; font: inherit; font-size: 15px; color: inherit; resize: none; background: none; border: 0; outline: 0; }
+.composer-actions { display: flex; align-items: center; gap: 4px; padding: 6px 10px 10px; color: var(--muted); font-size: 13px; }
+.spacer { flex: 1; }
+.send { display: grid; place-items: center; width: 34px; height: 34px; color: var(--on-fill); background: var(--fill); border-radius: 50%; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 26px; padding: 0 10px; font-size: 12.5px; line-height: 1; border-radius: 6px; background: var(--selected); }
+.button.primary { color: var(--on-fill); background: var(--fill); }
+.button:not(.primary) { background: transparent; border: 1px solid var(--line); }
+.kbd { font-size: 11px; opacity: .75; margin-left: 4px; }
+.error { color: var(--danger); font-size: 13px; }
+.spin { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* The S5 card frame, reused. */
+.question { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 10px; overflow-wrap: anywhere; background: var(--raised); }
+.question-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.question.closed { border-color: var(--line); gap: 2px; }
+.question.closed .muted { font-size: 12.5px; }
+
+/* New: the next-step card. */
+.next-head { display: flex; align-items: center; gap: 8px; }
+.next-head h3 { font-size: 13px; font-weight: 600; color: var(--accent); }
+.close { margin-left: auto; display: grid; place-items: center; width: 24px; height: 24px; color: var(--muted); border-radius: 6px; }
+.close:hover { background: var(--hover); color: var(--text); }
+.recap { color: var(--muted); font-size: 13px; }
+.ask { font-weight: 600; }
+.stacked .question-actions { flex-direction: column; }
+.stacked .question-actions .button { width: 100%; }
+
+/* Sidebar row, from m1 S11. */
+.side { width: 260px; padding: 8px; background: var(--sidebar); border: 1px solid var(--line); border-radius: 10px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
+.row.sel { background: var(--selected); }
+.hand { color: var(--attention); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>S1 Next-step card</h1>
+  <p class="muted">Milestone m1b-next-step. Fake data. The card follows the next-step box of the Claude desktop app, in the frame and the compact buttons of the m1 S5 cards. Dashed yellow marks each change against m1.</p>
+</div>
+
+<section class="state">
+  <h2>1. Open card, two buttons</h2>
+  <p class="muted">Claude called <code>next_step</code> before its closing message. The card shows under the closing message, at the turn end. No tool row for the call. The first button is primary. Ctrl+Enter presses it while the composer is empty.</p>
+  <div class="window">
+    <div class="transcript">
+      <div class="msg user">Add a dark theme toggle to the settings page.</div>
+      <div class="msg">I added the toggle and the theme tokens. The unit tests pass. I did not check the page in the app.</div>
+      <div class="mark"><span class="mark-label">New: next-step card (article "Claude asks you")</span>
+        <div class="question" role="article" aria-label="Claude asks you">
+          <div class="next-head"><h3>Next step</h3>
+            <button class="close" aria-label="Close" title="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          </div>
+          <p class="recap">The toggle and the theme tokens are in place, and the unit tests pass. Nothing is committed, and the page is not checked in the app.</p>
+          <p class="ask">Commit the change now?</p>
+          <div class="question-actions">
+            <button class="button primary" aria-keyshortcuts="Control+Enter">Commit it<span class="kbd" aria-hidden="true">Ctrl+Enter</span></button>
+            <button class="button">Check app first</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="composer-box"><textarea rows="2" placeholder="Reply to Claude"></textarea>
+      <div class="composer-actions">+ · Ask before edits · Opus 5.5<span class="spacer"></span><span class="send">↑</span></div></div>
+  </div>
+</section>
+
+<section class="state">
+  <h2>2. Open card, one button</h2>
+  <div class="window"><div class="transcript">
+    <div class="msg">The migration script is ready. It needs the staging database to run.</div>
+    <div class="mark"><span class="mark-label">New</span>
+      <div class="question" role="article" aria-label="Claude asks you">
+        <div class="next-head"><h3>Next step</h3><button class="close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+        <p class="recap">The script is written and reviewed. It did not run yet.</p>
+        <p class="ask">Run it on staging?</p>
+        <div class="question-actions"><button class="button primary" aria-keyshortcuts="Control+Enter">Run it<span class="kbd" aria-hidden="true">Ctrl+Enter</span></button></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>3. Sending</h2>
+  <p class="muted">The user clicked "Check app first". The card shows the answered layout at once, with a spinner after the label (S5 rule: no disabled buttons). Then the user message shows below it.</p>
+  <div class="window"><div class="transcript">
+    <div class="mark"><span class="mark-label">New</span>
+      <div class="question closed" role="article" aria-label="Claude asks you">
+        <p class="muted">Commit the change now?</p>
+        <p>Check app first <span class="spin" aria-label="Sending"></span></p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>4. Closed cards</h2>
+  <p class="muted">A closed card stays in the transcript (open choice 5): the question in the secondary color, the answer or the reason in the primary color. No recap, no buttons. Name "Claude asked you".</p>
+  <div class="window"><div class="transcript">
+    <div class="mark"><span class="mark-label">New: answered</span>
+      <div class="question closed" role="article" aria-label="Claude asked you"><p class="muted">Commit the change now?</p><p>Check app first</p></div>
+    </div>
+    <div class="msg user">Check app first</div>
+    <div class="mark"><span class="mark-label">New: closed with the X</span>
+      <div class="question closed" role="article" aria-label="Claude asked you"><p class="muted">Run it on staging?</p><p>Not answered: you closed it.</p></div>
+    </div>
+    <div class="mark"><span class="mark-label">New: the user typed another message</span>
+      <div class="question closed" role="article" aria-label="Claude asked you"><p class="muted">Commit the change now?</p><p>Not answered: you sent another message.</p></div>
+    </div>
+    <div class="msg user">Rename the toggle to "Appearance" first.</div>
+    <div class="mark"><span class="mark-label">New: Claude asked again</span>
+      <div class="question closed" role="article" aria-label="Claude asked you"><p class="muted">Run the tests again?</p><p>Not answered: Claude asked again.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>4b. Three turns with option A of open choice 5 (closed cards stay)</h2>
+  <p class="muted">Turn 1: the user clicks a button, so the label shows in the card and again as the message. Turn 2: the user types an answer instead, so the card says "Not answered". Option B would remove both closed cards and keep only the messages.</p>
+  <div class="window"><div class="transcript">
+    <div class="msg">I added the toggle. The tests pass.</div>
+    <div class="question closed" role="article" aria-label="Claude asked you"><p class="muted">Commit the change now?</p><p>Commit it</p></div>
+    <div class="msg user">Commit it</div>
+    <div class="msg">Committed as "Add theme toggle". The branch is not pushed.</div>
+    <div class="question closed" role="article" aria-label="Claude asked you"><p class="muted">Push and open a PR?</p><p>Not answered: you sent another message.</p></div>
+    <div class="msg user">Not yet, first rename the setting to Appearance.</div>
+    <div class="msg">Renamed. The tests pass.</div>
+    <div class="question" role="article" aria-label="Claude asks you">
+      <div class="next-head"><h3>Next step</h3><button class="close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+      <p class="recap">The setting is renamed and committed. Nothing is pushed.</p>
+      <p class="ask">Push and open a PR?</p>
+      <div class="question-actions"><button class="button primary" aria-keyshortcuts="Control+Enter">Push it<span class="kbd" aria-hidden="true">Ctrl+Enter</span></button><button class="button">Not now</button></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>5. Send refused</h2>
+  <p class="muted">A permission card is open, so <code>send-message</code> refused with <code>turn-active</code>. The card stays open and shows the reason under its buttons.</p>
+  <div class="window"><div class="transcript">
+    <div class="mark"><span class="mark-label">New</span>
+      <div class="question" role="article" aria-label="Claude asks you">
+        <div class="next-head"><h3>Next step</h3><button class="close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+        <p class="recap">The toggle and the theme tokens are in place.</p>
+        <p class="ask">Commit the change now?</p>
+        <div class="question-actions"><button class="button primary" aria-keyshortcuts="Control+Enter">Commit it<span class="kbd" aria-hidden="true">Ctrl+Enter</span></button><button class="button">Check app first</button></div>
+        <p class="error" role="alert">Answer the open question first.</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>6. Narrow width</h2>
+  <p class="muted">The buttons would wrap, so they take the full width, stacked (S5 sizing rule).</p>
+  <div class="window" style="max-width: 360px; padding: 16px;"><div class="transcript">
+    <div class="mark"><span class="mark-label">New</span>
+      <div class="question stacked" role="article" aria-label="Claude asks you">
+        <div class="next-head"><h3>Next step</h3><button class="close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+        <p class="recap">The toggle and the theme tokens are in place, and the unit tests pass.</p>
+        <p class="ask">Commit the change now?</p>
+        <div class="question-actions"><button class="button primary">Commit it</button><button class="button">Check app first</button></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>7. Sidebar with <code>blocked: true</code></h2>
+  <p class="muted">Open choice 4. The open card of "Theme toggle" has <code>blocked: true</code>, so its row shows the raised hand of m1 S11 ("Needs your answer"). A card without <code>blocked</code> changes no icon.</p>
+  <div class="side">
+    <div class="row sel">💬 Release notes</div>
+    <div class="mark" style="outline-offset: 1px;"><div class="row"><span class="hand" aria-hidden="true">✋</span> Theme toggle</div></div>
+  </div>
+</section>
+
+<section class="state">
+  <h2>Empty, loading and error states</h2>
+  <p class="muted">Empty: a turn with no call, or a recap-only call, shows no card. Loading: the card appears only at the turn end, so it has no loading state; the sending state is state 3. Error: a bad tool input goes back to Claude as a tool error and shows nothing; a refused send is state 5.</p>
+</section>
+</body>
+</html>
