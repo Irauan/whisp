@@ -314,6 +314,7 @@ describe('composeMain', () => {
         return {
           ready: readyPromise,
           prompt: async () => ok('end_turn' as const),
+          capabilities: () => ({ images: false }),
           cancel: async () => undefined,
           answer: () => err('unknown-request', 'This request is closed.'),
           answerElicitation: () => err('unknown-request', 'This request is closed.'),
@@ -382,6 +383,7 @@ describe('composeMain', () => {
           return {
             ready: Promise.resolve(ok({ agentSessionId: 'agent-1', resumed: false, resumeError: null })),
             prompt: async () => ok('end_turn' as const),
+            capabilities: () => ({ images: false }),
             cancel: async () => undefined,
           answer: () => err('unknown-request', 'This request is closed.'),
           answerElicitation: () => err('unknown-request', 'This request is closed.'),
@@ -426,6 +428,7 @@ describe('composeMain', () => {
           return {
             ready: Promise.resolve(ok({ agentSessionId: 'agent-1', resumed: false, resumeError: null })),
             prompt: async () => ok('end_turn' as const),
+            capabilities: () => ({ images: false }),
             cancel: async () => undefined,
             answer: () => ok(true),
             answerElicitation: () => err('unknown-request', 'This request is closed.'),
@@ -470,6 +473,7 @@ describe('composeMain', () => {
       start: () => ({
         ready: Promise.resolve(ok({ agentSessionId: 'agent-1', resumed: false, resumeError: null })),
         prompt: async () => ok('end_turn' as const),
+        capabilities: () => ({ images: false }),
         cancel: async () => undefined,
           answer: () => err('unknown-request', 'This request is closed.'),
           answerElicitation: () => err('unknown-request', 'This request is closed.'),
@@ -546,6 +550,7 @@ describe('composeMain', () => {
           return {
             ready: Promise.resolve(ok({ agentSessionId: `agent-${starts.length}`, resumed: false, resumeError: null })),
             prompt: async () => ok('end_turn' as const),
+            capabilities: () => ({ images: false }),
             cancel: async () => undefined,
           answer: () => err('unknown-request', 'This request is closed.'),
           answerElicitation: () => err('unknown-request', 'This request is closed.'),

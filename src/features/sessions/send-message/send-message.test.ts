@@ -20,6 +20,7 @@ import type { GithubTokenPort } from '../../../building-blocks/github.port'
 import { MIGRATIONS } from '../../../building-blocks/migrations'
 import { resolveReal } from '../../../building-blocks/paths'
 import { err, ok, type Result } from '../../../building-blocks/result'
+import type { PromptImage } from '../../../building-blocks/image'
 import type { SessionEvent } from '../entry'
 import { Processes } from '../processes.store'
 import { closedWithout } from '../cards'
@@ -42,7 +43,11 @@ class FakeProcess implements AgentProcess {
   readonly prompts: string[] = []
   /** The links of each prompt, in the order of `prompts`. */
   readonly links: (readonly PromptLink[])[] = []
+  /** The images of each prompt, in the order of `prompts`. */
+  readonly images: (readonly PromptImage[])[] = []
   readonly turn = deferred<Result<StopReason, PromptErrorCode>>()
+  /** What the fake agent reports about images at its start. */
+  acceptsImages = false
   cancels = 0
   closed = 0
   ready = this.start.promise
@@ -61,10 +66,15 @@ class FakeProcess implements AgentProcess {
     this.listener.update(update)
   }
 
-  prompt(text: string, links: readonly PromptLink[] = []): Promise<Result<StopReason, PromptErrorCode>> {
+  prompt(text: string, links: readonly PromptLink[] = [], images: readonly PromptImage[] = []): Promise<Result<StopReason, PromptErrorCode>> {
     this.prompts.push(text)
     this.links.push(links)
+    this.images.push(images)
     return this.turn.promise
+  }
+
+  capabilities(): ReturnType<AgentProcess['capabilities']> {
+    return { images: this.acceptsImages }
   }
 
   cancel(): Promise<void> {
@@ -1357,5 +1367,180 @@ describe('sessions.send-message, the idle release (S9)', () => {
       agent.listener.elicitationClosed('f1', 'exited')
       expect(store.entriesOf('s1').flatMap((view) => (view.entry.kind === 'answers' ? [view.entry.outcome] : []))).toEqual(['exited', 'exited'])
     })
+  })
+})
+
+describe('sessions.send-message, images (S2 of m1b-next-step)', () => {
+  const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+  const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 4, 5, 6])
+  const png = { mimeType: 'image/png' as const, data: Buffer.from(PNG).toString('base64') }
+  const jpeg = { mimeType: 'image/jpeg' as const, data: Buffer.from(JPEG).toString('base64') }
+  const NOTES = join(process.cwd(), 'notes.txt')
+  const ISSUE = 'https://github.com/example/repo/issues/7'
+
+  /** Sends a message with images, as the controller does after the parse of the contract. */
+  const sendWith = (deps: SendMessageDeps, id: string, text: string, images: readonly PromptImage[]) => sendMessageHandler(deps, { id, text, images: [...images] })
+
+  /** Lets the first prompt reach the process, which reports the image capability `accepts`. */
+  async function reach(agent: FakeProcess, accepts: boolean): Promise<void> {
+    agent.acceptsImages = accepts
+    await promptReached(agent)
+  }
+
+  /** A session with a live process that finished its first turn. */
+  async function live(world: ReturnType<typeof setup>, acceptsImages: boolean) {
+    const first = world.send('s1', 'First')
+    const agent = await world.processOf(0)
+    agent.acceptsImages = acceptsImages
+    agent.becomeReady('a1')
+    agent.turn.resolve(ok('end_turn'))
+    await first.finished
+    return agent
+  }
+
+  it('saves the user entry with the IDs of the images and their bytes, and passes the images to the agent after the text', async () => {
+    const { store, events, deps, processOf } = setup()
+    const { result, finished } = sendWith(deps, 's1', 'What is this?', [png, jpeg])
+    expect(result).toEqual({ ok: true, value: {} })
+    const view = store.entriesOf('s1')[0]!
+    expect(view.entry).toEqual({ kind: 'user', text: 'What is this?', images: [expect.objectContaining({ mimeType: 'image/png' }), expect.objectContaining({ mimeType: 'image/jpeg' })] })
+    const ids = view.entry.kind === 'user' ? (view.entry.images ?? []).map((image) => image.id) : []
+    expect(store.imageOf(ids[0]!)).toEqual({ mimeType: 'image/png', bytes: PNG })
+    expect(store.imageOf(ids[1]!)).toEqual({ mimeType: 'image/jpeg', bytes: JPEG })
+    expect(events.find((event) => event.change.type === 'entry-added')).toMatchObject({ change: { type: 'entry-added', entry: view } })
+    const agent = await processOf(0)
+    await reach(agent, true)
+    expect(agent.prompts).toEqual(['What is this?'])
+    expect(agent.images).toEqual([[png, jpeg]])
+    agent.turn.resolve(ok('end_turn'))
+    await finished
+  })
+
+  it('sends an image-only message as an empty text with the image, and saves the user entry with no text (P7)', async () => {
+    const { store, deps, processOf } = setup()
+    const { result, finished } = sendWith(deps, 's1', '', [png])
+    expect(result.ok).toBe(true)
+    expect(store.entriesOf('s1')[0]?.entry).toMatchObject({ kind: 'user', text: '' })
+    const agent = await processOf(0)
+    await reach(agent, true)
+    expect(agent.prompts).toEqual([''])
+    expect(agent.images).toEqual([[png]])
+    agent.turn.resolve(ok('end_turn'))
+    await finished
+  })
+
+  it('sends the references of a draft with no text, then the links, then the image (P17)', async () => {
+    const { database, deps, processOf } = setup()
+    attach(database, 's1', [
+      { kind: 'file', ref: NOTES, label: 'notes.txt' },
+      { kind: 'issue', ref: ISSUE, label: '#7' }
+    ])
+    const { finished } = sendWith(deps, 's1', '', [png])
+    const agent = await processOf(0)
+    await reach(agent, true)
+    // The text for the agent is the references text of today. The links follow it, and the images come last.
+    expect(agent.prompts).toEqual([`\n\nReferences:\n${ISSUE}`])
+    expect(agent.links[0]).toEqual([{ path: NOTES, name: 'notes.txt' }])
+    expect(agent.images[0]).toEqual([png])
+    agent.turn.resolve(ok('end_turn'))
+    await finished
+  })
+
+  it('sends the images of a later message with no links', async () => {
+    const world = setup()
+    const agent = await live(world, true)
+    const second = sendWith(world.deps, 's1', 'Look', [png])
+    expect(second.result.ok).toBe(true)
+    await second.finished
+    expect(agent.prompts).toEqual(['First', 'Look'])
+    expect(agent.links[1]).toEqual([])
+    expect(agent.images).toEqual([[], [png]])
+  })
+
+  it('refuses bytes that are not the named type with invalid-image, and saves nothing and starts nothing (P13)', () => {
+    const { store, agents, transcript, deps } = setup()
+    const wrong = { mimeType: 'image/png' as const, data: jpeg.data }
+    const { result } = sendWith(deps, 's1', 'Look', [png, wrong])
+    expect(result).toEqual({ ok: false, error: { code: 'invalid-image', message: 'Image 2 is not a valid PNG, JPEG, GIF or WebP image.' } })
+    expect(store.entriesOf('s1')).toEqual([])
+    expect(store.nextPosition('s1')).toBe(0)
+    expect(agents.processes).toHaveLength(0)
+    expect(transcript.statusOf('s1')).toBe('idle')
+  })
+
+  it('refuses bytes that are no image at all with invalid-image (P13)', () => {
+    const { store, deps } = setup()
+    const noImage = { mimeType: 'image/png' as const, data: Buffer.from('These bytes are no image.').toString('base64') }
+    expect(sendWith(deps, 's1', '', [noImage]).result).toMatchObject({ ok: false, error: { code: 'invalid-image' } })
+    expect(store.entriesOf('s1')).toEqual([])
+  })
+
+  it('refuses a send to a live process that did not report the image capability, with images-unsupported, before it saves anything (P10a)', async () => {
+    const world = setup()
+    const agent = await live(world, false)
+    const { result, finished } = sendWith(world.deps, 's1', 'What is this?', [png])
+    expect(result).toEqual({ ok: false, error: { code: 'images-unsupported', message: 'This agent does not accept images.' } })
+    await finished
+    expect(world.store.entriesOf('s1').map((view) => view.entry)).toEqual([{ kind: 'user', text: 'First' }])
+    expect(world.transcript.statusOf('s1')).toBe('idle')
+    expect(agent.prompts).toEqual(['First'])
+    // A message with no image still goes.
+    expect(world.send('s1', 'Plain').result.ok).toBe(true)
+  })
+
+  it('accepts a send to a live process that reported the image capability', async () => {
+    const world = setup()
+    const agent = await live(world, true)
+    const second = sendWith(world.deps, 's1', 'What is this?', [png])
+    expect(second.result.ok).toBe(true)
+    await second.finished
+    expect(agent.images).toHaveLength(2)
+  })
+
+  it('sends the first message of a draft without the images to an agent that reports no image capability, keeps the images in the entry, and adds a notice (P10b)', async () => {
+    const { database, store, deps, processOf } = setup()
+    attach(database, 's1', [{ kind: 'file', ref: NOTES, label: 'notes.txt' }])
+    const { result, finished } = sendWith(deps, 's1', 'Hi', [png])
+    expect(result.ok).toBe(true)
+    const agent = await processOf(0)
+    await reach(agent, false)
+    expect(agent.prompts).toEqual(['Hi'])
+    expect(agent.links[0]).toEqual([{ path: NOTES, name: 'notes.txt' }])
+    expect(agent.images).toEqual([[]])
+    agent.turn.resolve(ok('end_turn'))
+    await finished
+    const entries = entriesOf(store)
+    expect(entries[0]).toMatchObject({ kind: 'user', text: 'Hi', images: [expect.objectContaining({ mimeType: 'image/png' })] })
+    expect(entries).toContainEqual({ kind: 'notice', tone: 'error', text: 'This agent does not accept images. The images were not sent.', code: 'images-unsupported' })
+    expect(entries.map((entry) => entry.kind)).toEqual(['user', 'notice'])
+  })
+
+  it('ends the turn with the notice only when an image-only first message has nothing else to send to an agent that takes no images', async () => {
+    const { store, transcript, deps, processOf } = setup()
+    const { finished } = sendWith(deps, 's1', '', [png])
+    const agent = await processOf(0)
+    agent.acceptsImages = false
+    agent.becomeReady('a1')
+    await finished
+    expect(agent.prompts).toEqual([])
+    expect(entriesOf(store).map((entry) => entry.kind)).toEqual(['user', 'notice'])
+    expect(transcript.statusOf('s1')).toBe('idle')
+  })
+
+  it('reads the capability of the new process after a release: the new process decides', async () => {
+    const world = setup()
+    const first = await live(world, true)
+    // The idle release closed the process. The next message starts a new process that reports no image capability.
+    world.processes.drop('s1', first)
+    const { result, finished } = sendWith(world.deps, 's1', 'Look', [png])
+    expect(result.ok).toBe(true)
+    const second = await world.processOf(1)
+    expect(second).not.toBe(first)
+    await reach(second, false)
+    expect(second.prompts).toEqual(['Look'])
+    expect(second.images).toEqual([[]])
+    second.turn.resolve(ok('end_turn'))
+    await finished
+    expect(entriesOf(world.store)).toContainEqual(expect.objectContaining({ kind: 'notice', code: 'images-unsupported' }))
   })
 })

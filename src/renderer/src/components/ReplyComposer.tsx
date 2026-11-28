@@ -1,7 +1,9 @@
 import { ArrowUp, Plus, Square } from 'lucide-react'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import { composerKey } from '../card-view'
+import type { ComposerImages } from '../useComposerImages'
 import type { Mode } from '../useProfiles'
+import { ImageLine, ImageStrip } from './ImageStrip'
 import { ModeMenu } from './ModeMenu'
 import { ModelMenu } from './ModelMenu'
 import styles from './ReplyComposer.module.css'
@@ -14,8 +16,10 @@ export const COMPOSER_MAX_LINES = 8
  * box. The text area is 2 lines high at least, and it grows up to `COMPOSER_MAX_LINES` lines. The
  * control row sits inside the box, at its bottom: "Add context" (disabled), the Mode control and the
  * model button at the left, and Send or Stop at the right. There is no row below the box.
- * Enter sends. Shift+Enter adds a line. Ctrl+Enter with no text presses the first button of the open
- * next-step card, when the card takes the key (story S1 of m1b-next-step).
+ * Enter sends. Shift+Enter adds a line. Ctrl+Enter with no text and no image presses the first button of the open
+ * next-step card, when the card takes the key (story S1 of m1b-next-step). The box takes the paste of images in the
+ * capture phase (story S2): the thumbnails sit inside the box above the text, and the line under the box says
+ * why a paste or a send did not take an image.
  */
 export function ReplyComposer(props: {
   text: string
@@ -27,6 +31,8 @@ export function ReplyComposer(props: {
   running: boolean
   /** True when Send can send. */
   ready: boolean
+  /** The pasted images of the composer, and the line under the box. */
+  images: ComposerImages
   onText(text: string): void
   onMode(mode: Mode): void
   onModel(model: string): void
@@ -36,7 +42,7 @@ export function ReplyComposer(props: {
   onPressCard?(): boolean
 }) {
   const onKeyDown = (event: KeyboardEvent) => {
-    const action = composerKey({ key: event.key, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, composing: event.nativeEvent.isComposing, text: props.text })
+    const action = composerKey({ key: event.key, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, composing: event.nativeEvent.isComposing, text: props.text, images: props.images.images.length })
     if (action === null) return
     event.preventDefault()
     if (action === 'press-card') props.onPressCard?.()
@@ -52,7 +58,8 @@ export function ReplyComposer(props: {
         props.onSend()
       }}
     >
-      <div className={styles.box}>
+      <div className={styles.box} onPasteCapture={props.images.onPasteCapture}>
+        <ImageStrip images={props.images.images} onRemove={props.images.remove} />
         <textarea
           aria-label="Prompt"
           className={styles.field}
@@ -81,6 +88,7 @@ export function ReplyComposer(props: {
           )}
         </div>
       </div>
+      {props.images.line !== null && <ImageLine text={props.images.line} onClose={() => props.images.setLine(null)} />}
     </form>
   )
 }

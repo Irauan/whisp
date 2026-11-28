@@ -1,0 +1,79 @@
+/* The thumbnails of a composer and the line under its box (story S2 of m1b-next-step). The mockup is the reference. */
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px 0;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+/* Hidden with the opacity, so the button stays in the tab order and in the accessibility tree. */
+.remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  color: var(--text);
+  background: var(--selected);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.thumb:hover .remove,
+.thumb:focus-within .remove,
+.remove:focus-visible {
+  opacity: 1;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.text {
+  color: var(--danger);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--muted);
+  border-radius: 6px;
+}
+
+.close:hover {
+  color: var(--text);
+  background: var(--hover);
+}

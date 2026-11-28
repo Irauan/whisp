@@ -38,6 +38,10 @@ class FakeProcess implements AgentProcess {
     this.listener.update(update)
   }
 
+  capabilities(): ReturnType<AgentProcess['capabilities']> {
+    return { images: false }
+  }
+
   prompt(text: string): Promise<Result<StopReason, PromptErrorCode>> {
     this.prompts.push(text)
     return this.turn.promise
@@ -330,6 +334,17 @@ describe('sessions.send-message, a click on a button of the card (N2, N17)', () 
     expect(send('Commit it', entryId).result).toMatchObject({ ok: false, error: { code: 'turn-active' } })
     expect(card()?.entry).toMatchObject({ outcome: 'open' })
     expect(transcript.openCardCount('s1')).toBe(1)
+  })
+
+  it('keeps the card open when a message with images is refused: the refusal comes before the card closes (S2)', async () => {
+    const { deps, card, kinds } = await withCard()
+    // The fake process reports no image capability, and it is live.
+    const png = { mimeType: 'image/png' as const, data: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).toString('base64') }
+    expect(sendMessageHandler(deps, { id: 's1', text: '', images: [png] }).result).toMatchObject({ ok: false, error: { code: 'images-unsupported' } })
+    const noImage = { mimeType: 'image/png' as const, data: Buffer.from('not an image').toString('base64') }
+    expect(sendMessageHandler(deps, { id: 's1', text: '', images: [noImage] }).result).toMatchObject({ ok: false, error: { code: 'invalid-image' } })
+    expect(card()?.entry).toMatchObject({ outcome: 'open' })
+    expect(kinds().at(-1)?.kind).toBe('next-step')
   })
 
   it('closes the open card as replaced for any other message of the user', async () => {

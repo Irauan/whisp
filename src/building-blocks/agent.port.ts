@@ -1,3 +1,4 @@
+import type { PromptImage } from './image'
 import type { Mode } from './mode'
 import type { Result } from './result'
 
@@ -28,6 +29,12 @@ export interface AgentStartInput {
   environment: Readonly<Record<string, string>>
   /** The ID of the agent session to continue, or null to start a new one. */
   resume: string | null
+}
+
+/** What an agent can take, as it reported at its start. The port names no protocol. */
+export interface AgentCapabilities {
+  /** True when a prompt can carry images. */
+  images: boolean
 }
 
 /** A file or folder that the first message of a session names. The provider turns it into the link of its protocol. */
@@ -177,8 +184,15 @@ export interface AgentProcess {
   /**
    * Sends one user message and resolves when the turn ends. It waits for `ready`. Each link is a
    * file or folder that the message names. The caller sends links with the first message only.
+   * The images come after the text and the links, in the order given. The caller sends images only
+   * to a process whose `capabilities().images` is true. An empty text sends no text block.
    */
-  prompt(text: string, links?: readonly PromptLink[]): Promise<Result<StopReason, PromptErrorCode>>
+  prompt(text: string, links?: readonly PromptLink[], images?: readonly PromptImage[]): Promise<Result<StopReason, PromptErrorCode>>
+  /**
+   * What the agent reported at its start. It is false for each capability until the start ends,
+   * and for an agent that reports nothing.
+   */
+  capabilities(): AgentCapabilities
   /**
    * Cancels the turn, and answers each open permission request and form with "cancelled". Before
    * `ready` it cancels the start. It never rejects. It reports no closed request.

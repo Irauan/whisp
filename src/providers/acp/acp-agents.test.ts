@@ -108,6 +108,61 @@ describe('AcpAgents, first message and mode report', () => {
     expect(control.received('session/prompt')[0]?.params).toMatchObject({ prompt: [{ type: 'text', text: 'Say hello' }] })
   })
 
+  it('sends the text, then the links, then one image block for each image, in the order given (P17)', async () => {
+    await control.scenario('image')
+    const file = join(folder, 'notes.txt')
+    const process = start()
+    expect((await process.ready).ok).toBe(true)
+    const images = [
+      { mimeType: 'image/png' as const, data: Buffer.from('first image').toString('base64') },
+      { mimeType: 'image/jpeg' as const, data: Buffer.from('second image').toString('base64') }
+    ]
+    expect(await process.prompt('Read this', [{ path: file, name: 'notes.txt' }], images)).toEqual({ ok: true, value: 'end_turn' })
+    expect(control.received('session/prompt')[0]?.params).toEqual({
+      sessionId: 's1',
+      prompt: [
+        { type: 'text', text: 'Read this' },
+        { type: 'resource_link', uri: pathToFileURL(file).href, name: 'notes.txt' },
+        { type: 'image', mimeType: 'image/png', data: images[0]!.data },
+        { type: 'image', mimeType: 'image/jpeg', data: images[1]!.data }
+      ]
+    })
+  })
+
+  it('sends the image blocks of a resumed session after the text, with no link (P17)', async () => {
+    await control.scenario('image')
+    const first = start()
+    await first.ready
+    await first.prompt('One')
+    const second = start({ resume: 's1' })
+    expect(await second.ready).toMatchObject({ ok: true, value: { resumed: true } })
+    const data = Buffer.from('an image').toString('base64')
+    await second.prompt('Two', [], [{ mimeType: 'image/png', data }])
+    expect(control.received('session/prompt')[1]?.params).toEqual({ sessionId: 's1', prompt: [{ type: 'text', text: 'Two' }, { type: 'image', mimeType: 'image/png', data }] })
+  })
+
+  it('sends no empty text block for an image-only message', async () => {
+    await control.scenario('image')
+    const process = start()
+    await process.ready
+    const data = Buffer.from('an image').toString('base64')
+    await process.prompt('', [], [{ mimeType: 'image/png', data }])
+    expect(control.received('session/prompt')[0]?.params).toEqual({ sessionId: 's1', prompt: [{ type: 'image', mimeType: 'image/png', data }] })
+  })
+
+  it('reports the image capability of the agent after its start, and none before it or when the agent does not report it', async () => {
+    await control.scenario('image')
+    const withImages = start()
+    expect(withImages.capabilities()).toEqual({ images: false })
+    await withImages.ready
+    expect(withImages.capabilities()).toEqual({ images: true })
+    // The scenario `text` of today reports no `promptCapabilities`.
+    await control.scenario('text')
+    const without = start()
+    await without.ready
+    expect(without.capabilities()).toEqual({ images: false })
+  })
+
   it('reports the mode that the agent falls back to: Auto with a model that cannot use it gives accept-edits', async () => {
     await control.scenario('no-auto', { models: ['claude-haiku-5-5'] })
     const listened = listen()
@@ -532,6 +587,10 @@ describe('translateUpdate', () => {
   it('ignores the updates that Aether does not show', () => {
     expect(translateUpdate({ sessionUpdate: 'current_mode_update', currentModeId: 'plan' })).toBeNull()
     expect(translateUpdate({ sessionUpdate: 'agent_message_chunk', content: { type: 'image', data: '', mimeType: 'image/png' } })).toBeNull()
+    expect(translateUpdate({ sessionUpdate: 'agent_message_chunk', content: { type: 'image', data: 'iVBORw0KGgo=', mimeType: 'image/png' } })).toBeNull()
+    // The adapter replays the user message with its images at `session/load`. The transcript comes from the database (P16).
+    expect(translateUpdate({ sessionUpdate: 'user_message_chunk', content: { type: 'image', data: 'iVBORw0KGgo=', mimeType: 'image/png' } })).toBeNull()
+    expect(translateUpdate({ sessionUpdate: 'user_message_chunk', content: { type: 'text', text: 'Look' } })).toBeNull()
   })
 
   it('gives a session_info_update with a string title as the title of the port, and no update for the other ones', () => {
