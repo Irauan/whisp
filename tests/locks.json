@@ -315,6 +315,10 @@
     "sha256": "e62b01a9afb59ee2001756c51e04fe7cb538172ce975068bd7195609e80e04d0",
     "story": "m0-gates/s4"
   },
+  "tests/simulated-agent/image.test.ts": {
+    "sha256": "5640c38be208e5dc1a3f3e4f9ecd426a0195469244fede7c01c619e4e33f5147",
+    "story": "m1b-next-step/s2"
+  },
   "tests/simulated-agent/mcp.mjs": {
     "sha256": "c0f968ea48815229704ce68f5b3777670110a38dc70dffe4a7a1c9310c65a8f3",
     "story": "m1b-next-step/s1"
@@ -328,7 +332,7 @@
     "story": "m1-chat/s5"
   },
   "tests/simulated-agent/scenarios.mjs": {
-    "sha256": "c7e04639c704065239df3b7faf12ce5220e218a1472fcea1fa97529ddc628636",
+    "sha256": "9e8e38802222b02d3595e699ab653db7851e3964c60fe95ace5707bf3aaa5d1d",
     "story": "m0-gates/s4"
   }
 }
