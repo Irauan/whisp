@@ -1,0 +1,42 @@
+# Milestone m1b-next-step: design and plan
+
+Status: draft for the design review, 2026-11-28.
+
+Brief: `brief.md` in this folder.
+
+## Precondition
+
+- The coordinator creates `milestone/m1b-next-step` from `main` (`a2b4fed`).
+- The milestone PR to `main` opens after step 7. The user merges it before `milestone/m2-slash-menu` (user, 2026-11-28).
+- After the merge, the M2 coordinator syncs `main` into `milestone/m2-slash-menu`. M3 takes it from the M2 tip.
+
+## Architecture change
+
+- `providers/acp` serves the MCP server `aether` over the ACP connection (MCP over ACP, `McpOverAcpProvider`), with one tool `next_step`. It declares the server, appends a system prompt text and allows the one tool on `session/new`, `session/resume` and `session/load`, through one helper `sessionParams()`.
+- The agent port gets the update `next-step`. The MCP details stay in the provider.
+- New entry kind `next-step` (saved, hot item). No migration.
+- `sessions.send-message` gets the optional input `nextStep` and the error `next-step-closed`. New command `sessions.dismiss-next-step`. `sessions.list` gets `nextStepBlocked`.
+- The renderer gets `NextStepCard.tsx`. Ctrl+Enter with an empty reply composer presses the primary button.
+- The simulated agent sends `mcp/message` requests and records the start params.
+- Decision 0017 records the tool, its auto-allow and the system prompt text. `docs/architecture.md` "Agents" and "Skills and MCP servers" get the change.
+
+## Stories
+
+| Story | Behavior a person can see | Checks | Depends on |
+|---|---|---|---|
+| S1 Next-step card | Claude asks a decision with a card under its last message. A click sends the label. | N1 to N14, live check | `main` |
+
+- Story spec and mockup: `stories/` in this folder.
+- The coordinator builds S1 itself (user, 2026-11-28). A test author locks the tests first, and a reviewer checks the PR.
+
+## Todo
+
+- [ ] Design review (reviewer run), advisor answers to the open choices
+- [ ] User approves the design review
+- [ ] Milestone branch from `main`
+- [ ] S1 acceptance tests locked (test author)
+- [ ] S1 build and PR
+- [ ] S1 review PASS, squash merge
+- [ ] Hand test of the user
+- [ ] Step 7 validation, live check with Claude
+- [ ] Milestone PR to `main`
