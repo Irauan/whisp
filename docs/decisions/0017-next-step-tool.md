@@ -1,8 +1,8 @@
 # 0017 The next-step tool of Aether
 
 Date: 2026-11-28
-Decided by: proposed in the design review of m1b-next-step. Waits for the user.
-Status: proposed
+Decided by: the user, in the design review of m1b-next-step (2026-11-28: "Allow this one tool").
+Status: accepted
 
 ## Context
 

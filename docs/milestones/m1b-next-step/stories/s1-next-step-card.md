@@ -1,6 +1,6 @@
 # S1 Next-step card: story spec
 
-Status: draft for the design review, 2026-11-28. Design review run 1: FAIL (4 serious, 20 minor). This version has its fixes.
+Status: hot items answered by the user on 2026-11-28 (open choices 1, 2, 3, 5). Design review run 1: FAIL (4 serious, 20 minor); run 2: PASS. This version has the fixes of both.
 
 - Milestone: m1b-next-step. Brief: `../brief.md`.
 - Mockup: [s1-next-step-card.mockup.html](s1-next-step-card.mockup.html).
@@ -203,7 +203,8 @@ z.strictObject({
 
 ### Renderer
 
-- New `NextStepCard.tsx` (open, sending, refused and closed layouts), drawn by `Transcript.tsx` for the `next-step` entry.
+- One decision card component for both sources (user decision, 2026-11-28: "One card, two sources"). `PermissionCard.tsx` becomes `DecisionCard.tsx` with two sources: a permission request (m1 S5, unchanged look and names) and a `next-step` entry. The next-step source adds the head "Next step", the recap line, the close button and the Ctrl+Enter hint. Both share the frame, the compact buttons, the sizing rule, the sending state, the error line and the closed layout. `Transcript.tsx` draws it for the `next-step` entry.
+- The m1 S5 permission card must keep its locked behavior and names ("Permission request", "Permission answered").
 - `ReplyComposer.tsx`: Ctrl+Enter with an empty text presses the first button of the open card. `SessionPage.tsx` passes a callback.
 - `sidebar-state.ts`: `SidebarItem.nextStepBlocked`, `applySidebarEvent` for `next-step` entries, and an optional `nextStepBlocked` input of `sessionState`. `App.tsx` keeps it in the sidebar map.
 - `session-view.ts`: the `next-step` entry kind in the view.
@@ -219,8 +220,8 @@ z.strictObject({
 ## Terms
 
 - UI: "Next step" (card head), "Close", "Claude asks you" and "Claude asked you" (accessible names), "Not answered: you closed it.", "Not answered: you sent another message.", "Not answered: Claude asked again.", "Answer the open question first."
-- Code: `next-step` (entry kind and update), `NextStepCard`, `next-step-tool.ts`, `sessions.dismiss-next-step`, `nextStepBlocked`.
-- **Hot item: the name.** The user asked for a "decision card". m1 S5 already uses "decision card" for the permission card (`card: 'decision'` in the saved `answers` entry). So this spec uses "next-step card", the name of the desktop app. The saved kind `next-step` carries the name. See open choice 1.
+- Code: `next-step` (entry kind and update: the source), `DecisionCard`, `next-step-tool.ts`, `sessions.dismiss-next-step`, `nextStepBlocked`.
+- Name (user decision, 2026-11-28): "decision card" names the card for both sources. A permission card is a decision card from a permission request. A next-step card is a decision card from a `next_step` call of Claude. The saved kind `next-step` names the source, not the card.
 
 ## Error and empty states
 
@@ -238,7 +239,7 @@ z.strictObject({
 - `src/building-blocks/agent.port.ts`.
 - `src/features/sessions/entry.ts`, `session.store.ts`, `transcript.store.ts`, `record-agent-update/`, `send-message/`, `dismiss-next-step/` (new), `list/`, `open/` (`session-view.ts`).
 - `src/app/main/composition.ts`, `src/app/contracts.ts`, the preload, the contract examples.
-- `src/renderer/src/components/NextStepCard.tsx` (new), `Transcript.tsx`, `ReplyComposer.tsx`, `SessionPage.tsx`, `Cards.module.css`, `src/renderer/src/sidebar-state.ts`, `App.tsx`, `Sidebar.tsx`.
+- `src/renderer/src/components/DecisionCard.tsx` (renamed from `PermissionCard.tsx`), `Transcript.tsx`, `ReplyComposer.tsx`, `SessionPage.tsx`, `Cards.module.css`, `src/renderer/src/sidebar-state.ts`, `App.tsx`, `Sidebar.tsx`.
 - `tests/simulated-agent/` (locked; test author).
 - `docs/architecture.md`: "Agents", "Skills and MCP servers", "State" (the pending card in memory), "Terms" (Entry). `docs/decisions/0017-next-step-tool.md` (new). A note in `docs/milestones/m1-chat/stories/s11-sidebar-status.md` (the hand also for a blocked next-step card).
 
@@ -260,17 +261,23 @@ The advisor answers each choice before the user sees it (step 3 of the design re
 
 ### 1. The name (hot: the user owns domain terms)
 
-- A (recommended): "next-step card". The desktop name; no clash with the S5 "decision card".
+Decided by the user on 2026-11-28: one decision card with two sources (see "Terms"). The options below were the draft.
+
+- A: "next-step card". The desktop name; no clash with the S5 "decision card".
 - B: rename the S5 card to "permission card" in the docs, and call this one "decision card", with the saved kind `decision-step`.
 - Impact: A none. B a rename across S5 docs and code; the saved `card: 'decision'` stays. Hard to revert: yes, because the saved kind carries the name.
 
 ### 2. Auto-allow of the tool (hot: permissions, decision 0007)
+
+Decided by the user on 2026-11-28: A.
 
 - A (recommended): `allowedTools: ['mcp__aether__next_step']` on each start. The tool has no side effect: it only shows a card. A click sends a message that the user picks. Decision 0017 records it.
 - B: no rule. Each call opens a permission card first ("Allow this tool?").
 - Impact: A one rule for one tool of Aether. B two cards for one decision. Hard to revert: no.
 
 ### 3. The place of the card (hot: against the saved preference "where Claude asked")
+
+Decided by the user on 2026-11-28: A.
 
 - A (recommended): after the closing message, at the turn end, like the desktop box.
 - B: where Claude called the tool, before the closing message, like the S5 cards.
@@ -284,6 +291,8 @@ The advisor answers each choice before the user sees it (step 3 of the design re
 - Impact: A a list field, a sidebar event rule and a status input. B the same work, more hands. C nothing. Hard to revert: no.
 
 ### 5. Closed cards stay (hot: the saved format)
+
+Decided by the user on 2026-11-28: A.
 
 - A (recommended): the card stays in the transcript after it closes, with the answer or the reason (m1 S5 rule, pattern 13). The user message follows it.
 - B: like the desktop box, the card goes away when it closes. Only the user message stays.

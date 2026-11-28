@@ -17,7 +17,7 @@ Brief: `brief.md` in this folder.
 - The agent port gets the update `next-step`. The MCP details stay in the provider.
 - New entry kind `next-step` (saved, hot item). No migration.
 - `sessions.send-message` gets the optional input `nextStep` and the error `next-step-closed`. New command `sessions.dismiss-next-step`. `sessions.list` gets `nextStepBlocked`.
-- The renderer gets `NextStepCard.tsx`. Ctrl+Enter with an empty reply composer presses the primary button.
+- `PermissionCard.tsx` becomes one `DecisionCard.tsx` with two sources (permission request, next-step entry). Ctrl+Enter with an empty reply composer presses the primary button.
 - The simulated agent sends `mcp/message` requests and records the start params.
 - Decision 0017 records the tool, its auto-allow and the system prompt text. `docs/architecture.md` "Agents" and "Skills and MCP servers" get the change.
 
