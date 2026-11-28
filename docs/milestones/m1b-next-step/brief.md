@@ -22,7 +22,7 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 | Fact | Evidence |
 |---|---|
 | The adapter serves an MCP server that the client declares with `{ type: 'acp', name, serverId }` (MCP over ACP). It sends each MCP request to the client as an `mcp/message` request. Aether opens no port and starts no process. | `mcpCapabilities.acp: true`; `server/discover`, `tools/list` and `tools/call` came to the client. |
-| `tools/call` names the ACP session and the tool call (`sessionId`, `toolCallId`). | Probe output. |
+| `tools/call` names the ACP session and the tool call (`sessionId`, `toolCallId`) when the adapter knows them. Some calls name neither. | Probe output; `mcp-servers.js` 162-207. |
 | `session/new`, `session/resume` and `session/load` accept `systemPrompt: { mode: 'append', content }`. | `clientSystemPrompt` in the adapter; resume in a fresh process worked. |
 | In the default mode, the tool opens a permission request. With `_meta.claudeCode.options.allowedTools: ['mcp__aether__next_step']`, it does not, in the default and the plan mode. | Probe output, new and resume. |
 | Claude calls the tool when the system prompt text says when, and then writes its closing message. | 4 of 4 probe runs. |
@@ -61,13 +61,13 @@ Visual reference: `stories/s1-next-step-card.mockup.html`.
 
 Rejected:
 
-- A stdio MCP child process or a local HTTP server of Aether: a new process or port, and a secret to guard. MCP over ACP needs neither.
+- A stdio MCP child process or a local HTTP server of Aether: a new process or port, and a secret for Aether to guard. With MCP over ACP, the adapter opens its own 127.0.0.1 endpoint with a bearer token for Claude Code; Aether opens nothing.
 - The card from the `rawInput` of the ACP tool call: Aether cannot answer the call or refuse a bad input.
 - A permission card for the tool each time: a card before a card.
 
 ## Acceptance checks
 
-See `stories/s1-next-step-card.md`, "Checks": N1 to N12.
+See `stories/s1-next-step-card.md`, "Checks": N1 to N19, and the live check.
 
 ## Non-goals
 
@@ -90,13 +90,15 @@ See `stories/s1-next-step-card.md`, "Checks": N1 to N12.
 | Auto-allow of the one tool | User, in the design review | Decision 0017 (new) |
 | The new entry kind `next-step` | User, in the design review | Spec, "Data" |
 | The term "next-step card" | User, in the design review | Spec, "Terms" |
+| The card after the closing message | User, in the design review | Spec, open choice 3 |
+| Closed cards stay | User, in the design review | Spec, open choice 5 |
 
 ## Assumptions and risks
 
 | Item | Test |
 |---|---|
 | Real Claude calls the tool at the right time, with valid lengths. Tests cannot lock this. | Live check by the validator, and a hand test of the user. |
-| `McpOverAcpProvider` is an unstable API under a caret range. | A contract test with the simulated agent sends `mcp/message`; an SDK update that breaks it fails CI. |
+| `McpOverAcpProvider` and the `acp` server type are unstable APIs under a caret range. The stable SDK refuses the `acp` type. | A contract test with the simulated agent sends `mcp/message`; an SDK update that breaks it fails CI. |
 | A managed policy can refuse the server (`sideload_flags_disabled`). The session starts without it. | Accepted: Claude then asks in text. No card shows. |
 | M2 and M3 change the same start code. | One helper builds the start params; the M2 sync takes it once. |
 
@@ -106,4 +108,4 @@ None yet. The design review lists them.
 
 ## Budget
 
-8 agent runs: design review 1, test author 1, reviewer 2, validator 1, rework 3. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
+10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").

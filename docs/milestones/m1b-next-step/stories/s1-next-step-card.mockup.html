@@ -10,7 +10,7 @@
   color-scheme: dark;
   --canvas: #070709; --sidebar: #101013; --raised: #0d0d0f; --selected: #212126; --hover: #18181b;
   --line: #2d2d33; --text: #eeeef1; --muted: #9d9ea6; --accent: #ac99ff; --fill: #6030f0; --on-fill: #fff;
-  --danger: #e5786d; --attention: #f2c14e;
+  --danger: #e5786d; --attention: #d29922;
   /* Mockup only: the color of the change marks. */
   --mark: #f2c14e;
   font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; color: var(--text); background: var(--canvas);
@@ -90,7 +90,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
           <p class="recap">The toggle and the theme tokens are in place, and the unit tests pass. Nothing is committed, and the page is not checked in the app.</p>
           <p class="ask">Commit the change now?</p>
           <div class="question-actions">
-            <button class="button primary">Commit it<span class="kbd">Ctrl+Enter</span></button>
+            <button class="button primary" aria-keyshortcuts="Control+Enter">Commit it<span class="kbd" aria-hidden="true">Ctrl+Enter</span></button>
             <button class="button">Check app first</button>
           </div>
         </div>
@@ -110,7 +110,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
         <div class="next-head"><h3>Next step</h3><button class="close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
         <p class="recap">The script is written and reviewed. It did not run yet.</p>
         <p class="ask">Run it on staging?</p>
-        <div class="question-actions"><button class="button primary">Run it<span class="kbd">Ctrl+Enter</span></button></div>
+        <div class="question-actions"><button class="button primary" aria-keyshortcuts="Control+Enter">Run it<span class="kbd" aria-hidden="true">Ctrl+Enter</span></button></div>
       </div>
     </div>
   </div></div>
@@ -159,7 +159,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
         <div class="next-head"><h3>Next step</h3><button class="close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
         <p class="recap">The toggle and the theme tokens are in place.</p>
         <p class="ask">Commit the change now?</p>
-        <div class="question-actions"><button class="button primary">Commit it<span class="kbd">Ctrl+Enter</span></button><button class="button">Check app first</button></div>
+        <div class="question-actions"><button class="button primary" aria-keyshortcuts="Control+Enter">Commit it<span class="kbd" aria-hidden="true">Ctrl+Enter</span></button><button class="button">Check app first</button></div>
         <p class="error" role="alert">Answer the open question first.</p>
       </div>
     </div>
