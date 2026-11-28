@@ -39,7 +39,7 @@ describe('claudeCodeRecipe', () => {
     expect(launch.ok && launch.value.env.CLAUDE_CODE_ENABLE_TODO_TOOLS).toBe('1')
   })
 
-  it('sets the Claude folder from the settings, and no other Claude variable', async () => {
+  it('sets the Claude folder from the settings, and no Claude variable of Aether', async () => {
     const launch = await claudeCodeRecipe().launch({ configFolder: 'C:\\claude-one' })
     expect(launch.ok && launch.value.env).toEqual({ ELECTRON_RUN_AS_NODE: '1', CLAUDE_CODE_ENABLE_TODO_TOOLS: '1', CLAUDE_CONFIG_DIR: 'C:\\claude-one' })
   })
