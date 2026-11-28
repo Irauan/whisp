@@ -151,24 +151,20 @@ test.describe('A15 with A10: the S6 questions guard the extra directories of a s
     const restarted = await chat.start()
     const entry = sessionEntry(restarted, 'Use the tools folder')
     await expect(entry, `${check}: the sidebar does not list the session after the restart.`).toBeVisible()
+    // Story S2 of milestone m2-slash-menu (user decision, 2026-11-28): the agent starts when the
+    // session opens. So the click resumes, and the trust question shows before the user types.
     await entry.click()
-    await send(restarted, 'Say it again', check)
 
     const question = trustQuestion(restarted)
     await expect(
       question,
-      `${check}: the extra directory R/tools now has an MCP server and is not trusted, but the resume shows no dialog "Trust this repository?".`
+      `${check}: the extra directory R/tools now has an MCP server and is not trusted, but the resume at the open of the session shows no dialog "Trust this repository?".`
     ).toBeVisible()
     await expect(question, `${check}: the trust question does not list the MCP server "${SERVER}" of R/tools.`).toContainText(SERVER)
     expect(chat.control.pids.length, `${check}: an agent process started while the trust question for the extra directory shows.`).toBe(processesBefore)
     expect(agentProcessIds(chat), `${check}: an agent process runs while the trust question for the extra directory shows.`).toEqual([])
 
     await button(question, 'Trust').click()
-    // The transcript already shows the reply of the first turn. Wait for the reply of the new turn.
-    await expect(
-      transcript(restarted).getByText(REPLY, { exact: true }),
-      `${check}: the resume after Trust: the session window does not show the reply of the new turn "Say it again".`
-    ).toHaveCount(2)
     await expect
       .poll(() => chat.control.received('session/resume').length, { message: `${check}: the agent must get one session/resume after Trust.` })
       .toBe(1)
@@ -177,6 +173,14 @@ test.describe('A15 with A10: the S6 questions guard the extra directories of a s
       extraDirectoriesOf(paramsOf(resumed[0])).some((path) => samePath(path, tools)),
       `${check}: session/resume has no additionalDirectories entry for R/tools.`
     ).toBe(true)
+
+    // The next message goes to the resumed agent session. The transcript already shows the reply of the first turn.
+    await send(restarted, 'Say it again', check)
+    await expect(
+      transcript(restarted).getByText(REPLY, { exact: true }),
+      `${check}: the resume after Trust: the session window does not show the reply of the new turn "Say it again".`
+    ).toHaveCount(2)
+    expect(chat.control.received('session/resume'), `${check}: the next message must use the resumed agent session, with no second session/resume.`).toHaveLength(1)
   })
 
   test('A15 with A10 junction: an extra directory given through a junction in the workspace directory gets the directory question of its real target outside it', async ({
