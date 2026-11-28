@@ -21,6 +21,8 @@
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "^0.112.0",
     "@agentclientprotocol/sdk": "^2.12.0",
+    "@lexical/react": "0.53.0",
+    "lexical": "0.53.0",
     "lucide-react": "^1.79.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

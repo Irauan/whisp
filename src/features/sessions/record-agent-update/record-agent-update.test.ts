@@ -3,6 +3,7 @@ import type { AgentUpdate, Elicitation, PermissionRequest } from '../../../build
 import { openDatabase } from '../../../building-blocks/database'
 import { MIGRATIONS } from '../../../building-blocks/migrations'
 import type { SessionEvent } from '../entry'
+import { CommandsStore } from '../commands.store'
 import { SessionStore } from '../session.store'
 import { Transcript } from '../transcript.store'
 import type { AgentRequestEvent } from '../cards'
@@ -249,5 +250,34 @@ describe('record-agent-update: the requests of the agent', () => {
     recordRequest({ type: 'elicitation-closed', id: 'f1', reason: 'exited' })
     expect(transcript.openCardCount('s1')).toBe(0)
     expect(store.entriesOf('s1').map((view) => (view.entry.kind === 'answers' ? view.entry.outcome : null))).toEqual(['withdrawn', 'exited'])
+  })
+})
+
+describe('record-agent-update, the commands of the agent (story S1 of m2-slash-menu)', () => {
+  const list = [{ name: 'review', description: 'Review a pull request.', hint: '[pr]' }]
+
+  it('sets the list of the session in the store, with the pair key that the start gave, and makes it ready', () => {
+    const { store, transcript } = setup()
+    const commands = new CommandsStore()
+    commands.state({ sessionId: 's1' }, 'loading', 'account-1|c:\\work')
+    recordAgentUpdateHandler({ transcript, store, commands }, { sessionId: 's1', update: { type: 'commands', commands: list } })
+    expect(commands.of({ sessionId: 's1' })).toEqual({ state: 'ready', commands: list })
+    expect(commands.lastOf('account-1|c:\\work')).toEqual(list)
+  })
+
+  it('replaces the earlier list with the whole new one', () => {
+    const { store, transcript } = setup()
+    const commands = new CommandsStore()
+    const record = (next: typeof list) => recordAgentUpdateHandler({ transcript, store, commands }, { sessionId: 's1', update: { type: 'commands', commands: next } })
+    record(list)
+    record([])
+    expect(commands.of({ sessionId: 's1' })).toEqual({ state: 'ready', commands: [] })
+  })
+
+  it('writes nothing in the conversation, and a store is not needed: the S9 call with only { transcript, store } still works', () => {
+    const { store, transcript, events } = setup()
+    recordAgentUpdateHandler({ transcript, store }, { sessionId: 's1', update: { type: 'commands', commands: list } })
+    expect(events).toEqual([])
+    expect(store.entriesOf('s1')).toEqual([])
   })
 })

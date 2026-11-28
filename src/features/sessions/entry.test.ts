@@ -21,6 +21,7 @@ const tool: ToolEntry = { kind: 'tool', toolId: 't1', title: 'Run it', toolKind:
 describe('entrySchema', () => {
   it.each<Entry>([
     { kind: 'user', text: 'Say hello' },
+    { kind: 'user', text: '/compact now', command: 'compact' },
     { kind: 'agent', text: 'Hello' },
     { kind: 'thought', text: 'hm' },
     tool,
@@ -37,6 +38,8 @@ describe('entrySchema', () => {
     { kind: 'user' },
     { kind: 'unknown', text: 'x' },
     { kind: 'user', text: 'x', extra: 1 },
+    { kind: 'user', text: '/x', command: '' },
+    { kind: 'user', text: '/x', command: 7 },
     { kind: 'tool', toolId: 't', title: 't', toolKind: 'k', status: 'done' },
     { kind: 'plan', steps: [{ text: 'One', status: 'done' }] },
     { kind: 'plan', steps: [{ text: 'One', status: 'pending', priority: 'high' }] },

@@ -42,7 +42,11 @@ import { QUESTIONS_CHANGED } from '../../features/repositories/question'
 import { Questions } from '../../features/repositories/questions.store'
 import { TrustStore } from '../../features/repositories/trust.store'
 import { closedWithout, type AgentRequestEvent } from '../../features/sessions/cards'
+import { COMMANDS_CHANGED } from '../../features/sessions/commands'
+import { CommandsStore } from '../../features/sessions/commands.store'
 import { SESSIONS_CHANGED } from '../../features/sessions/entry'
+import { listCommands } from '../../features/sessions/list-commands/list-commands.contract'
+import { listCommandsController } from '../../features/sessions/list-commands/list-commands.controller'
 import { answerElicitation } from '../../features/sessions/answer-elicitation/answer-elicitation.contract'
 import { answerElicitationController } from '../../features/sessions/answer-elicitation/answer-elicitation.controller'
 import { answerPermission } from '../../features/sessions/answer-permission/answer-permission.contract'
@@ -169,9 +173,15 @@ export function composeMain({
   const cardsClosed = (sessionId: string) => {
     if (processes.turnOf(sessionId) === undefined) processes.markIdle(sessionId, clock.now())
   }
+  // The commands of the agents, in memory only (story S1 of m2-slash-menu).
+  const commands = new CommandsStore((event) => publish(COMMANDS_CHANGED, event))
   const transcript = new Transcript(sessionStore, (event) => publish(SESSIONS_CHANGED, event), clock, ids, cardsClosed)
   // The live mode lives with the process. When the process is gone, the window shows the saved mode again.
-  const processes: Processes = new Processes((sessionId) => transcript.clearLiveMode(sessionId, sessionStore.find(sessionId)?.mode))
+  const processes: Processes = new Processes((sessionId) => {
+    transcript.clearLiveMode(sessionId, sessionStore.find(sessionId)?.mode)
+    // Each end of a process reaches here: a crash, a release, a stop and a close. The menu keeps the last list of its pair.
+    commands.state({ sessionId }, 'no-agent')
+  })
   // What the user looks at: the viewed session and the focus flag. A session that becomes seen loses its unread mark.
   const viewing = new Viewing((sessionId) => transcript.setUnread(sessionId, false))
   // The edit of an account and the first start of a session share this set (decision 0014).
@@ -179,7 +189,7 @@ export function composeMain({
   // The slices never call each other, so the composition root connects them: the agent process of a
   // session reports its progress to `record-agent-update`.
   const record = (sessionId: string, update: Parameters<typeof recordAgentUpdateHandler>[1]['update']) =>
-    recordAgentUpdateHandler({ transcript, store: sessionStore }, { sessionId, update })
+    recordAgentUpdateHandler({ transcript, store: sessionStore, commands }, { sessionId, update })
   const recordRequest = (sessionId: string, event: AgentRequestEvent) => recordAgentRequestHandler({ transcript, store: sessionStore }, { sessionId, event })
   // The questions of the main process (decision 0007): the trust question and the directory questions.
   const questions = new Questions((event) => publish(QUESTIONS_CHANGED, event), ids)
@@ -194,6 +204,7 @@ export function composeMain({
     trust.forgetSession(sessionId)
     transcript.forget(sessionId)
     await processes.release(sessionId)
+    commands.forget({ sessionId })
   }
   // The release of idle agent processes (decision 0006). A timer runs it for rule 1, and the end of
   // each turn for rule 2. It never rejects. A tick after the shutdown does nothing.
@@ -229,7 +240,8 @@ export function composeMain({
       [listSessions.name]: listSessionsController(database, transcript),
       [createSession.name]: createSessionController(database, clock, ids),
       [openSession.name]: openSessionController(database, transcript),
-      [sendMessage.name]: sendMessageController({ store: sessionStore, transcript, processes, agents, github, starting: startingAccounts, record, recordRequest, guard, turnEnded: retireIdle, viewing, clock, ids, log }),
+      [listCommands.name]: listCommandsController({ commands, store: sessionStore }),
+      [sendMessage.name]: sendMessageController({ store: sessionStore, transcript, processes, agents, github, starting: startingAccounts, commands, record, recordRequest, guard, turnEnded: retireIdle, viewing, clock, ids, log }),
       // Stop also answers "cancel" for the open question of the session. The turn then ends with "Stopped.".
       [stopSession.name]: async (input: { id: string }) => {
         const result = await stop(input)

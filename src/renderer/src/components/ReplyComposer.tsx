@@ -1,22 +1,56 @@
 import { ArrowUp, Plus, Square } from 'lucide-react'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import { useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { filterCommands, keepSelection, moveSelection, stateText } from '../slash'
+import { useCommands } from '../useCommands'
 import type { Mode } from '../useProfiles'
+import { CommandMenu, rowDomId, type MenuRow } from './CommandMenu'
+import { ComposerEditor, type ComposerEditorHandle, type ComposerState, type ComposerValue, type MenuKey } from './ComposerEditor'
+import styles from './ReplyComposer.module.css'
 import { ModeMenu } from './ModeMenu'
 import { ModelMenu } from './ModelMenu'
-import styles from './ReplyComposer.module.css'
 
-/** The most lines of the text area before it scrolls inside. The only place of this number. */
+export type { ComposerValue }
+
+/** The most lines of the text field before it scrolls inside. The only place of this number. */
 export const COMPOSER_MAX_LINES = 8
+
+/** What the window can ask of the composer. */
+export interface ReplyComposerHandle {
+  /** Empties the text field: the text and the command tag. */
+  clear(): void
+}
 
 /**
  * The composer of the session window, like the composer of the GitHub app (story S8): one rounded
- * box. The text area is 2 lines high at least, and it grows up to `COMPOSER_MAX_LINES` lines. The
+ * box. The text field is 2 lines high at least, and it grows up to `COMPOSER_MAX_LINES` lines. The
  * control row sits inside the box, at its bottom: "Add context" (disabled), the Mode control and the
  * model button at the left, and Send or Stop at the right. There is no row below the box.
  * Enter sends. Shift+Enter adds a line.
+ *
+ * The text field is an editor with inline tokens (story S1 of m2-slash-menu). A `/` at the start of
+ * the text opens the menu of the commands of the agent above the box. Enter and Tab pick the selected
+ * row, Escape closes the menu, and Down and Up move the selection. A pick becomes a tag at the start of
+ * the text. The window gets the value: the tag and the text after it.
  */
-export function ReplyComposer(props: {
-  text: string
+export function ReplyComposer({
+  ref,
+  sessionId,
+  initialText,
+  mode,
+  model,
+  draft,
+  running,
+  ready,
+  onValue,
+  onMode,
+  onModel,
+  onSend,
+  onStop
+}: {
+  ref?: Ref<ReplyComposerHandle>
+  sessionId: string
+  /** The text that the field starts with: the prompt of a draft. */
+  initialText: string
   mode: Mode
   model: string
   /** True while the session is a draft: the user can still choose the mode and the model. */
@@ -25,17 +59,74 @@ export function ReplyComposer(props: {
   running: boolean
   /** True when Send can send. */
   ready: boolean
-  onText(text: string): void
+  onValue(value: ComposerValue): void
   onMode(mode: Mode): void
   onModel(model: string): void
   onSend(): void
   onStop(): void
 }) {
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
-    event.preventDefault()
-    props.onSend()
+  const editor = useRef<ComposerEditorHandle>(null)
+  const menuId = useId()
+  const commands = useCommands(sessionId)
+  const [state, setState] = useState<ComposerState>({ command: null, text: initialText, slash: null })
+  // The query on which Escape closed the menu. The menu opens again when the query changes.
+  const [dismissed, setDismissed] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
+
+  useImperativeHandle(ref, () => ({ clear: () => editor.current?.reset('') }), [])
+
+  const query = state.slash?.query ?? null
+  useEffect(() => {
+    // A new query starts at the first row. A closed menu forgets the Escape.
+    setSelected(null)
+    if (query === null) setDismissed(null)
+  }, [query])
+
+  const open = query !== null && dismissed !== query
+  const shown = open ? filterCommands(commands.commands, query) : []
+  const selectedName = keepSelection(shown, selected)
+  const rows: MenuRow[] = shown.map((command) => ({
+    id: command.name,
+    label: `/${command.name}`,
+    hint: command.hint,
+    description: command.description
+  }))
+
+  const pick = (name: string) => {
+    const command = commands.commands.find((item) => item.name === name)
+    if (command) editor.current?.insertCommand({ name: command.name, hint: command.hint, description: command.description })
+    editor.current?.focus()
   }
+
+  const onKey = (key: MenuKey, event: KeyboardEvent | null): boolean => {
+    if (key === 'enter' && open && selectedName !== null) {
+      pick(selectedName)
+      return true
+    }
+    if (key === 'enter') {
+      // Shift+Enter adds a line. Enter sends, also with no match in the menu: a typed "/review" can always be sent.
+      if (event?.shiftKey) return false
+      onSend()
+      return true
+    }
+    if (!open) return false
+    switch (key) {
+      case 'down':
+      case 'up':
+        if (shown.length === 0) return false
+        setSelected(moveSelection(shown, selectedName, key === 'down' ? 1 : -1))
+        return true
+      case 'tab':
+        // With no row, Tab does nothing: the focus stays in the field.
+        if (selectedName !== null) pick(selectedName)
+        return true
+      case 'escape':
+        setDismissed(query)
+        return true
+    }
+  }
+
+  const text = open ? stateText(commands.state, commands.commands.length, shown.length, query) : null
 
   return (
     <form
@@ -43,33 +134,51 @@ export function ReplyComposer(props: {
       style={{ '--max-lines': COMPOSER_MAX_LINES } as CSSProperties}
       onSubmit={(event) => {
         event.preventDefault()
-        props.onSend()
+        onSend()
       }}
     >
+      {open && (
+        <div className={styles.menu}>
+          <CommandMenu
+            menuId={menuId}
+            label="Commands"
+            rows={rows}
+            selected={selectedName}
+            stateText={text}
+            loading={commands.state === 'loading' && commands.commands.length === 0}
+            onSelect={setSelected}
+            onPick={pick}
+          />
+        </div>
+      )}
       <div className={styles.box}>
-        <textarea
-          aria-label="Prompt"
-          className={styles.field}
+        <ComposerEditor
+          ref={editor}
+          initialText={initialText}
           placeholder="Reply to Claude"
-          rows={2}
-          value={props.text}
-          onChange={(event) => props.onText(event.target.value)}
-          onKeyDown={onKeyDown}
+          controls={rows.length > 0 ? menuId : undefined}
+          activeDescendant={selectedName === null || rows.length === 0 ? undefined : rowDomId(menuId, selectedName)}
+          expanded={open}
+          onChange={(next) => {
+            setState(next)
+            onValue({ command: next.command, text: next.text })
+          }}
+          onKey={onKey}
         />
         <div className={styles.controls}>
           {/* The name stays "Add context". The title is its description, and its tooltip. */}
           <button type="button" className={styles.plus} aria-label="Add context" title="Coming soon" disabled>
             <Plus size={16} aria-hidden="true" />
           </button>
-          <ModeMenu mode={props.mode} disabled={!props.draft} above chevron className={styles.control} onChange={props.onMode} />
-          <ModelMenu model={props.model} disabled={!props.draft} above chevron className={styles.control} onChange={props.onModel} />
+          <ModeMenu mode={mode} disabled={!draft} above chevron className={styles.control} onChange={onMode} />
+          <ModelMenu model={model} disabled={!draft} above chevron className={styles.control} onChange={onModel} />
           <span className={styles.spacer} />
-          {props.running ? (
-            <button type="button" className={styles.send} aria-label="Stop" title="Stop" onClick={props.onStop}>
+          {running ? (
+            <button type="button" className={styles.send} aria-label="Stop" title="Stop" onClick={onStop}>
               <Square size={14} aria-hidden="true" />
             </button>
           ) : (
-            <button type="submit" className={styles.send} aria-label="Send" title="Send" disabled={!props.ready}>
+            <button type="submit" className={styles.send} aria-label="Send" title="Send" disabled={!ready}>
               <ArrowUp size={16} aria-hidden="true" />
             </button>
           )}

@@ -62,7 +62,8 @@ interface Event {
   revision: number
   change: { type: string; status?: string }
 }
-const events = () => published.map((entry) => entry.payload as Event)
+// The events of the session window. The commands of the agent have their own event (story S1 of m2-slash-menu).
+const events = () => published.filter((entry) => entry.name === 'sessions.changed').map((entry) => entry.payload as Event)
 const isIdle = (event: Event) => event.change.type === 'status' && event.change.status === 'idle'
 
 function start(agents: AgentPort = noAgents, scanner?: ProjectScanner, clock?: Clock) {
@@ -254,7 +255,7 @@ describe('composeMain', () => {
         { kind: 'agent', text: 'Hello from the agent.' }
       ])
       expect(opened.value).toMatchObject({ status: 'idle', draft: false, revision: events().at(-1)?.revision })
-      expect(published.every((entry) => entry.name === 'sessions.changed')).toBe(true)
+      expect(published.every((entry) => entry.name === 'sessions.changed' || entry.name === 'sessions.commands-changed')).toBe(true)
       // The mode of a session that started cannot change.
       expect(await first.call('sessions.set-mode', { id, mode: 'ask' })).toMatchObject({ ok: false, error: { code: 'session-started' } })
       // The model of a session that started cannot change either (S8-7).

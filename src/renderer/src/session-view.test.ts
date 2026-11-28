@@ -12,6 +12,7 @@ import {
   shownMode,
   shownModel,
   splitFailedTurn,
+  textAfterCommand,
   type SessionEvent,
   type SessionSnapshot,
   type SessionWindowAction,
@@ -314,5 +315,18 @@ describe('the cards, the live mode and the model in the view', () => {
     expect(shownMode('approve-all', 'plan', 'ask')).toBe('approve-all')
     expect(shownMode(null, 'plan', 'ask')).toBe('plan')
     expect(shownMode(null, null, 'ask')).toBe('ask')
+  })
+})
+
+describe('textAfterCommand', () => {
+  it('S1-5: gives the text after the command tag of a user entry', () => {
+    expect(textAfterCommand('/compact now', 'compact')).toBe('now')
+    expect(textAfterCommand('/compact', 'compact')).toBe('')
+    expect(textAfterCommand('/mcp:github:pr 42 please', 'mcp:github:pr')).toBe('42 please')
+  })
+
+  it('keeps the whole text of an entry that does not start with its command', () => {
+    expect(textAfterCommand('compact now', 'compact')).toBe('compact now')
+    expect(textAfterCommand('/compactnow', 'compact')).toBe('/compactnow')
   })
 })

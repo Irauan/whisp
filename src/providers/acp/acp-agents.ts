@@ -18,6 +18,7 @@ import {
 } from '@agentclientprotocol/sdk'
 import { allowedEnvironment } from '../../building-blocks/agent-environment'
 import type {
+  AgentCommand,
   AgentListener,
   AgentPort,
   AgentProcess,
@@ -92,6 +93,32 @@ function textOf(content: unknown): string | null {
   return block.type === 'text' && typeof block.text === 'string' && block.text !== '' ? block.text : null
 }
 
+/**
+ * The commands that Aether never shows (user decision, 2026-11-28, "Hide it"). `remote-control` lets
+ * claude.ai or the Claude mobile app continue the session, and Aether has no such surface.
+ */
+const HIDDEN_COMMANDS: readonly string[] = ['remote-control']
+
+/**
+ * Turns the list of an `available_commands_update` into the commands of the port, in the order of
+ * the agent. An entry with a blank name, and a hidden command, are dropped. An entry with no input
+ * has the hint "".
+ */
+function commandsOf(value: unknown): AgentCommand[] {
+  if (!Array.isArray(value)) return []
+  const commands: AgentCommand[] = []
+  for (const item of value as unknown[]) {
+    if (typeof item !== 'object' || item === null) continue
+    const { name, description, input, type } = item as { name?: unknown; description?: unknown; input?: unknown; type?: unknown }
+    // A kind of command that this version does not know is not a command that Aether can run.
+    if (typeof type === 'string' && type !== 'command') continue
+    if (typeof name !== 'string' || name.trim() === '' || HIDDEN_COMMANDS.includes(name.trim())) continue
+    const hint = typeof input === 'object' && input !== null ? (input as { hint?: unknown }).hint : undefined
+    commands.push({ name: name.trim(), description: typeof description === 'string' ? description : '', hint: typeof hint === 'string' ? hint : '' })
+  }
+  return commands
+}
+
 /** Turns a `session/update` of ACP into an update of the port. An update that Aether does not show gives null. */
 export function translateUpdate(update: SessionUpdate, modeOf: (id: string) => Mode | null = () => null): AgentUpdate | null {
   switch (update.sessionUpdate) {
@@ -134,6 +161,8 @@ export function translateUpdate(update: SessionUpdate, modeOf: (id: string) => M
     case 'session_info_update':
       // Only a string title names the session. A null title, a missing title, `updatedAt` and `_meta` give no update.
       return typeof update.title === 'string' ? { type: 'title', title: update.title } : null
+    case 'available_commands_update':
+      return { type: 'commands', commands: commandsOf(update.availableCommands) }
     default:
       return null
   }
@@ -230,6 +259,11 @@ class AcpProcess implements AgentProcess {
   private connection: ClientConnection | null = null
   private capabilities: InitializeResponse | null = null
   private sessionId: string | null = null
+  /**
+   * The last list of commands that came while the session ID was unknown: the agent can send it
+   * before the response to `session/new`. It goes to the listener once the ID is set and matches.
+   */
+  private earlyCommands: { sessionId: string; update: AgentUpdate } | null = null
   private isReady = false
   private aborted = false
   private turnActive = false
@@ -373,6 +407,12 @@ class AcpProcess implements AgentProcess {
         this.spawnedAt = Date.now()
         this.connection = client({ name: 'Aether' })
           .onNotification(methods.client.session.update, ({ params }) => {
+            if (this.sessionId === null && params.update.sessionUpdate === 'available_commands_update') {
+              // The session ID is unknown yet: keep the last list (spec S1, rule 3).
+              const update = translateUpdate(params.update)
+              this.earlyCommands = update === null ? null : { sessionId: params.sessionId, update }
+              return
+            }
             if (params.sessionId !== this.sessionId) return
             this.remember(params.update)
             const update = translateUpdate(params.update, (id) => this.options.recipe.modeOf(id))
@@ -417,6 +457,7 @@ class AcpProcess implements AgentProcess {
           throw new Error(`${this.name} cannot continue an earlier session.`)
         }
         this.sessionId = resume
+        this.releaseEarlyCommands()
         this.modelBase = modelOfOptions(resumed?.configOptions)
         return { agentSessionId: resume, resumed: true, resumeError: null }
       } catch (error) {
@@ -428,8 +469,16 @@ class AcpProcess implements AgentProcess {
     }
     const created = await this.context.request(methods.agent.session.new, { mcpServers: [], ...folders })
     this.sessionId = created.sessionId
+    this.releaseEarlyCommands()
     this.modelBase = modelOfOptions(created.configOptions)
     return { agentSessionId: created.sessionId, resumed: false, resumeError }
+  }
+
+  /** Passes on the list that came before the session ID was known, when it names this session. */
+  private releaseEarlyCommands(): void {
+    const early = this.earlyCommands
+    this.earlyCommands = null
+    if (early !== null && early.sessionId === this.sessionId) this.listener.update(early.update)
   }
 
   /** Sets the mode, then the model, before the first prompt. A refusal ends the start (decision 0007). */

@@ -7,7 +7,9 @@ import { setFolderCollapsed } from '../features/folders/set-collapsed/set-collap
 import { createSession } from '../features/sessions/create/create.contract'
 import { deleteSession } from '../features/sessions/delete/delete.contract'
 import { listSessions } from '../features/sessions/list/list.contract'
+import { COMMANDS_CHANGED } from '../features/sessions/commands'
 import { SESSIONS_CHANGED } from '../features/sessions/entry'
+import { listCommands } from '../features/sessions/list-commands/list-commands.contract'
 import { openSession } from '../features/sessions/open/open.contract'
 import { renameSession } from '../features/sessions/rename/rename.contract'
 import { sendMessage } from '../features/sessions/send-message/send-message.contract'
@@ -38,6 +40,7 @@ export const contracts: readonly Contract[] = [
   listSessions,
   createSession,
   openSession,
+  listCommands,
   sendMessage,
   stopSession,
   answerPermission,
@@ -58,5 +61,6 @@ export const contracts: readonly Contract[] = [
  * The registry of events. `subscribe` accepts only these names.
  * `sessions.changed` carries one change of a session and its revision (decision 0002).
  * `repositories.questions-changed` carries one change of the open questions and its revision.
+ * `sessions.commands-changed` carries the whole command list of an owner and its state.
  */
-export const events: readonly string[] = [SESSIONS_CHANGED, QUESTIONS_CHANGED]
+export const events: readonly string[] = [SESSIONS_CHANGED, QUESTIONS_CHANGED, COMMANDS_CHANGED]

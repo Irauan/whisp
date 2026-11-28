@@ -21,6 +21,7 @@ import { MIGRATIONS } from '../../../building-blocks/migrations'
 import { resolveReal } from '../../../building-blocks/paths'
 import { err, ok, type Result } from '../../../building-blocks/result'
 import type { SessionEvent } from '../entry'
+import { CommandsStore } from '../commands.store'
 import { Processes } from '../processes.store'
 import { closedWithout } from '../cards'
 import { SessionStore } from '../session.store'
@@ -1357,5 +1358,61 @@ describe('sessions.send-message, the idle release (S9)', () => {
       agent.listener.elicitationClosed('f1', 'exited')
       expect(store.entriesOf('s1').flatMap((view) => (view.entry.kind === 'answers' ? [view.entry.outcome] : []))).toEqual(['exited', 'exited'])
     })
+  })
+})
+
+describe('sessions.send-message, the command of the slash menu (story S1 of m2-slash-menu)', () => {
+  it('S1-5: sends `/<command> <text>` to the agent and saves it with the command, and the first message too', async () => {
+    const { store, deps, processOf } = setup()
+    const { finished } = sendMessageHandler(deps, { id: 's1', text: 'now', command: 'compact' })
+    const agent = await processOf(0)
+    await promptReached(agent)
+    expect(agent.prompts).toEqual(['/compact now'])
+    agent.turn.resolve(ok('end_turn'))
+    await finished
+    expect(entriesOf(store)[0]).toEqual({ kind: 'user', text: '/compact now', command: 'compact' })
+  })
+
+  it('sends `/<command>` when the text is empty', async () => {
+    const { store, deps, processOf } = setup()
+    const { finished } = sendMessageHandler(deps, { id: 's1', text: '', command: 'compact' })
+    const agent = await processOf(0)
+    await promptReached(agent)
+    expect(agent.prompts).toEqual(['/compact'])
+    agent.turn.resolve(ok('end_turn'))
+    await finished
+    expect(entriesOf(store)[0]).toEqual({ kind: 'user', text: '/compact', command: 'compact' })
+  })
+
+  it('saves no command for a plain message, also when it starts with a slash', async () => {
+    const { store, send, processOf } = setup()
+    const { finished } = send('s1', '/zzz')
+    const agent = await processOf(0)
+    await promptReached(agent)
+    agent.turn.resolve(ok('end_turn'))
+    await finished
+    expect(entriesOf(store)[0]).toEqual({ kind: 'user', text: '/zzz' })
+  })
+
+  it('refuses a command name with a space or a slash, before any process starts and with no entry', () => {
+    const { store, agents, deps } = setup()
+    for (const command of ['a b', 'a/b', '/compact', 'a\tb']) {
+      expect(sendMessageHandler(deps, { id: 's1', text: 'now', command }).result).toMatchObject({ ok: false, error: { code: 'invalid-command' } })
+    }
+    expect(agents.processes).toEqual([])
+    expect(entriesOf(store)).toEqual([])
+  })
+
+  it('sets loading with the pair of account and folder before the process starts, so that a list that comes first is not hidden', async () => {
+    const { deps, processOf } = setup()
+    const commands = new CommandsStore()
+    deps.commands = commands
+    const { finished } = sendMessageHandler(deps, { id: 's1', text: 'Say hello' })
+    const agent = await processOf(0)
+    expect(commands.of({ sessionId: 's1' })).toEqual({ state: 'loading', commands: [] })
+    expect(commands.pairKeyOf({ sessionId: 's1' })).toMatch(/\|/)
+    agent.becomeReady('a1')
+    agent.turn.resolve(ok('end_turn'))
+    await finished
   })
 })

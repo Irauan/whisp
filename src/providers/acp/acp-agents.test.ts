@@ -544,6 +544,29 @@ describe('translateUpdate', () => {
     expect(translateUpdate({ sessionUpdate: 'session_info_update', title: 7 as never })).toBeNull()
   })
 
+  it('S1-1: gives an available_commands_update as the commands of the port, with the hint "" for a null input, and drops a blank name and remote-control', () => {
+    const update = {
+      sessionUpdate: 'available_commands_update',
+      availableCommands: [
+        { name: 'review', description: 'Review a pull request.', input: { hint: '[pr]' } },
+        { name: 'remote-control', description: 'Hidden.', input: null },
+        { name: ' ', description: 'Blank.', input: null },
+        { name: 'compact', description: 'Keep a summary.', input: null },
+        { name: 'mcp', input: { hint: 7 } }
+      ]
+    }
+    expect(translateUpdate(update as never)).toEqual({
+      type: 'commands',
+      commands: [
+        { name: 'review', description: 'Review a pull request.', hint: '[pr]' },
+        { name: 'compact', description: 'Keep a summary.', hint: '' },
+        { name: 'mcp', description: '', hint: '' }
+      ]
+    })
+    expect(translateUpdate({ sessionUpdate: 'available_commands_update', availableCommands: [] })).toEqual({ type: 'commands', commands: [] })
+    expect(translateUpdate({ sessionUpdate: 'available_commands_update' } as never)).toEqual({ type: 'commands', commands: [] })
+  })
+
   it('gives an unknown tool status as null in an update, and as pending in a new call', () => {
     expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'a', status: 'weird' as never })).toMatchObject({ status: null })
     expect(translateUpdate({ sessionUpdate: 'tool_call', toolCallId: 'a', title: 't', status: 'weird' as never })).toMatchObject({ status: 'pending' })

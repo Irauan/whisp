@@ -1,0 +1,50 @@
+/*
+ * The text field of the composer: an editor with inline tokens (story S1 of m2-slash-menu). The
+ * editable element is the scroll area itself and keeps the box of the old text area: 2 lines at
+ * least, up to --max-lines lines, then it scrolls inside. `--line-height`, `--pad` and `--max-lines`
+ * come from the composer.
+ */
+
+.wrap {
+  position: relative;
+}
+
+.field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--line-height) * 2 + var(--pad));
+  max-height: calc(var(--line-height) * var(--max-lines) + var(--pad));
+  padding: 10px 14px 2px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: var(--line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+/* The box shows the focus (.box:focus-within), so the field has no ring of its own. */
+.field:focus-visible {
+  outline: none;
+}
+
+/* The tag, in the field: a little room before the text that follows it. */
+.field [data-command-tag] {
+  margin-right: 6px;
+}
+
+.placeholder,
+.hint {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: var(--line-height);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}

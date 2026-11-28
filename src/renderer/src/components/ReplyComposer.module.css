@@ -3,7 +3,17 @@
 .composer {
   --line-height: 20px;
   --pad: 12px;
+  position: relative;
   width: 100%;
+}
+
+/* The slash menu sits above the composer box, at its full width. It does not push the transcript. */
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 10;
 }
 
 .box {
@@ -14,32 +24,6 @@
 
 .box:focus-within {
   border-color: var(--accent);
-}
-
-/* At least 2 lines, up to --max-lines lines (COMPOSER_MAX_LINES), then it scrolls inside. */
-.field {
-  display: block;
-  width: 100%;
-  min-height: calc(var(--line-height) * 2 + var(--pad));
-  max-height: calc(var(--line-height) * var(--max-lines) + var(--pad));
-  padding: 10px 14px 2px;
-  overflow-y: auto;
-  font-size: 14px;
-  line-height: var(--line-height);
-  resize: none;
-  background: none;
-  border: 0;
-  outline: 0;
-  field-sizing: content;
-}
-
-/* The box shows the focus (.box:focus-within), so the text area has no ring of its own. */
-.field:focus-visible {
-  outline: none;
-}
-
-.field::placeholder {
-  color: var(--muted);
 }
 
 .controls {
