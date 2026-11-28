@@ -19,8 +19,8 @@
 //   facts row: no "Profile", no "Folder", no folder path. S10 (user decision, 2026-11-28): the
 //   header row is gone. The title and "Session options" are in the title strip, always in view, and
 //   "Delete session" is an item of the menu "Session options".
-// - Composer: "Prompt" is a `<textarea>` with the placeholder "Reply to Claude". It is at least
-//   2 lines high. It grows with its content up to 8 lines (`COMPOSER_MAX_LINES`), then it scrolls
+// - Composer: "Prompt" is an editable textbox named "Prompt" (a `<textarea>` in m1, the token editor
+//   from m2-slash-menu S1) with the placeholder "Reply to Claude". It is at least 2 lines high. It grows with its content up to 8 lines (`COMPOSER_MAX_LINES`), then it scrolls
 //   inside. A control row sits inside the rounded box, below the text: at the left "Add context",
 //   "Mode" and the model button, in this order, and at the right "Send" (or "Stop"). "Add context"
 //   is disabled, and its description says "Coming soon". No mic button. No row below the box.

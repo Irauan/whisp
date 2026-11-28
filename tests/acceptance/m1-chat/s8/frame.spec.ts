@@ -39,6 +39,7 @@ import {
   type Step
 } from './fixture'
 import { expectComposerInView, isAtBottom, linesOf, nextFrames, scrollersAround, scrollFacts, scrollsInside, wheelOver } from './frame'
+import { fillPrompt } from '../../support/composer'
 
 /** A reply that is much taller than the window. */
 const LONG_REPLY = linesOf(150, 'the long reply')
@@ -203,8 +204,8 @@ test.describe('S8 session frame', () => {
     await expectPinned(page, check)
     expect(await scrollersAround(promptField(page)), `${check}: after the place check, an element around "Prompt" has a scroll offset.`).toEqual([])
 
-    // A prompt of 12 lines makes the dock taller still. The text area has a cap too.
-    await promptField(page).fill(linesOf(12, 'the next message'))
+    // A prompt of 12 lines makes the dock taller still. The text field has a cap too.
+    await fillPrompt(promptField(page), linesOf(12, 'the next message'))
     await nextFrames(page)
     expect(await scrollersAround(promptField(page)), `${check}: with a prompt of 12 lines, an element around "Prompt" scrolls.`).toEqual([])
     await expectComposerInView(promptField(page), sendButton(page), `${check} (prompt of 12 lines)`)

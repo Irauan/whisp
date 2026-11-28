@@ -27,6 +27,7 @@ import {
   writeOldProfile,
   type Draft
 } from './fixture'
+import { expectPromptText } from '../../support/composer'
 
 const OLD_FILES = ['workspace.json', 'runs']
 
@@ -97,7 +98,7 @@ test.describe('S3: sessions are created, listed, opened and deleted from the dat
 
       const prompt = main(page).getByRole('textbox', { name: 'Prompt', exact: true })
       await expect(prompt, `S3 open: the draft "${draft.prompt}" has no composer with the text field "Prompt".`).toBeVisible()
-      await expect(prompt, `S3 open: the composer of the draft does not hold its prompt "${draft.prompt}".`).toHaveValue(draft.prompt)
+      await expectPromptText(prompt, draft.prompt, `S3 open: the composer of the draft does not hold its prompt "${draft.prompt}".`)
       await expectMode(
         page,
         draft.mode,

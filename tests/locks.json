@@ -80,7 +80,7 @@
     "story": "m1-chat/s3"
   },
   "tests/acceptance/m1-chat/s3/sessions.spec.ts": {
-    "sha256": "b44a0cf39437a376c91015e7aff5340330fbde145403e7a32953f563415d176b",
+    "sha256": "bc0006b7f5b65d4dfefbd1852a53f224e15f2cfcbf52f2dc7039a66b17da9245",
     "story": "m1-chat/s3"
   },
   "tests/acceptance/m1-chat/s3/settings-menu.spec.ts": {
@@ -104,7 +104,7 @@
     "story": "m1-chat/s4"
   },
   "tests/acceptance/m1-chat/s4/processes.spec.ts": {
-    "sha256": "7b22ee2fc1c9b51686009c1b076a51139dc426f42ffe59360b6984b5bdf2c32b",
+    "sha256": "e209ac3d45c21774a99b6a277c5d96904b8876e04153f6c96c9ea0073fce585d",
     "story": "m1-chat/s4"
   },
   "tests/acceptance/m1-chat/s4/provider-snapshot.spec.ts": {
@@ -140,7 +140,7 @@
     "story": "m1-chat/s5"
   },
   "tests/acceptance/m1-chat/s5/queue.spec.ts": {
-    "sha256": "c623005f8242e0d499a4715645c546b1334356afce42adc3ffc9b68cee1c329c",
+    "sha256": "77d1762ba9853967d399691b405717add45eb8151afb35812cd0a38d2f21ccb2",
     "story": "m1-chat/s5"
   },
   "tests/acceptance/m1-chat/s5/trust-root.spec.ts": {
@@ -156,7 +156,7 @@
     "story": "m1-chat/s6"
   },
   "tests/acceptance/m1-chat/s6/fixture.ts": {
-    "sha256": "34b3dd6184148ab4417f93f1ab6a7179db937506f22d88d7755b1ac04f8f2d10",
+    "sha256": "b338f73b74380ff010f9beb723ef996d03a7ab2d1e881a3ea8f3a98f1e378af4",
     "story": "m1-chat/s6"
   },
   "tests/acceptance/m1-chat/s6/trust.spec.ts": {
@@ -188,7 +188,7 @@
     "story": "m1-chat/s7"
   },
   "tests/acceptance/m1-chat/s8/composer.spec.ts": {
-    "sha256": "007e014859e491af589f4c0e3bd23fe0bc6721362a490bad0e9a6cf964c1dff0",
+    "sha256": "d27c6a5351ac2e0e562ef76eacb174241c4725cd3c53a144d4b7f6237deebe4b",
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/failed-turn.spec.ts": {
@@ -200,15 +200,15 @@
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/frame.spec.ts": {
-    "sha256": "78dfe135064e90b18d554733047442a31decbc1aa646ef7781ddc70f7b693cc7",
+    "sha256": "bcf772a16f4aa66abe72c6ad6de1cbc7531ab42dbb38c13e4280fbeb9c40ff81",
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/frame.ts": {
-    "sha256": "5e9d603c608dac56e29d4ca045b7be861f8c32448fa468f332ca072cabd8eb66",
+    "sha256": "6792cbd2c756be91703f261d596f00e3a9339a3195bf2f1b7b15716cf32fd6fd",
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/model.spec.ts": {
-    "sha256": "f6dcb6a92905bb3642430132f5ef23fdf4d29bf5bc4712145f46729260e08006",
+    "sha256": "4bba3e020dd4a2a88f9384d21b1ddaff8a54078181e34b3031fba6c87c9fcd4a",
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/plan-updates.spec.ts": {
@@ -224,7 +224,7 @@
     "story": "m1-chat/s9"
   },
   "tests/acceptance/m1-chat/s9/fixture.ts": {
-    "sha256": "701812639d141907254b105c4a70a4726ed59fff31216d7c573096eeeded2868",
+    "sha256": "b4c9883d7a3d0c5f40d2c5dfa2fcc2030b5306a0ff1e9b1e64869c59c927cc93",
     "story": "m1-chat/s9"
   },
   "tests/acceptance/m1-chat/s9/process-limit.spec.ts": {
@@ -257,6 +257,10 @@
   },
   "tests/acceptance/m2-slash-menu/s1/updates.spec.ts": {
     "sha256": "20a06327aeb7cb3fe2e928178e4c236ad76bd2200418e2d86db22606f1e1219b",
+    "story": "m2-slash-menu/s1"
+  },
+  "tests/acceptance/support/composer.ts": {
+    "sha256": "f66a6f9a843dd906d0aa2c44cbbae326a0c729e719a0189c8268f7f7cc29a9cb",
     "story": "m2-slash-menu/s1"
   },
   "tests/acceptance/support/hidden-windows.cjs": {

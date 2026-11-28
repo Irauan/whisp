@@ -50,6 +50,7 @@ import {
   writeOldProfile,
   type ChatApp
 } from './fixture'
+import { expectPromptText } from '../../support/composer'
 
 const [RUN, READ] = TWO_REQUESTS as [(typeof TWO_REQUESTS)[number], (typeof TWO_REQUESTS)[number]]
 
@@ -189,14 +190,14 @@ test.describe('A4, A5, S5-1, S5-17, S5-18 and S5-19: the permission queue', () =
     const field = promptField(page)
     await field.click()
     await page.keyboard.type('Fix the ')
-    await expect(field).toHaveValue('Fix the ')
+    await expectPromptText(field, 'Fix the ')
 
     await chat.control.open('ask')
     await expect(openDecisions(page), `${check}: the agent asked a permission, but no card "Permission request" shows.`).toHaveCount(1)
     await nextFrames(page)
     await expect(field, `${check}: the new card took the keyboard focus away from "Prompt".`).toBeFocused()
     await page.keyboard.type('parser')
-    await expect(field, `${check}: the keys typed after the card came did not reach "Prompt".`).toHaveValue('Fix the parser')
+    await expectPromptText(field, 'Fix the parser', `${check}: the keys typed after the card came did not reach "Prompt".`)
     expect(chat.control.permissionAnswers, `${check}: a key typed for the composer answered the card.`).toEqual([])
     await expect(openDecisions(page), `${check}: a key typed for the composer closed the card.`).toHaveCount(1)
 
