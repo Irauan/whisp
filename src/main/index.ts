@@ -12,7 +12,7 @@ import { GithubCli } from '../providers/github-cli/github-cli'
 import { waitAtMost } from '../building-blocks/wait-at-most'
 import { INVOKE_CHANNEL, SUBSCRIBE_CHANNEL } from '../shared/channels'
 import { AgentRegistry } from './agents/registry'
-import { chooseFiles, chooseFolder, chooseFolders, inspectFolder } from './folders'
+import { chooseFiles, chooseFolder, chooseFolders, defaultClaudeFolder, inspectFolder } from './folders'
 import { git, listRepositoryFiles } from './repository'
 
 if (process.env.AETHER_DATA_DIR) app.setPath('userData', process.env.AETHER_DATA_DIR)
@@ -110,7 +110,8 @@ function asText(value: unknown): string {
   return value
 }
 
-ipcMain.handle('folder:choose', () => chooseFolder())
+ipcMain.handle('folder:choose', (_event, start: unknown) => chooseFolder(start === undefined ? undefined : asText(start)))
+ipcMain.handle('claude:default-folder', () => defaultClaudeFolder())
 ipcMain.handle('folders:choose', () => chooseFolders())
 ipcMain.handle('files:choose', () => chooseFiles())
 ipcMain.handle('folder:inspect', (_event, folder: unknown) => inspectFolder(asText(folder)))

@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useGithubAccounts } from '../../../features/profiles/list-github-accounts/list-github-accounts.ui'
+import { claudeFolderField, pickedClaudeFolder, savedClaudeFolder, shownClaudeFolder, typedClaudeFolder } from '../claude-folder'
 import type { ProfileView } from '../useProfiles'
 import { Modal } from './Dialogs'
 
@@ -19,16 +20,28 @@ interface Props {
   onSave(values: ProfileValues): Promise<string | null>
 }
 
-const orNull = (text: string) => (text.trim() === '' ? null : text.trim())
-
 export function ProfileDialog({ profile, onClose, onSave }: Props) {
   const [name, setName] = useState(profile?.name ?? '')
   const [workspaceDirectory, setWorkspaceDirectory] = useState(profile?.workspaceDirectory ?? '')
   const [login, setLogin] = useState(profile?.github?.login ?? '')
-  const [claudeFolder, setClaudeFolder] = useState(profile?.claudeFolder ?? '')
+  const [claudeFolder, setClaudeFolder] = useState(() => claudeFolderField(profile?.claudeFolder))
+  const [defaultFolder, setDefaultFolder] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const { found, readAgain } = useGithubAccounts()
+
+  useEffect(() => {
+    let active = true
+    // Without the default folder, the field stays empty and a blank field still saves as the default.
+    window.aether.defaultClaudeFolder().then(
+      (folder) => active && setDefaultFolder(folder),
+      () => undefined
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+  const pickClaudeFolder = (path: string) => setClaudeFolder(pickedClaudeFolder(path, defaultFolder))
 
   const profiles = found?.ok ? [...found.profiles] : []
   // Keep the saved GitHub account, also when the GitHub CLI does not list it.
@@ -40,9 +53,9 @@ export function ProfileDialog({ profile, onClose, onSave }: Props) {
   const ready = name.trim() !== '' && workspaceDirectory.trim() !== '' && (!login || github !== null) && !saving
   const title = profile ? 'Profile settings' : 'Add profile'
 
-  const browse = async (apply: (path: string) => void) => {
+  const browse = async (apply: (path: string) => void, start?: string) => {
     try {
-      const path = await window.aether.chooseFolder()
+      const path = await window.aether.chooseFolder(start || undefined)
       if (path) apply(path)
     } catch (cause) {
       setProblem(`Aether could not open the folder picker. ${String(cause)}`)
@@ -62,7 +75,7 @@ export function ProfileDialog({ profile, onClose, onSave }: Props) {
         // The main process accepts only a picture as a data URL.
         avatar: github.avatar?.startsWith('data:image/') ? github.avatar : null
       },
-      claudeFolder: orNull(claudeFolder)
+      claudeFolder: savedClaudeFolder(claudeFolder, defaultFolder, profile?.claudeFolder ?? null)
     })
     setSaving(false)
     if (message) setProblem(message)
@@ -135,20 +148,31 @@ export function ProfileDialog({ profile, onClose, onSave }: Props) {
           <label className="field">
             Claude folder
             <input
-              value={claudeFolder}
+              value={shownClaudeFolder(claudeFolder, defaultFolder)}
               placeholder="The Claude configuration folder"
-              onChange={(event) => setClaudeFolder(event.target.value)}
+              onChange={(event) => setClaudeFolder(typedClaudeFolder(event.target.value))}
             />
           </label>
           <button
             type="button"
             className="button"
             aria-label="Browse for the Claude folder"
-            onClick={() => void browse(setClaudeFolder)}
+            onClick={() => void browse(pickClaudeFolder, shownClaudeFolder(claudeFolder, defaultFolder))}
           >
             Browse
           </button>
-          <p className="muted">Aether stores no key and no token. Sign in to Claude in this folder.</p>
+          <p className="muted">
+            {claudeFolder.useDefault ? (
+              'The default folder of Claude Code. '
+            ) : (
+              <>
+                <button type="button" className="link" onClick={() => setClaudeFolder(claudeFolderField(null))}>
+                  Use default
+                </button>{' '}
+              </>
+            )}
+            Aether stores no key and no token. Sign in to Claude in this folder.
+          </p>
         </fieldset>
         {problem && (
           <p className="error" role="alert">

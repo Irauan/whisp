@@ -35,9 +35,15 @@ Brief: `brief.md` in this folder.
 - [x] Design review (reviewer runs 1 and 2), advisor answers to the open choices
 - [x] User approves the design review (2026-11-28)
 - [x] Milestone branch from `main`
-- [ ] S1 acceptance tests locked (test author)
-- [ ] S1 build and PR
-- [ ] S1 review PASS, squash merge
+- [x] S1 acceptance tests locked (test author)
+- [x] S1 build and PR (#63)
+- [x] S1 review PASS, squash merge (`dd8c86a`)
 - [ ] Hand test of the user
+  - [ ] Finding 1 (2026-11-28): the Claude folder field of the profile dialog is empty. The user wants it filled with the default and editable. Fix PR `fix/m1b-claude-default-folder`:
+    - The field shows the default Claude folder, `.claude` in the home folder (`os.homedir()`), while the profile has no Claude folder.
+    - The default saves as null, so Aether does not set `CLAUDE_CONFIG_DIR`. A picked path equal to the default (without case or a trailing separator) is the default too, and so is a typed one on save. Typing keeps the raw text, so a subfolder of the default can be typed (review finding).
+    - Another folder saves as before. "Use default" sets the field back to the default.
+    - Browse opens in the folder that the field shows.
+    - Accepted gap: no acceptance test locks the field. Unit tests lock the helper (`claude-folder.test.ts`). The hand test and the validator check the dialog.
 - [ ] Step 7 validation, live check with Claude
 - [ ] Milestone PR to `main`
