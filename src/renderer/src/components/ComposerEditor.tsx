@@ -13,6 +13,7 @@ import {
   $isParagraphNode,
   $isRangeSelection,
   $isTextNode,
+  $setSelection,
   COMMAND_PRIORITY_HIGH,
   KEY_ARROW_DOWN_COMMAND,
   KEY_ARROW_UP_COMMAND,
@@ -55,8 +56,12 @@ export interface ComposerEditorHandle {
   insertCommand(command: PickedCommand): void
 }
 
-/** The lines of a text as Lexical nodes: text and line breaks, in one paragraph. */
-function $fill(text: string): void {
+/**
+ * Fills the editor with the lines of a text: text and line breaks, in one paragraph. The caret goes
+ * to the end only when `caret` is true: a selection that an update sets would give the focus to
+ * an editor that does not have it. The text area of m1 never took the focus by itself.
+ */
+function $fill(text: string, caret: boolean): void {
   const root = $getRoot()
   root.clear()
   const paragraph = $createParagraphNode()
@@ -65,7 +70,8 @@ function $fill(text: string): void {
     if (line !== '') paragraph.append($createTextNode(line))
   })
   root.append(paragraph)
-  paragraph.selectEnd()
+  if (caret) paragraph.selectEnd()
+  else $setSelection(null)
 }
 
 /** The length of the text before a point, in the order of the document. A tag counts as no text. */
@@ -148,6 +154,28 @@ function KeysPlugin({ onKey }: { onKey(key: MenuKey, event: KeyboardEvent | null
   return null
 }
 
+/**
+ * Keeps the rule "a message has at most one tag, always at the start" (spec S1, rule 16). The caret
+ * can stand before the tag, so a letter can come before it: the transform then moves the tag back to
+ * the first place. A second tag, which no key can make, is removed.
+ */
+function TagAtStartPlugin() {
+  const [editor] = useLexicalComposerContext()
+  useEffect(
+    () =>
+      editor.registerNodeTransform(CommandNode, (node) => {
+        const head = $getRoot().getFirstChild()
+        if (!$isParagraphNode(head)) return
+        const first = head.getFirstChild()
+        if (first === null || first.is(node)) return
+        if ($isCommandNode(first)) node.remove()
+        else first.insertBefore(node)
+      }),
+    [editor]
+  )
+  return null
+}
+
 /** The handle for the window: focus, reset and the insert of the tag. */
 function HandlePlugin({ handle }: { handle: Ref<ComposerEditorHandle> | undefined }) {
   const [editor] = useLexicalComposerContext()
@@ -155,7 +183,11 @@ function HandlePlugin({ handle }: { handle: Ref<ComposerEditorHandle> | undefine
     handle,
     () => ({
       focus: () => editor.focus(),
-      reset: (text) => editor.update(() => $fill(text)),
+      reset: (text) => {
+        const root = editor.getRootElement()
+        const focused = root !== null && root.contains(document.activeElement)
+        editor.update(() => $fill(text, focused))
+      },
       insertCommand: (command) => editor.update(() => $insertCommand(command))
     }),
     [editor]
@@ -197,7 +229,6 @@ export function ComposerEditor({
   placeholder,
   controls,
   activeDescendant,
-  expanded,
   onChange,
   onKey
 }: {
@@ -210,8 +241,6 @@ export function ComposerEditor({
   controls: string | undefined
   /** The `id` of the selected row of the menu, or undefined. */
   activeDescendant: string | undefined
-  /** True while the menu is open. */
-  expanded: boolean
   onChange(state: ComposerState): void
   onKey(key: MenuKey, event: KeyboardEvent | null): boolean
 }) {
@@ -236,7 +265,7 @@ export function ComposerEditor({
           onError: (error: Error) => {
             throw error
           },
-          editorState: (editor: LexicalEditor) => editor.update(() => $fill(initialText))
+          editorState: (editor: LexicalEditor) => editor.update(() => $fill(initialText, false))
         }}
       >
         <PlainTextPlugin
@@ -249,7 +278,6 @@ export function ComposerEditor({
               aria-placeholder={placeholder}
               aria-controls={controls}
               aria-activedescendant={activeDescendant}
-              aria-expanded={expanded}
               aria-autocomplete="list"
               placeholder={<div className={styles.placeholder}>{placeholder}</div>}
             />
@@ -263,6 +291,7 @@ export function ComposerEditor({
             onChange(state)
           }}
         />
+        <TagAtStartPlugin />
         <KeysPlugin onKey={onKey} />
         <HandlePlugin handle={ref} />
       </LexicalComposer>

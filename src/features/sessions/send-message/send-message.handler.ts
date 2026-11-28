@@ -245,8 +245,7 @@ async function startProcess(deps: SendMessageDeps, session: Session, turn: Turn,
   const agent: AgentProcess = deps.agents.start(prepared.input, {
     update: (update) => {
       // An update outside a turn means that the agent works, so the idle time starts again (spec S9, open choice 3, D).
-      // A new list of commands is no work of the agent.
-      if (update.type !== 'commands' && processes.turnOf(id) === undefined) processes.markIdle(id, deps.clock.now())
+      if (processes.turnOf(id) === undefined) processes.markIdle(id, deps.clock.now())
       deps.record(id, update)
     },
     permission: (request) => deps.recordRequest?.(id, { type: 'permission', request }),

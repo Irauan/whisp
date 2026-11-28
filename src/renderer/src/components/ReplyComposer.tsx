@@ -158,7 +158,6 @@ export function ReplyComposer({
           placeholder="Reply to Claude"
           controls={rows.length > 0 ? menuId : undefined}
           activeDescendant={selectedName === null || rows.length === 0 ? undefined : rowDomId(menuId, selectedName)}
-          expanded={open}
           onChange={(next) => {
             setState(next)
             onValue({ command: next.command, text: next.text })
