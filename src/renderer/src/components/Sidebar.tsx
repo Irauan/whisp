@@ -126,7 +126,13 @@ export function Sidebar({ sessions, folders, askingIds, view, onGo, onToggleFold
   }, [menuTarget])
 
   const stateOf = (session: SessionView) =>
-    sessionState({ status: session.status, openCardIds: session.openCardIds, unread: session.unread, asking: askingIds.has(session.id) })
+    sessionState({
+      status: session.status,
+      openCardIds: session.openCardIds,
+      nextStepBlocked: session.nextStepBlocked,
+      unread: session.unread,
+      asking: askingIds.has(session.id)
+    })
   const newFirst = sessions.toReversed()
 
   const onContextMenu = (folder: FolderView, empty: boolean) => (event: MouseEvent<HTMLElement>) => {

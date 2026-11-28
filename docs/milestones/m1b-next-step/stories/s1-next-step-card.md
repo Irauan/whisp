@@ -241,7 +241,7 @@ z.strictObject({
 - `src/app/main/composition.ts`, `src/app/contracts.ts`, the preload, the contract examples.
 - `src/renderer/src/components/DecisionCard.tsx` (renamed from `PermissionCard.tsx`), `Transcript.tsx`, `ReplyComposer.tsx`, `SessionPage.tsx`, `Cards.module.css`, `src/renderer/src/sidebar-state.ts`, `App.tsx`, `Sidebar.tsx`.
 - `tests/simulated-agent/` (locked; test author).
-- `docs/architecture.md`: "Agents", "Skills and MCP servers", "State" (the pending card in memory), "Terms" (Entry). `docs/decisions/0017-next-step-tool.md` (new). A note in `docs/milestones/m1-chat/stories/s11-sidebar-status.md` (the hand also for a blocked next-step card).
+- `docs/architecture.md`: "Agents", "Skills and MCP servers", "State" (the pending card in memory), "Terms" (Entry). `docs/decisions/0018-next-step-tool.md` (new). A note in `docs/milestones/m1-chat/stories/s11-sidebar-status.md` (the hand also for a blocked next-step card).
 
 ### Sync with M2 and M3
 
@@ -271,7 +271,7 @@ Decided by the user on 2026-11-28: one decision card with two sources (see "Term
 
 Decided by the user on 2026-11-28: A.
 
-- A (recommended): `allowedTools: ['mcp__aether__next_step']` on each start. The tool has no side effect: it only shows a card. A click sends a message that the user picks. Decision 0017 records it.
+- A (recommended): `allowedTools: ['mcp__aether__next_step']` on each start. The tool has no side effect: it only shows a card. A click sends a message that the user picks. Decision 0018 records it.
 - B: no rule. Each call opens a permission card first ("Allow this tool?").
 - Impact: A one rule for one tool of Aether. B two cards for one decision. Hard to revert: no.
 

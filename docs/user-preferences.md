@@ -105,6 +105,6 @@ The advisor reads this file before each decision. It predicts from it if the use
 | 2026-11-28 | M3 open choices | The recommended options; accepted gap 11b (a raw first prompt stays as the title) | The recommendations |
 | 2026-11-28 | Place of the next-step (decision tool) story | "I want it now ... It should land before the M2": a one-story milestone m1b-next-step from main | Speed; it lands on main before M2 |
 | 2026-11-28 | A new card for Claude's decisions | "Are you duplicating a card that already exists"; then one decision card with two sources (permission request, next_step call), separate saved kind | No duplicate UI; the lifetime differs |
-| 2026-11-28 | Auto-allow of Aether's own next_step tool | Allow this one tool (decision 0017) | One card per decision, like the desktop app |
+| 2026-11-28 | Auto-allow of Aether's own next_step tool | Allow this one tool (decision 0018) | One card per decision, like the desktop app |
 | 2026-11-28 | Place of the next-step card | After the closing message, at the turn end | Like the desktop box (pattern 10 over "where Claude asked") |
 | 2026-11-28 | Closed next-step cards | Stay, with the answer or the reason | A record of each answer (pattern 13) |

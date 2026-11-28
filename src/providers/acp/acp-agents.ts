@@ -4,6 +4,7 @@ import { Readable, Writable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import {
   client,
+  McpOverAcpProvider,
   methods,
   ndJsonStream,
   PROTOCOL_VERSION,
@@ -12,10 +13,12 @@ import {
   type ContentBlock,
   type CreateElicitationResponse,
   type InitializeResponse,
+  type McpOperationContext,
+  type NewSessionRequest,
   type RequestPermissionRequest,
   type RequestPermissionResponse,
   type SessionUpdate
-} from '@agentclientprotocol/sdk'
+} from '@agentclientprotocol/sdk/unstable'
 import { allowedEnvironment } from '../../building-blocks/agent-environment'
 import type {
   AgentListener,
@@ -40,8 +43,12 @@ import type { Mode } from '../../building-blocks/mode'
 import { err, ok, type Result } from '../../building-blocks/result'
 import { LOG_MARKER } from '../../shared/log-marker'
 import { fieldsOfSchema } from './forms'
+import { canServeNextStep, nextStepReply, SERVER_NAME, SYSTEM_PROMPT } from './next-step-tool'
 import { endSurvivors, processTree, system32, TOOL_LIMIT_MS, type Log, type Powershell, type ProcessRow } from './process-tree'
 import type { AcpRecipe } from './recipe'
+
+/** The parts of an MCP request that the server of Aether reads. */
+const callOf = (context: McpOperationContext) => ({ method: context.method, params: context.params, toolCallId: context.toolCallId })
 
 /** The ACP error code for "nobody is signed in". */
 const AUTH_REQUIRED = -32000
@@ -243,6 +250,12 @@ class AcpProcess implements AgentProcess {
   private readonly tools = new Map<string, KnownTool>()
   /** The model that the agent reported last. A later report of another model is a change. */
   private modelBase: string | null = null
+  /** The MCP server `aether`, when this process serves it to the agent (decision 0018). Null: the agent starts as before. */
+  private nextStepServer: { declaration: { type: 'acp'; name: string; serverId: string } } | null = null
+  /** The tool calls of `next_step` that the agent announced. Their updates are no tool row. Each `tool_call` decides again. */
+  private readonly nextStepCalls = new Set<string>()
+  /** Serves the MCP requests of the server `aether` over the ACP connection. A server is registered only after `initialize`. */
+  private readonly mcp = new McpOverAcpProvider()
   private stderr = ''
   private closing: Promise<void> | null = null
   /** The Unix times, in ms, of the call of `spawn` and of its `spawn` event. The process of the agent started between them. */
@@ -327,6 +340,7 @@ class AcpProcess implements AgentProcess {
         clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false, elicitation: { form: {} } }
       })
       this.capabilities = response
+      this.serveNextStep(response)
 
       const started = await this.openSession()
       if (this.aborted) return this.cancelled()
@@ -374,6 +388,8 @@ class AcpProcess implements AgentProcess {
         this.connection = client({ name: 'Aether' })
           .onNotification(methods.client.session.update, ({ params }) => {
             if (params.sessionId !== this.sessionId) return
+            // The tool `next_step` shows as a card, never as a tool row.
+            if (this.isNextStepUpdate(params.update)) return
             this.remember(params.update)
             const update = translateUpdate(params.update, (id) => this.options.recipe.modeOf(id))
             if (update) this.listener.update(update)
@@ -384,6 +400,7 @@ class AcpProcess implements AgentProcess {
           // Any session ID is accepted: one process serves one session (spec S5, open choice 6).
           .onRequest(methods.client.session.requestPermission, ({ params, signal }) => this.askPermission(params, signal))
           .onRequest(methods.client.elicitation.create, ({ params, signal }) => this.askElicitation(params as unknown as FormRequest, signal))
+          .onRequest(methods.client.mcp.message, this.mcp.handleRequest)
           .connect(
             ndJsonStream(
               Writable.toWeb(child.stdin) as WritableStream<Uint8Array>,
@@ -393,6 +410,68 @@ class AcpProcess implements AgentProcess {
         resolve(ok(true))
       })
     })
+  }
+
+  /**
+   * Registers the MCP server `aether` on the connection, when the agent can take it: MCP servers over
+   * ACP and an appended system prompt, and the recipe knows the tool (decision 0018). Any other agent
+   * starts as before. The server is ready when this returns, so `sessionParams` declares it afterwards.
+   */
+  private serveNextStep(response: InitializeResponse): void {
+    const recipe = this.options.recipe.nextStep
+    if (recipe === undefined || !canServeNextStep(response.agentCapabilities)) return
+    const registration = this.mcp.registerServer(this.context, {
+      name: SERVER_NAME,
+      handler: (call) =>
+        nextStepReply(callOf(call), {
+          toolMeta: recipe.toolMeta,
+          // The card goes to the listener before the reply. A defect of the listener never breaks the connection.
+          show: (card) => this.tell(() => this.listener.update({ type: 'next-step', ...card }))
+        }),
+      // A request names the session that it works for. Only the session of this process is served: one process
+      // serves one session. A request that names none is served too (spec S1, "When the slice adds the card").
+      admit: (request) => {
+        if (request.sessionId !== undefined && this.sessionId !== null && request.sessionId !== this.sessionId) {
+          request.rejectSession(`This process serves no session ${request.sessionId}.`)
+        }
+      }
+    })
+    this.nextStepServer = { declaration: registration.declaration }
+  }
+
+  /**
+   * What the three start requests (new, resume and load) send besides the folders: the MCP servers, and
+   * for an agent with the next-step tool the appended system prompt and the rule that allows the one tool.
+   * An agent without the tool gets no `systemPrompt` and no `_meta` key at all (decision 0018).
+   */
+  private sessionParams(): Pick<NewSessionRequest, 'mcpServers' | 'systemPrompt' | '_meta'> {
+    const recipe = this.options.recipe.nextStep
+    if (this.nextStepServer === null || recipe === undefined) return { mcpServers: [] }
+    return {
+      mcpServers: [this.nextStepServer.declaration],
+      systemPrompt: { mode: 'append', content: [{ type: 'text' as const, text: SYSTEM_PROMPT }] },
+      _meta: recipe.sessionMeta
+    }
+  }
+
+  /**
+   * True for an update of a tool call of `next_step`: it is no tool row. The `tool_call` and the first
+   * updates name the tool in their `_meta`; a later update can omit it, so the process remembers the ID.
+   * Each `tool_call` decides again, because an agent can reuse a call ID in the next turn.
+   */
+  private isNextStepUpdate(update: SessionUpdate): boolean {
+    const recipe = this.options.recipe.nextStep
+    if (this.nextStepServer === null || recipe === undefined) return false
+    if (update.sessionUpdate !== 'tool_call' && update.sessionUpdate !== 'tool_call_update') return false
+    const named = recipe.toolNameOf(update._meta)
+    if (named === recipe.toolName) {
+      this.nextStepCalls.add(update.toolCallId)
+      return true
+    }
+    // A later update without a tool name belongs to the call that it names. Any other tool, or a new `tool_call`, decides again.
+    if (named === null && update.sessionUpdate === 'tool_call_update') return this.nextStepCalls.has(update.toolCallId)
+    this.nextStepCalls.delete(update.toolCallId)
+    return false
   }
 
   /** Resumes the agent session of the input, or starts a new one. */
@@ -408,11 +487,11 @@ class AcpProcess implements AgentProcess {
       let resumed: { configOptions?: unknown } | void = undefined
       try {
         if (abilities?.sessionCapabilities?.resume) {
-          resumed = await this.context.request(methods.agent.session.resume, { sessionId: resume, mcpServers: [], ...folders })
+          resumed = await this.context.request(methods.agent.session.resume, { sessionId: resume, ...folders, ...this.sessionParams() })
         } else if (abilities?.loadSession) {
           // Loading replays the conversation, which Aether has saved. The updates of the replay
           // find no session ID yet, so Aether drops them.
-          resumed = await this.context.request(methods.agent.session.load, { sessionId: resume, mcpServers: [], ...folders })
+          resumed = await this.context.request(methods.agent.session.load, { sessionId: resume, ...folders, ...this.sessionParams() })
         } else {
           throw new Error(`${this.name} cannot continue an earlier session.`)
         }
@@ -426,7 +505,7 @@ class AcpProcess implements AgentProcess {
         resumeError = this.redact(describe(error))
       }
     }
-    const created = await this.context.request(methods.agent.session.new, { mcpServers: [], ...folders })
+    const created = await this.context.request(methods.agent.session.new, { ...folders, ...this.sessionParams() })
     this.sessionId = created.sessionId
     this.modelBase = modelOfOptions(created.configOptions)
     return { agentSessionId: created.sessionId, resumed: false, resumeError }

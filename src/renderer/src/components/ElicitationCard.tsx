@@ -19,7 +19,7 @@ import {
   type Selections
 } from '../card-view'
 import { invokeContract } from '../invoke'
-import { ActionRow, CardButton } from './PermissionCard'
+import { ActionRow, CardButton } from './DecisionCard'
 import styles from './Cards.module.css'
 
 type Answer = z.input<typeof answerElicitation.input>['answer']

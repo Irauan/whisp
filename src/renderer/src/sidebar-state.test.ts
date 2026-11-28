@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applySidebarEvent, groupState, replaySidebarEvents, sessionState, type SidebarItem } from './sidebar-state'
 
-const item = (overrides: Partial<SidebarItem> = {}): SidebarItem => ({ id: 's1', status: 'idle', openCardIds: [], unread: false, revision: 3, ...overrides })
+const item = (overrides: Partial<SidebarItem> = {}): SidebarItem => ({ id: 's1', status: 'idle', openCardIds: [], nextStepBlocked: false, unread: false, revision: 3, ...overrides })
 const mapOf = (...items: SidebarItem[]) => new Map(items.map((entry) => [entry.id, entry]))
 
 describe('sessionState', () => {
@@ -13,6 +13,20 @@ describe('sessionState', () => {
     expect(sessionState({ status: 'starting', openCardIds: [], unread: true, asking: false })).toBe('Working')
     expect(sessionState({ status: 'idle', openCardIds: [], unread: true, asking: false })).toBe('New answer')
     expect(sessionState({ status: 'idle', openCardIds: [], unread: false, asking: false })).toBeNull()
+  })
+})
+
+describe('sessionState, a blocked next-step card (N11)', () => {
+  it('says Needs your answer while the open next-step card is blocked, before the status and the mark', () => {
+    for (const status of ['idle', 'starting', 'working'] as const) {
+      expect(sessionState({ status, openCardIds: [], unread: true, asking: false, nextStepBlocked: true })).toBe('Needs your answer')
+    }
+  })
+
+  it('changes nothing for a card that is not blocked, and for an input without the field', () => {
+    expect(sessionState({ status: 'idle', openCardIds: [], unread: false, asking: false, nextStepBlocked: false })).toBeNull()
+    expect(sessionState({ status: 'idle', openCardIds: [], unread: true, asking: false })).toBe('New answer')
+    expect(sessionState({ status: 'working', openCardIds: [], unread: false, asking: false })).toBe('Working')
   })
 })
 
@@ -46,6 +60,36 @@ describe('applySidebarEvent', () => {
     const items = mapOf(item())
     applySidebarEvent(items, { sessionId: 's1', revision: 4, change: { type: 'unread', unread: true } })
     expect(items.get('s1')).toEqual(item())
+  })
+})
+
+describe('applySidebarEvent, next-step entries', () => {
+  const card = (part: { outcome?: 'open' | 'submitted' | 'dismissed' | 'replaced' | 'superseded'; blocked?: boolean } = {}) => ({
+    id: 'e1',
+    entry: { kind: 'next-step' as const, toolId: null, recap: 'r', ask: 'Go on?', actions: ['Go'], blocked: false, outcome: 'open' as const, answer: null, ...part }
+  })
+
+  it('sets nextStepBlocked when an open blocked card is added, and not for an open card that is not blocked', () => {
+    const blocked = applySidebarEvent(mapOf(item()), { sessionId: 's1', revision: 4, change: { type: 'entry-added', entry: card({ blocked: true }) } })
+    expect(blocked?.get('s1')).toEqual(item({ revision: 4, nextStepBlocked: true }))
+    const plain = applySidebarEvent(mapOf(item()), { sessionId: 's1', revision: 4, change: { type: 'entry-added', entry: card() } })
+    expect(plain?.get('s1')).toEqual(item({ revision: 4, nextStepBlocked: false }))
+  })
+
+  it('clears nextStepBlocked when the card closes, whatever the outcome', () => {
+    for (const outcome of ['submitted', 'dismissed', 'replaced', 'superseded'] as const) {
+      const closed = applySidebarEvent(mapOf(item({ nextStepBlocked: true })), {
+        sessionId: 's1',
+        revision: 4,
+        change: { type: 'entry-replaced', entry: card({ outcome, blocked: true }) }
+      })
+      expect(closed?.get('s1')?.nextStepBlocked, outcome).toBe(false)
+    }
+  })
+
+  it('keeps the flag for an entry of another kind, and moves the revision on', () => {
+    const next = applySidebarEvent(mapOf(item({ nextStepBlocked: true })), { sessionId: 's1', revision: 4, change: { type: 'entry-added', entry: { id: 'e2', entry: { kind: 'user', text: 'Hi' } } } })
+    expect(next?.get('s1')).toEqual(item({ revision: 4, nextStepBlocked: true }))
   })
 })
 

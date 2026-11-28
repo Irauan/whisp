@@ -4,9 +4,11 @@ import type { Elicitation, PermissionRequest } from '../../building-blocks/agent
 import type { Mode } from '../../building-blocks/mode'
 import { openDecision, openQuestion, permissionView } from './cards'
 import {
+  closedNextStep,
   failedTool,
   isSamePlan,
   mergeTool,
+  nextStepEntry,
   planEntry,
   toolEntry,
   type AnswersEntry,
@@ -14,6 +16,7 @@ import {
   type ElicitationView,
   type Entry,
   type EntryView,
+  type NextStepEntry,
   type PermissionView,
   type SessionEvent,
   type SessionStatus,
@@ -21,6 +24,9 @@ import {
 } from './entry'
 import type { AgentUpdate } from '../../building-blocks/agent.port'
 import type { SessionStore } from './session.store'
+
+/** The next-step card that a call of Claude gave in a turn that runs. It becomes an entry at the end of the turn. */
+export type PendingNextStep = Extract<AgentUpdate, { type: 'next-step' }>
 
 /** Streamed text that the agent has not finished. The transcript saves it as one row when the entry closes. */
 interface OpenText {
@@ -64,6 +70,8 @@ export class Transcript {
   /** The open cards of each session, in the order of arrival. Memory only: a restart closes them (architecture, Agents). */
   private readonly cards = new Map<string, OpenCard[]>()
   private readonly liveModes = new Map<string, Mode>()
+  /** The next-step card of each running turn, at most one: the last call wins. Memory only (spec S1, "Data"). */
+  private readonly pendingNextSteps = new Map<string, PendingNextStep>()
 
   /**
    * `cardsClosed` is called after a close that leaves a session with no open card, never for a session
@@ -307,10 +315,47 @@ export class Transcript {
     }
   }
 
+  /**
+   * Keeps the next-step card of a call in a turn that runs. A later call before the turn ends replaces it (the
+   * last call wins). The slice that ends the turn takes it, or drops it (spec S1, "When the slice adds the card").
+   */
+  setPendingNextStep(sessionId: string, card: PendingNextStep): void {
+    if (!this.gone.has(sessionId)) this.pendingNextSteps.set(sessionId, card)
+  }
+
+  /** Takes the pending next-step card of the session: it is gone from memory after this call. */
+  takePendingNextStep(sessionId: string): PendingNextStep | undefined {
+    const card = this.pendingNextSteps.get(sessionId)
+    this.pendingNextSteps.delete(sessionId)
+    return card
+  }
+
+  /** Drops the pending next-step card of the session, for a turn that shows none (Stop, a failed prompt, a failed start). */
+  dropPendingNextStep(sessionId: string): void {
+    this.pendingNextSteps.delete(sessionId)
+  }
+
+  /**
+   * Adds a next-step card after the last entry, with the outcome `open`. A card of the session that is still
+   * open closes first, as `superseded`: at most one next-step card of a session is open.
+   */
+  showNextStep(sessionId: string, card: PendingNextStep): void {
+    if (this.gone.has(sessionId)) return
+    const open = this.store.openNextStep(sessionId)
+    if (open) this.closeNextStep(sessionId, open, (entry) => closedNextStep(entry, 'superseded'))
+    this.addEntry(sessionId, nextStepEntry(card))
+  }
+
+  /** Replaces a next-step entry in place (same ID, same position) with the entry that `final` builds from it. */
+  closeNextStep(sessionId: string, view: EntryView, final: (entry: NextStepEntry) => NextStepEntry): void {
+    if (this.gone.has(sessionId) || view.entry.kind !== 'next-step') return
+    this.replace(sessionId, { id: view.id, entry: final(view.entry) })
+  }
+
   /** The session no longer exists. Nothing more is saved or sent for it. */
   forget(sessionId: string): void {
     this.gone.add(sessionId)
-    for (const map of [this.revisions, this.statuses, this.texts, this.positions, this.cards, this.liveModes]) map.delete(sessionId)
+    for (const map of [this.revisions, this.statuses, this.texts, this.positions, this.cards, this.liveModes, this.pendingNextSteps]) map.delete(sessionId)
   }
 
   private replace(sessionId: string, view: EntryView): void {

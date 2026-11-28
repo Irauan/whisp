@@ -17,6 +17,15 @@ export const ANSWER_OUTCOMES = ['open', 'submitted', 'skipped', 'stopped', 'with
 export type AnswerOutcome = (typeof ANSWER_OUTCOMES)[number]
 
 /**
+ * How a next-step card ended (spec S1, "Data"). `open` is a card that waits. It stays open after a
+ * restart of Aether. The other outcomes name why it closed: the user pressed a button (`submitted`), the
+ * close button (`dismissed`), another message of the user (`replaced`), or a new card of Claude (`superseded`).
+ */
+export const NEXT_STEP_OUTCOMES = ['open', 'submitted', 'dismissed', 'replaced', 'superseded'] as const
+
+export type NextStepOutcome = (typeof NEXT_STEP_OUTCOMES)[number]
+
+/**
  * One entry of a conversation (architecture, Terms). The database holds each entry as one row with
  * this JSON, and the main process validates it on every write and every read.
  */
@@ -54,12 +63,29 @@ export const entrySchema = z.discriminatedUnion('kind', [
     toolId: z.string().nullable(),
     outcome: z.enum(ANSWER_OUTCOMES),
     rows: z.array(z.strictObject({ question: z.string(), answer: z.string().nullable() }))
+  }),
+  // The next-step card of Claude (decision 0018, spec S1, "Data"). It is not a request of the agent: the main
+  // process adds it at the turn end with the outcome `open`, and replaces it in place when it closes. It saves what
+  // the card shows. The renderer maps the outcome to the reason text. The format is approved (hot item).
+  z.strictObject({
+    kind: z.literal('next-step'),
+    /** The tool call of the card, if the adapter named one. */
+    toolId: z.string().nullable(),
+    recap: z.string(),
+    ask: z.string(),
+    /** The labels of the buttons, the recommended one first. */
+    actions: z.array(z.string()).min(1).max(2),
+    blocked: z.boolean(),
+    outcome: z.enum(NEXT_STEP_OUTCOMES),
+    /** The label that the user pressed, for `submitted`. Null otherwise. */
+    answer: z.string().nullable()
   })
 ])
 
 export type Entry = z.output<typeof entrySchema>
 export type ToolEntry = Extract<Entry, { kind: 'tool' }>
 export type AnswersEntry = Extract<Entry, { kind: 'answers' }>
+export type NextStepEntry = Extract<Entry, { kind: 'next-step' }>
 export type TextKind = 'agent' | 'thought'
 
 /** An entry with its ID. The ID is stable, so that an event can name the entry that it changes. */
@@ -160,6 +186,26 @@ export type SessionEvent = z.output<typeof sessionEventSchema>
 
 /** The name of the event of `sessionEventSchema`. */
 export const SESSIONS_CHANGED = 'sessions.changed'
+
+/** The next-step card of an update of the agent, as it is saved when it opens. */
+export function nextStepEntry(update: Extract<AgentUpdate, { type: 'next-step' }>): NextStepEntry {
+  return {
+    kind: 'next-step',
+    toolId: update.toolId,
+    recap: update.recap,
+    ask: update.ask,
+    actions: [...update.actions],
+    blocked: update.blocked,
+    outcome: 'open',
+    answer: null
+  }
+}
+
+/** The entry of a next-step card that closed without an answer. */
+export const closedNextStep = (entry: NextStepEntry, outcome: Exclude<NextStepOutcome, 'open' | 'submitted'>): NextStepEntry => ({ ...entry, outcome, answer: null })
+
+/** The entry of a next-step card that the user answered with one of its labels. */
+export const answeredNextStep = (entry: NextStepEntry, label: string): NextStepEntry => ({ ...entry, outcome: 'submitted', answer: label })
 
 /** The entry for a tool call that the agent announces. */
 export function toolEntry(update: Extract<AgentUpdate, { type: 'tool' }>): ToolEntry {

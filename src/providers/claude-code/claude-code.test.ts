@@ -122,3 +122,23 @@ describe('claudeFormFacts', () => {
     expect(claudeFormFacts({ toolId: 't1', fields: [choice('question_0', ['a']), text('note')] })).toEqual(none)
   })
 })
+
+describe('claudeCodeRecipe, the tool next_step of Aether (decision 0018)', () => {
+  const recipe = claudeCodeRecipe().nextStep
+
+  it('names the tool as Claude does, and allows exactly this tool, never a wildcard', () => {
+    expect(recipe?.toolName).toBe('mcp__aether__next_step')
+    expect(recipe?.sessionMeta).toEqual({ claudeCode: { options: { allowedTools: ['mcp__aether__next_step'] } } })
+    expect(JSON.stringify(recipe?.sessionMeta)).not.toContain('*')
+  })
+
+  it('keeps the tool out of the tool search', () => {
+    expect(recipe?.toolMeta).toEqual({ 'anthropic/alwaysLoad': true })
+  })
+
+  it('reads the tool name of an update from its _meta, and gives null for any other shape', () => {
+    expect(recipe?.toolNameOf({ claudeCode: { toolName: 'mcp__aether__next_step' } })).toBe('mcp__aether__next_step')
+    expect(recipe?.toolNameOf({ claudeCode: { toolName: 'Read' } })).toBe('Read')
+    for (const meta of [undefined, null, 'x', {}, { claudeCode: null }, { claudeCode: {} }, { claudeCode: { toolName: 7 } }]) expect(recipe?.toolNameOf(meta)).toBeNull()
+  })
+})

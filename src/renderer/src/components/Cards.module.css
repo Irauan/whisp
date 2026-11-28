@@ -74,6 +74,54 @@
   font-size: 13.5px;
 }
 
+/* The next-step card (story S1 of m1b-next-step): the head with its close button, the recap, the bold question. */
+
+.nextHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nextHead .heading {
+  flex: 1;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.close:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.recap {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.nextAsk {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hint {
+  margin-left: 4px;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
 .locations {
   display: grid;
   gap: 2px;

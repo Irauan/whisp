@@ -49,6 +49,7 @@ describe('sessions.list', () => {
             unread: false,
             status: 'idle',
             openCardIds: [],
+            nextStepBlocked: false,
             revision: 0
           },
           {
@@ -65,6 +66,7 @@ describe('sessions.list', () => {
             unread: false,
             status: 'idle',
             openCardIds: [],
+            nextStepBlocked: false,
             revision: 0
           }
         ],
@@ -128,6 +130,29 @@ describe('sessions.list', () => {
     expect(second).toMatchObject({ id: 's2', status: 'idle', openCardIds: [], revision: 0 })
   })
 
+  it('gives nextStepBlocked for the session whose open next-step card has blocked: true, and only while it is open (N11)', async () => {
+    const { store, insert, transcript, list } = setup()
+    insert.run('s1', 'w1', 'First', 'p', 'ask', 'C:\\work', 'default', '[]', '2026-01-01')
+    insert.run('s2', 'w1', 'Second', 'p', 'ask', 'C:\\work', 'default', '[]', '2026-01-02')
+    insert.run('s3', 'w1', 'Third', 'p', 'ask', 'C:\\work', 'default', '[]', '2026-01-03')
+    const card = { type: 'next-step' as const, toolId: null, recap: 'r', ask: 'Go on?', actions: ['Go'] }
+    transcript.showNextStep('s1', { ...card, blocked: true })
+    transcript.showNextStep('s2', { ...card, blocked: false })
+    const flags = async () => {
+      const result = await list({ profileId: 'w1' })
+      if (!result.ok) throw new Error('The list failed.')
+      return result.value.sessions.map((session) => [session.id, session.nextStepBlocked])
+    }
+    expect(await flags()).toEqual([['s1', true], ['s2', false], ['s3', false]])
+    // The card of s1 is not a card of the agent: no open card ID, and the status stays idle.
+    const first = await list({ profileId: 'w1' })
+    expect(first.ok && first.value.sessions[0]).toMatchObject({ openCardIds: [], status: 'idle' })
+    const open = store.openNextStep('s1')
+    if (!open) throw new Error('No card.')
+    transcript.closeNextStep('s1', open, (entry) => ({ ...entry, outcome: 'dismissed' }))
+    expect(await flags()).toEqual([['s1', false], ['s2', false], ['s3', false]])
+  })
+
   it('lists the folders of the profile with the newest activity first, and the empty ones by the time that they were added', async () => {
     const { database, insert, list } = setup()
     const folder = database.prepare("INSERT INTO folders (id, profile_id, path, collapsed, created_at) VALUES (?, ?, ?, ?, ?)")
@@ -161,9 +186,11 @@ describe('sessions.list', () => {
       unread: false,
       status: 'idle',
       openCardIds: [],
+      nextStepBlocked: false,
       revision: 0
     }
     expect(sessionItemSchema.safeParse(item).success).toBe(true)
+    expect(sessionItemSchema.safeParse({ ...item, nextStepBlocked: undefined }).success).toBe(false)
     expect(sessionItemSchema.safeParse({ ...item, extra: 1 }).success).toBe(false)
     expect(sessionItemSchema.safeParse({ ...item, status: 'sleeping' }).success).toBe(false)
   })

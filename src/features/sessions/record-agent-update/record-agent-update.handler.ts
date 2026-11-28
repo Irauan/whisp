@@ -35,6 +35,14 @@ export function recordAgentUpdateHandler({ transcript, store }: RecordAgentUpdat
     case 'plan':
       transcript.addPlan(sessionId, update)
       return
+    case 'next-step': {
+      // A call in a turn that runs waits for the end of the turn, so the card shows under the closing message
+      // (spec S1). The last call wins. A call outside a turn shows at once, and closes an open card.
+      const status = transcript.statusOf(sessionId)
+      if (status === 'starting' || status === 'working') transcript.setPendingNextStep(sessionId, update)
+      else transcript.showNextStep(sessionId, update)
+      return
+    }
     case 'mode': {
       // Aether asked for the mode of the row. A report of another mode is a notice only for the
       // fallback of Auto (decision 0012, item 2).
