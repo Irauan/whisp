@@ -71,7 +71,7 @@ The pending card lives in `Transcript` (main memory). The `finally` of `drive` (
 
 ### Keys
 
-- Ctrl+Enter, with the focus in the reply composer and an empty composer (only white space), presses the first button of the open card of the shown session.
+- Ctrl+Enter, with the focus in the reply composer and an empty composer (only white space), presses the first button of the open card of the shown session. It works only while the card is the last entry of the transcript. A turn that Claude starts by itself can add entries after an open card; the card then stays open and clickable, but Ctrl+Enter does nothing, so the key never answers a card that the user cannot see.
 - With text in the composer, Ctrl+Enter keeps its behavior: on `main` the textarea sends the text (`ReplyComposer.tsx` 34-38 ignores `ctrlKey`). The card then closes as `replaced`.
 - When the M2 editor (`ComposerEditor`) arrives by the sync, the same rule holds there: an empty editor and no open slash or file menu. With an open menu, the menu keeps its keys (`menuKeyAction`).
 - Enter on a focused button presses that button. The close button has the name "Close". Escape does not close the card.
@@ -107,12 +107,13 @@ The pending card lives in `Transcript` (main memory). The `finally` of `drive` (
 | N17 | A send with `nextStep` for a closed card, and a dismiss of a closed card | The call | Both refuse with `next-step-closed`. | Unit |
 | N18 | A call with a `sessionId` of another session | The call | Outer `-32602`. No card. | Unit |
 | N19 | A call with no `sessionId` and no `toolCallId` | The turn ends | The card shows; `toolId` is null. | Unit |
+| N20 | An open card, then text of Claude outside a turn after it | Ctrl+Enter in the empty composer | Nothing is sent. A click on the card still sends its label. | Acceptance |
 
 - Live check (validator, brief "Assumptions and risks"): with real Claude, a task that ends with a choice shows a card, with no permission card for the tool.
 
 ### Locked tests
 
-- The simulated agent files (`tests/simulated-agent/agent.mjs`, `scenarios.mjs`, `requests.mjs`, `agent.test.ts`) are locked (`tests/locks.json`). The test author changes them, not the builder.
+- The simulated agent files (`tests/simulated-agent/agent.mjs`, `scenarios.mjs`, `requests.mjs`, `agent.test.ts`, `control.ts`, `child.mjs`) are locked (`tests/locks.json`). The test author changes them as needed, not the builder.
 - The test author moves the simulated agent to `@agentclientprotocol/sdk/unstable`. The stable `agent()` refuses a `{ type: 'acp' }` server with `-32602` (design review probe).
 - The simulated agent advertises `mcpCapabilities.acp` and `sessionCapabilities.systemPrompt` only in the new scenarios. Every scenario of today keeps its capabilities, so its tests keep their meaning.
 - Trailer: `Locked-Test-Change: m1b S1 next-step card (simulated agent on the unstable SDK, new scenarios; meaning kept)`. A change of meaning goes to the user.
@@ -171,7 +172,7 @@ z.strictObject({
   - `admit` refuses a `sessionId` that is not the session of this process, once the session exists. It accepts a request with no `sessionId`;
   - one helper `sessionParams()` builds `mcpServers`, `systemPrompt` and `_meta.claudeCode.options.allowedTools` for all three start paths;
   - drops the tool updates of the tool. An ACP `tool_call` has no `name`, so the match uses `_meta.claudeCode.toolName`, and remembers the `toolCallId` for its later updates.
-- The Claude-specific parts (the `_meta.claudeCode` key, the full name `mcp__aether__next_step`, `anthropic/alwaysLoad`) come from the Claude recipe (`recipe.ts`). `acp-agents.ts` stays neutral.
+- The Claude-specific parts (the `_meta.claudeCode` key, the full name `mcp__aether__next_step`, `anthropic/alwaysLoad`) come from the Claude recipe (`src/providers/claude-code/claude-code.ts`). `acp-agents.ts` stays neutral.
 - Tool definition:
   - name `next_step`, server name `aether`, full name `mcp__aether__next_step`;
   - `_meta: { 'anthropic/alwaysLoad': true }`, so the tool is never behind tool search;
@@ -184,7 +185,7 @@ z.strictObject({
   - `blocked`: optional, default false.
 - System prompt text (appended; the builder keeps it in `next-step-tool.ts`):
 
-> Aether shows a next-step card under your last message. Call mcp__aether__next_step once in a turn where you changed files, ran commands or finished multi-step work, and in a turn that leaves the user a decision. Call it when the work is done, before your closing message. recap: two or three short sentences, at most 300 characters: what is now true, and what is not done or not checked. ask: only when the next move is the user's call: one question of at most 100 characters, with no reason, no recommendation and no list of the options. actions: with ask only, 1 or 2 buttons; each label has 1 to 3 words and at most 24 characters; the first is your recommendation. A click sends the label as the user's next message. blocked: true when your work stops until the user answers. The tool returns at once; do not wait for the answer. Always write your closing message after the call; the card never replaces it.
+> Aether shows a next-step card under your last message. Call mcp__aether__next_step only in a turn that leaves the user a decision: a choice of approach, a go-ahead, or an approval. Call it once, when the work is done, before your closing message. Do not call it when nothing waits on the user. recap: two or three short sentences, at most 300 characters: what is now true, and what is not done or not checked. ask: only when the next move is the user's call: one question of at most 100 characters, with no reason, no recommendation and no list of the options. actions: with ask only, 1 or 2 buttons; each label has 1 to 3 words and at most 24 characters; the first is your recommendation. A click sends the label as the user's next message. blocked: true when your work stops until the user answers. The tool returns at once; do not wait for the answer. Always write your closing message after the call; the card never replaces it.
 
 ### Contracts (`src/app/contracts.ts` and the slice contracts)
 
@@ -210,7 +211,9 @@ z.strictObject({
 ### Simulated agent (`tests/simulated-agent/`, locked)
 
 - It uses `@agentclientprotocol/sdk/unstable`. It records the `mcpServers`, `systemPrompt` and `_meta` of each start request.
-- New scenarios, each with the capabilities `mcpCapabilities.acp` and `sessionCapabilities.systemPrompt`: a turn that sends `mcp/message` `tools/call` to the declared server with a given input, then text, then ends; the same with Stop before the end; the same with a failed prompt; two calls in one turn; a call outside a turn; a recap-only call; a call with `blocked: true`; a call with another `sessionId`; a call with no `sessionId`; a load-only agent.
+- It sends each MCP request through `McpOverAcpCaller` of `/unstable`, as the adapter does, so the MCP `_meta` is valid and `admit` runs (N7, N18).
+- A call scenario sends a `tool_call` and `tool_call_update`s for the tool with `_meta.claudeCode.toolName: 'mcp__aether__next_step'`, and one `tool_call_update` without that meta, to test the remembered `toolCallId` (N1).
+- New scenarios, each with the capabilities `mcpCapabilities.acp` and `sessionCapabilities.systemPrompt`: a turn that sends `mcp/message` `tools/call` to the declared server with a given input, then text, then ends; the same with Stop before the end; the same with a failed prompt; two calls in one turn; a call outside a turn; a recap-only call; a call with `blocked: true`; a call with another `sessionId`; a call with no `sessionId`; a load-only agent; a card, then a permission request outside a turn with the `detach` step (N9); a card, then text outside a turn (N20).
 - It reports the tool result that the client returned, for the test.
 
 ## Terms
@@ -231,7 +234,7 @@ z.strictObject({
 
 ## Files and dependencies
 
-- `src/providers/acp/next-step-tool.ts` (new), `acp-agents.ts`, `recipe.ts`.
+- `src/providers/acp/next-step-tool.ts` (new), `acp-agents.ts`, `src/providers/claude-code/claude-code.ts`.
 - `src/building-blocks/agent.port.ts`.
 - `src/features/sessions/entry.ts`, `session.store.ts`, `transcript.store.ts`, `record-agent-update/`, `send-message/`, `dismiss-next-step/` (new), `list/`, `open/` (`session-view.ts`).
 - `src/app/main/composition.ts`, `src/app/contracts.ts`, the preload, the contract examples.
@@ -246,6 +249,8 @@ M2 S1 is already in `milestone/m2-slash-menu` (`3e0505f`). When the M2 coordinat
 - `src/providers/acp/acp-agents.ts`, `src/features/sessions/send-message/`, `list/`, `session.store.ts`, `transcript.store.ts`, `record-agent-update/`.
 - `src/renderer/src/components/ReplyComposer.tsx`: M2 replaced the textarea with `ComposerEditor`. The Ctrl+Enter rule moves to the editor (see "Keys").
 - The locked `tests/simulated-agent/agent.mjs`, `scenarios.mjs`, `agent.test.ts` and `tests/locks.json`. A test-author run resolves them, with the trailer of both stories.
+- M2 also changes `entry.ts`, `agent.port.ts`, `src/app/contracts.ts`, `src/app/main/composition.ts`, `send-message.contract.ts`, `SessionPage.tsx`, `Transcript.tsx` and `session-view.ts`.
+- M3 sends `_meta.claudeCode.emitRawSDKMessages` on the start paths (M3 plan: "Aether sends no `_meta` there today" is no longer true). M3 merges it into `sessionParams()`.
 - M2 S2 and S3 and M3 S2 and S5 change the start params. They build on `sessionParams()`. M2 S3 (draft agent) passes the same params.
 - The brief budget counts one test-author run for this sync.
 
@@ -301,3 +306,5 @@ The advisor answers each choice before the user sees it (step 3 of the design re
 - Ctrl+Enter only with the focus in an empty composer.
 - Two outcomes `replaced` and `superseded` (design review run 1: one outcome per reason, like `answers`).
 - The server only for an agent with the capabilities.
+- The prompt asks for a call only when a decision waits (advisor: a recap-only call costs a model cycle and draws nothing). The schema keeps `recap` required, like `wrap_up`.
+- Ctrl+Enter only while the card is the last entry.

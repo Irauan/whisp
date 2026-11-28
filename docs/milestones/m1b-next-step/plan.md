@@ -7,6 +7,7 @@ Brief: `brief.md` in this folder.
 ## Precondition
 
 - The coordinator creates `milestone/m1b-next-step` from `main` (`a2b4fed`).
+- The docs of this milestone (brief, plan, spec, mockup, decision 0017) reach the milestone branch by a docs PR from `docs/decision-card-spec` into `milestone/m1b-next-step`, after the user approves. The test author reads them there.
 - The milestone PR to `main` opens after step 7. The user merges it before `milestone/m2-slash-menu` (user, 2026-11-28).
 - After the merge, the M2 coordinator syncs `main` into `milestone/m2-slash-menu`. M3 takes it from the M2 tip.
 

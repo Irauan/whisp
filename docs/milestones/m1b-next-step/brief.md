@@ -34,7 +34,7 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 ### Flows
 
 1. The user asks Claude for some work. Claude does it.
-2. Before its closing message, Claude calls `mcp__aether__next_step` with a recap, a question and 1 or 2 labels. The tool returns at once.
+2. When a decision waits on the user, Claude calls `mcp__aether__next_step` before its closing message, with a recap, a question and 1 or 2 labels. The tool returns at once.
 3. The turn ends. The card shows under the closing message.
 4. The user clicks a button, or presses Ctrl+Enter for the first (primary) button while the composer is empty. Aether sends the label as the next user message. The card becomes an answered card.
 5. Or the user clicks the close button. The card becomes a closed card.
@@ -48,6 +48,7 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 | Answered | The question in the secondary color, the label in the primary color. No buttons. |
 | Closed by the user | The question in the secondary color, "Not answered: you closed it." in the primary color. |
 | Closed by another message | The question in the secondary color, "Not answered: you sent another message." in the primary color. |
+| Closed by a new card | The question in the secondary color, "Not answered: Claude asked again." in the primary color. |
 | Send refused | The card stays open. A line under the buttons says why. |
 
 Visual reference: `stories/s1-next-step-card.mockup.html`.

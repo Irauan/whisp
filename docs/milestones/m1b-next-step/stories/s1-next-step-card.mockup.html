@@ -151,6 +151,26 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 </section>
 
 <section class="state">
+  <h2>4b. Three turns with option A of open choice 5 (closed cards stay)</h2>
+  <p class="muted">Turn 1: the user clicks a button, so the label shows in the card and again as the message. Turn 2: the user types an answer instead, so the card says "Not answered". Option B would remove both closed cards and keep only the messages.</p>
+  <div class="window"><div class="transcript">
+    <div class="msg">I added the toggle. The tests pass.</div>
+    <div class="question closed" role="article" aria-label="Claude asked you"><p class="muted">Commit the change now?</p><p>Commit it</p></div>
+    <div class="msg user">Commit it</div>
+    <div class="msg">Committed as "Add theme toggle". The branch is not pushed.</div>
+    <div class="question closed" role="article" aria-label="Claude asked you"><p class="muted">Push and open a PR?</p><p>Not answered: you sent another message.</p></div>
+    <div class="msg user">Not yet, first rename the setting to Appearance.</div>
+    <div class="msg">Renamed. The tests pass.</div>
+    <div class="question" role="article" aria-label="Claude asks you">
+      <div class="next-head"><h3>Next step</h3><button class="close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+      <p class="recap">The setting is renamed and committed. Nothing is pushed.</p>
+      <p class="ask">Push and open a PR?</p>
+      <div class="question-actions"><button class="button primary" aria-keyshortcuts="Control+Enter">Push it<span class="kbd" aria-hidden="true">Ctrl+Enter</span></button><button class="button">Not now</button></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
   <h2>5. Send refused</h2>
   <p class="muted">A permission card is open, so <code>send-message</code> refused with <code>turn-active</code>. The card stays open and shows the reason under its buttons.</p>
   <div class="window"><div class="transcript">
