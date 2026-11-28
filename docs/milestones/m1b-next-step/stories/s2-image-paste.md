@@ -1,6 +1,6 @@
 # S2 Image paste: story spec
 
-Status: draft for the design review. Run 1: FAIL (3 serious, 9 minor); this version has the fixes. The user asked for it in the hand test of m1b on 2026-11-28: "I'm not able to past an image on aether composer the same way I'm able to do it on claude". Then: "Image paste should run now like the next step inside m1b".
+Status: draft for the design review. Run 1: FAIL (3 serious, 9 minor). Run 2: FAIL (1 serious, 5 minor). This version has the fixes of both. The user asked for it in the hand test of m1b on 2026-11-28: "I'm not able to past an image on aether composer the same way I'm able to do it on claude". Then: "Image paste should run now like the next step inside m1b".
 
 - Milestone: m1b-next-step. Brief: `../brief.md`.
 - Mockup: [s2-image-paste.mockup.html](s2-image-paste.mockup.html).
@@ -65,8 +65,8 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 - The main process checks each image again (see "Checks in the main process"), saves the images and the `user` entry in one transaction (a new store method, see "Session slice"), and sends the prompt.
 - The prompt of the agent: the text block (when there is text), then the links of the first message (as today), then one `image` block for each image, in the order of the thumbnails.
 - An agent that does not report `promptCapabilities.image` cannot take images. The capability is known only after `initialize`, so there are two cases:
-  - A live process that did not report the capability: `send-message` refuses at once, in its synchronous part, with the new error `images-unsupported`: "<agent name> does not accept images." It saves no entry. The composer keeps the text and the images.
-  - No live process (the first send, a send after a restart or after an idle release): `send-message` accepts and saves the entry with its images, as for any message. When the process has started and the capability is missing, the turn sends nothing to the agent and ends with an error notice: "<agent name> does not accept images. Nothing was sent. Send the message again without images." The images stay in the saved entry.
+  - A live process that did not report the capability: `send-message` refuses at once, in its synchronous part, with the new error `images-unsupported`: "This agent does not accept images." It saves no entry. The composer keeps the text and the images.
+  - No live process (the first send, a send after a restart or after an idle release): `send-message` accepts and saves the entry with its images, as for any message. When the process has started and the capability is missing, the turn sends the prompt without the image blocks: the text, and on the first message the links and the references, as today. It adds a notice entry with the tone of an error and the code `images-unsupported`: "This agent does not accept images. The images were not sent." The images stay in the saved entry. So the first message keeps its links and references, and the user does not need to send it again.
 - For a new session, `App.tsx` creates the session first, then sends. When the send refuses, the draft keeps its prompt (as today), and the images are lost. The problem line says the reason and "The images were not sent." Accepted gap: the draft does not save images.
 
 ### Checks in the main process
@@ -104,8 +104,8 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 | P7 | One thumbnail and no text, reply composer | Send | The prompt has only the `image` block. The `user` entry shows only the thumbnail. | Acceptance |
 | P8 | One thumbnail and no text, composer of a new session | — | Send is disabled. | Acceptance |
 | P9 | P2 | Aether restarts | The `user` entry shows the thumbnail. A click opens the dialog "Image 1"; Escape closes it. | Acceptance |
-| P10a | A running session of an agent without `promptCapabilities.image`, one thumbnail | Send | The line "<agent> does not accept images." No `user` entry. The composer keeps the text and the thumbnail. | Acceptance |
-| P10b | A draft session of an agent without `promptCapabilities.image` (no process), one thumbnail and "Hi" | Send | The `user` entry shows the thumbnail and "Hi". The agent gets no `session/prompt`. The notice "<agent> does not accept images. Nothing was sent. Send the message again without images." | Acceptance |
+| P10a | A running session of an agent without `promptCapabilities.image`, one thumbnail | Send | The line "This agent does not accept images." No `user` entry. The composer keeps the text and the thumbnail. | Acceptance |
+| P10b | A draft session of an agent without `promptCapabilities.image` (no process), with a file attachment, one thumbnail and "Hi" | Send | The `user` entry shows the thumbnail and "Hi". The agent gets one `session/prompt` with the text "Hi" and the link of the attachment, and no `image` block. The notice "This agent does not accept images. The images were not sent." | Acceptance |
 | P11 | An open next-step card (S1), one thumbnail, no text | Ctrl+Enter | The image is sent as a message. The card closes as `replaced`. | Acceptance |
 | P12 | An open next-step card, one thumbnail | A click on a card button | The label is sent without the image. The thumbnail stays. | Acceptance |
 | P13 | A send with `mimeType: 'image/png'` and JPEG bytes, or bytes that are no image | The call | `invalid-image`. Nothing is saved. | Unit |
@@ -118,7 +118,7 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 | P20 | One thumbnail; the main process refuses the bytes (a file that says PNG and has other bytes) | Send | The line "Image 1 is not a valid PNG, JPEG, GIF or WebP image." The composer keeps everything. | Acceptance |
 | P21 | A `user` entry whose image row is missing | The transcript shows it | A gray square with "Image not available". | Unit (renderer helper) |
 | P22 | The composer of a new session, "Look" and one thumbnail | Send | The session window opens. The `user` entry shows the thumbnail and "Look". The agent gets the text and the image. | Acceptance |
-| P23 | The composer of a new session; `sessions.create` passes and the first send refuses | Send | The problem line has the reason and "The images were not sent." | Unit (`App` send helper) |
+| P23 | The composer of a new session; `sessions.create` passes and the first send refuses | Send | The problem line has the reason and "The images were not sent." | Unit (a pure helper `problemOfFirstSend(sent, imageCount)` in `src/renderer/src/first-send.ts`, which `startSession` in `App.tsx` calls) |
 | P24 | An error line under the box | The next paste, a send, or a click on its × | The line goes away. | Acceptance |
 
 - Live check (validator): with real Claude in Aether, paste a screenshot, ask "What is in this image?", and read a reply that describes it.
@@ -126,8 +126,8 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 ### Locked tests
 
 - The simulated agent files are locked (`tests/locks.json`). The test author changes them as needed, not the builder.
-- The simulated agent reports `promptCapabilities.image` only in the new scenarios that need it. Every scenario of today keeps its capabilities. P10 uses a scenario without it.
-- It already reports each `session/prompt` with its `params.prompt` on the control pipe (`fixture.ts` 237-247), so P2, P7 and P22 read the blocks without a change.
+- The simulated agent reports `promptCapabilities.image` only in the new scenarios that need it. Every scenario of today keeps its capabilities. P10a and P10b use the default scenario, which has no `promptCapabilities` (`DEFAULT_CAPABILITIES`, `agent.mjs`).
+- It already reports each `session/prompt` with its `params.prompt` on the control pipe (`agent.mjs`), so P2, P7, P10b and P22 read the blocks without a change to the simulated agent. The S1 fixture (`tests/acceptance/m1b-next-step/s1/fixture.ts`, locked) reads text blocks only (`promptTextOf`). S2 gets its own fixture (`tests/acceptance/m1b-next-step/s2/fixture.ts`) with a reader of image blocks.
 - `scenario.agentCapabilities` replaces the default capabilities (`agent.mjs`). Each new image scenario repeats `sessionCapabilities.resume` and `additionalDirectories` of the default, so P9 resumes as today.
 - The locked S1 file `keys.spec.ts` defines "empty composer" by the text. S2 adds "and no images". The S1 tests have no images, so their meaning stays.
 - Trailer: `Locked-Test-Change: m1b S2 image paste (image capability in new scenarios; meaning kept)`. A change of meaning goes to the user.
@@ -196,7 +196,7 @@ Hot item: the saved format.
 
 ### Simulated agent (`tests/simulated-agent/`, locked)
 
-- New scenarios with `promptCapabilities.image`. Recording of the prompt content blocks. Changed by the test author.
+- New scenarios with `promptCapabilities.image`. Changed by the test author.
 
 ## Terms
 
@@ -210,8 +210,8 @@ Hot item: the saved format.
 | A file type that is not an image of the 4 types | The line "Aether can add only PNG, JPEG, GIF and WebP images." |
 | An image larger than 10 MB | The line "<name> is larger than 10 MB." |
 | More than 10 images | The line "A message can have at most 10 images." |
-| The agent does not accept images (live process) | The line "<agent> does not accept images." The composer keeps everything. |
-| The agent does not accept images (found at the start) | The notice "<agent> does not accept images. Nothing was sent. Send the message again without images." |
+| The agent does not accept images (live process) | The line "This agent does not accept images." The composer keeps everything. |
+| The agent does not accept images (found at the start) | The message goes without the images. The notice "This agent does not accept images. The images were not sent." (code `images-unsupported`). |
 | The images of one message pass 20 MB | The line "The images of a message can have at most 20 MB together." |
 | The main process refuses the bytes | The line "Image <n> is not a valid PNG, JPEG, GIF or WebP image." The composer keeps everything. |
 | A thumbnail of the transcript cannot load | A gray square with "Image not available". |
