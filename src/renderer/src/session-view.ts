@@ -104,13 +104,33 @@ export function reduceSessionWindow(state: SessionWindowState, action: SessionWi
 type EntryView = SessionSnapshot['entries'][number]
 type Step = Extract<EntryView['entry'], { kind: 'plan' }>['steps'][number]
 
+/** The plan that the widget shows: the ID of its entry and its steps. */
+export type ShownPlan = { id: string; steps: Step[] }
+
 /**
- * The steps of the latest plan entry of the session, or null when the session has no plan or the
- * latest plan has no steps. The plan widget shows these steps (story S8).
+ * The plan that the plan widget shows (story S8), or null. The widget shows the latest plan entry of
+ * the session, except when:
+ * - the latest plan has no steps (the agent cleared it);
+ * - the turn has ended and every step is completed (the plan is done);
+ * - the agent did not update the plan in the last turn, and that turn has ended (the agent left the plan).
+ * A turn starts at an entry of the user. While a turn runs, the plan of the turn before it still shows
+ * (unless it is done), so that the agent can update it. `running` is true while a turn runs.
  */
-export function latestPlan(entries: readonly EntryView[]): Step[] | null {
-  const latest = entries.findLast((item) => item.entry.kind === 'plan')?.entry
-  return latest?.kind === 'plan' && latest.steps.length > 0 ? latest.steps : null
+export function latestPlan(entries: readonly EntryView[], running: boolean): ShownPlan | null {
+  const planIndex = entries.findLastIndex((item) => item.entry.kind === 'plan')
+  const latest = entries[planIndex]
+  if (latest?.entry.kind !== 'plan' || latest.entry.steps.length === 0) return null
+  const steps = latest.entry.steps
+  const done = steps.every((step) => step.status === 'completed')
+  const lastUser = entries.findLastIndex((item) => item.entry.kind === 'user')
+  if (planIndex > lastUser) return done && !running ? null : { id: latest.id, steps }
+  const userBefore = entries.slice(0, lastUser).findLastIndex((item) => item.entry.kind === 'user')
+  return running && !done && planIndex > userBefore ? { id: latest.id, steps } : null
+}
+
+/** The key of a plan that the user closed: a later change of the plan shows the widget again. */
+export function planKey(plan: ShownPlan): string {
+  return `${plan.id}:${JSON.stringify(plan.steps)}`
 }
 
 /** The count of the header "Plan N of M": N completed steps of M steps. */
@@ -120,12 +140,23 @@ export function planCount(steps: readonly Step[]): { done: number; total: number
 
 /**
  * The IDs of the plan entries that the transcript marks with "Updated the plan": each plan entry
- * except the first one of the session. The main process writes a new entry only for a new plan, so
- * progress adds no marker.
+ * except the first one of the session, and except an entry with the same step texts as the plan entry
+ * before it. The main process writes a new entry for a new plan, and for the progress of a plan of an
+ * earlier turn (so that the widget knows the turn of the update). Progress adds no marker.
  */
 export function markedPlanIds(entries: readonly EntryView[]): Set<string> {
-  const plans = entries.filter((item) => item.entry.kind === 'plan')
-  return new Set(plans.slice(1).map((item) => item.id))
+  const marked = new Set<string>()
+  let previous: Step[] | null = null
+  for (const item of entries) {
+    if (item.entry.kind !== 'plan') continue
+    if (previous !== null && !sameStepTexts(previous, item.entry.steps)) marked.add(item.id)
+    previous = item.entry.steps
+  }
+  return marked
+}
+
+function sameStepTexts(previous: readonly Step[], next: readonly Step[]): boolean {
+  return previous.length === next.length && previous.every((step, index) => step.text === next[index]?.text)
 }
 
 /**

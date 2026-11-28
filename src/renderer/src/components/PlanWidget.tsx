@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Circle, Loader } from 'lucide-react'
+import { Check, ChevronDown, Circle, Loader, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { planCount, type SessionSnapshot } from '../session-view'
 import styles from './PlanWidget.module.css'
@@ -27,19 +27,25 @@ function StepIcon({ status }: { status: Step['status'] }) {
 /**
  * The latest plan of the session as a todo list, in the bottom dock (story S8). The header shows
  * "Plan N of M": N completed steps of M. The user folds it. The fold state is view state: a new
- * plan keeps it, and a new window starts unfolded.
+ * plan keeps it, and a new window starts unfolded. The user closes the plan with the button "Close the
+ * plan": the widget then hides until the agent changes the plan (fix m1b plan-hide).
  */
-export function PlanWidget({ steps }: { steps: readonly Step[] }) {
+export function PlanWidget({ steps, onClose }: { steps: readonly Step[]; onClose: () => void }) {
   const [open, setOpen] = useState(true)
   const listId = useId()
   const { done, total } = planCount(steps)
 
   return (
     <section aria-label="Plan" className={styles.widget}>
-      <button type="button" className={styles.head} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
-        <ChevronDown size={16} className={styles.chevron} aria-hidden="true" />
-        <span className={styles.title}>{`Plan ${done} of ${total}`}</span>
-      </button>
+      <div className={styles.bar}>
+        <button type="button" className={styles.head} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+          <ChevronDown size={16} className={styles.chevron} aria-hidden="true" />
+          <span className={styles.title}>{`Plan ${done} of ${total}`}</span>
+        </button>
+        <button type="button" className={styles.close} aria-label="Close the plan" title="Close the plan" onClick={onClose}>
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
       {open && (
         <ul id={listId} className={styles.steps}>
           {steps.map((step, index) => (

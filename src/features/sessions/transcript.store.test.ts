@@ -151,18 +151,20 @@ describe('Transcript', () => {
     expect(events.map((event) => event.change.type)).toEqual(['entry-added'])
   })
 
-  it('replaces the latest plan entry in place when only the states change (progress)', () => {
+  it('replaces the latest plan entry of the turn in place when only the states change (progress)', () => {
     const { store, events, transcript } = setup()
+    transcript.addEntry('s1', { kind: 'user', text: 'plan it' })
     transcript.addPlan('s1', plan(['One', 'pending'], ['Two', 'pending']))
-    transcript.addEntry('s1', { kind: 'user', text: 'later' })
+    transcript.addEntry('s1', { kind: 'agent', text: 'working' })
     transcript.addPlan('s1', plan(['One', 'completed'], ['Two', 'in_progress']))
     // The entry keeps its ID and its position, so the marker of the transcript stays at the place of the plan.
     expect(store.entriesOf('s1')).toEqual([
-      { id: 'e1', entry: { kind: 'plan', steps: [{ text: 'One', status: 'completed' }, { text: 'Two', status: 'in_progress' }] } },
-      { id: 'e2', entry: { kind: 'user', text: 'later' } }
+      { id: 'e1', entry: { kind: 'user', text: 'plan it' } },
+      { id: 'e2', entry: { kind: 'plan', steps: [{ text: 'One', status: 'completed' }, { text: 'Two', status: 'in_progress' }] } },
+      { id: 'e3', entry: { kind: 'agent', text: 'working' } }
     ])
-    expect(events.map((event) => event.change.type)).toEqual(['entry-added', 'entry-added', 'entry-replaced'])
-    expect(events.at(-1)?.change).toMatchObject({ type: 'entry-replaced', entry: { id: 'e1' } })
+    expect(events.map((event) => event.change.type)).toEqual(['entry-added', 'entry-added', 'entry-added', 'entry-replaced'])
+    expect(events.at(-1)?.change).toMatchObject({ type: 'entry-replaced', entry: { id: 'e2' } })
   })
 
   it('adds a new plan entry when the texts, their order or their number change', () => {
@@ -174,12 +176,24 @@ describe('Transcript', () => {
     expect(store.entriesOf('s1').map((view) => (view.entry.kind === 'plan' ? view.entry.steps.length : -1))).toEqual([2, 2, 1, 0])
   })
 
-  it('compares with the latest plan entry of the session, also from an earlier turn, and treats two empty plans as progress', () => {
+  it('adds a new entry for the progress of a plan of an earlier turn, so the latest plan entry is in the turn of the last update', () => {
+    const { store, transcript } = setup()
+    transcript.addPlan('s1', plan(['One', 'pending'], ['Two', 'pending']))
+    transcript.addEntry('s1', { kind: 'user', text: 'go on' })
+    transcript.addPlan('s1', plan(['One', 'completed'], ['Two', 'pending']))
+    expect(store.entriesOf('s1').map((view) => view.entry)).toEqual([
+      { kind: 'plan', steps: [{ text: 'One', status: 'pending' }, { text: 'Two', status: 'pending' }] },
+      { kind: 'user', text: 'go on' },
+      { kind: 'plan', steps: [{ text: 'One', status: 'completed' }, { text: 'Two', status: 'pending' }] }
+    ])
+  })
+
+  it('compares with the latest plan entry of the turn, also after a restart, and treats two empty plans as progress', () => {
     const { store, make, transcript } = setup()
     transcript.addPlan('s1', plan(['One', 'pending']))
     transcript.addEntry('s1', { kind: 'user', text: 'next turn' })
     transcript.addPlan('s1', plan())
-    // A new Transcript, as after a restart, reads the latest plan entry from the database.
+    // A new Transcript, as after a restart, reads the latest plan entry of the turn from the database.
     const restarted = make()
     restarted.addPlan('s1', plan())
     expect(store.entriesOf('s1').map((view) => view.entry.kind)).toEqual(['plan', 'user', 'plan'])

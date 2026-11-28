@@ -297,11 +297,19 @@ export class SessionStore {
     return this.database.prepare('UPDATE entries SET kind = ?, data = ? WHERE id = ?').run(entry.kind, JSON.stringify(entry), view.id).changes > 0
   }
 
-  /** The latest plan entry of the session, from any turn, or null when it has none. */
-  latestPlan(sessionId: string): EntryView | null {
+  /**
+   * The latest plan entry of the turn that runs, or null when the agent sent no plan in this turn. A
+   * turn starts at the last entry of the user, as for `findTool`.
+   */
+  latestPlanOfTurn(sessionId: string): EntryView | null {
     const row = this.database
-      .prepare("SELECT id, data FROM entries WHERE session_id = ? AND kind = 'plan' ORDER BY position DESC LIMIT 1")
-      .get(sessionId)
+      .prepare(
+        `SELECT id, data FROM entries
+          WHERE session_id = ? AND kind = 'plan'
+            AND position > coalesce((SELECT max(position) FROM entries WHERE session_id = ? AND kind = 'user'), -1)
+          ORDER BY position DESC LIMIT 1`
+      )
+      .get(sessionId, sessionId)
     return row ? toEntry(row) : null
   }
 

@@ -6,7 +6,7 @@ import { setMode } from '../../../features/sessions/set-mode/set-mode.contract'
 import { setModel } from '../../../features/sessions/set-model/set-model.contract'
 import { stopSession } from '../../../features/sessions/stop/stop.contract'
 import { invokeContract } from '../invoke'
-import { latestPlan, oldestOpenCard, shownMode, shownModel, type SessionSnapshot } from '../session-view'
+import { latestPlan, oldestOpenCard, planKey, shownMode, shownModel, type SessionSnapshot } from '../session-view'
 import type { Mode } from '../useProfiles'
 import { AttachmentIcon } from './AttachmentIcon'
 import { Dock } from './Dock'
@@ -53,6 +53,8 @@ export function SessionPage({
   const [sending, setSending] = useState(false)
   // View state: whether the transcript shows its end. The button "Show request" shows only when it does not.
   const [atBottom, setAtBottom] = useState(true)
+  // The plan that the user closed, as `planKey`. A change of the plan shows the widget again.
+  const [closedPlan, setClosedPlan] = useState<string | null>(null)
   const transcript = useRef<TranscriptHandle>(null)
 
   // After the refusal fallback the agent moves the session to another model. The choice of a draft
@@ -62,7 +64,8 @@ export function SessionPage({
   // A card also keeps the session busy outside a turn: Stop shows, and the status line says that Claude waits.
   const running = status !== 'idle' || openCards > 0
   const ready = !running && !sending && text.trim() !== ''
-  const steps = latestPlan(view.entries)
+  const plan = latestPlan(view.entries, running)
+  const shownPlan = plan && planKey(plan) !== closedPlan ? plan : null
 
   const send = () => {
     if (!ready) return
@@ -178,7 +181,7 @@ export function SessionPage({
             )}
           </p>
         )}
-        {steps && <PlanWidget steps={steps} />}
+        {shownPlan && <PlanWidget steps={shownPlan.steps} onClose={() => setClosedPlan(planKey(shownPlan))} />}
         {problem && (
           <p className="error composer-error" role="alert">
             {problem}

@@ -237,16 +237,19 @@ describe('SessionStore: the entries of a session', () => {
   })
 })
 
-describe('SessionStore: the latest plan entry', () => {
-  it('returns the latest plan entry of the session, and null when it has none', () => {
+describe('SessionStore: the latest plan entry of the turn', () => {
+  it('returns the latest plan entry after the last entry of the user, and null when the turn has none', () => {
     const { store } = setup()
-    expect(store.latestPlan('s1')).toBeNull()
+    expect(store.latestPlanOfTurn('s1')).toBeNull()
     store.insertEntry('s1', { id: 'a', entry: { kind: 'plan', steps: [{ text: 'One', status: 'pending' }] } }, 0, '2026-01-02')
+    // A session with no entry of the user: its first turn starts at the first entry.
+    expect(store.latestPlanOfTurn('s1')).toEqual({ id: 'a', entry: { kind: 'plan', steps: [{ text: 'One', status: 'pending' }] } })
     store.insertEntry('s1', { id: 'b', entry: { kind: 'user', text: 'x' } }, 1, '2026-01-02')
+    expect(store.latestPlanOfTurn('s1')).toBeNull()
     store.insertEntry('s1', { id: 'c', entry: { kind: 'plan', steps: [] } }, 2, '2026-01-02')
     store.insertEntry('s1', { id: 'd', entry: { kind: 'agent', text: 'y' } }, 3, '2026-01-02')
-    expect(store.latestPlan('s1')).toEqual({ id: 'c', entry: { kind: 'plan', steps: [] } })
-    expect(store.latestPlan('s2')).toBeNull()
+    expect(store.latestPlanOfTurn('s1')).toEqual({ id: 'c', entry: { kind: 'plan', steps: [] } })
+    expect(store.latestPlanOfTurn('s2')).toBeNull()
   })
 })
 
