@@ -20,7 +20,8 @@ Status: baseline from step 0 of `docs/process.md`. The records in `docs/decision
 | Repository | A Git repository under the workspace directory of a profile. Aether finds it on disk and does not save it. |
 | Session | One conversation with one agent in one profile. It has a source path, a main directory and a list of additional directories. |
 | Turn | One user message and the reply of the agent. |
-| Entry | One saved item of a conversation: user text, agent text, thought, tool call, plan or notice. |
+| Entry | One saved item of a conversation: user text, agent text, thought, tool call, plan, notice, card of the agent (`answers`) or next-step card (`next-step`). |
+| Decision card | The card in the transcript that asks the user for a decision. It has two sources: a permission request of the agent, and a `next_step` call of Claude (the next-step card). |
 | Slice | One use case, from the UI to the saved data, in one folder. |
 | Contract | The name, input schema, result and errors of one slice. |
 | Agent process | One ACP adapter process and its Claude process, for one session. |
@@ -54,7 +55,7 @@ src/
         send-message.ui.tsx
         send-message.test.ts
       create/  list/  open/  stop/  delete/  rename/  set-mode/  set-model/
-      answer-permission/
+      answer-permission/  dismiss-next-step/
       record-agent-update/       event consumer (handler and test, no contract)
       entry.ts                   entries and events, pure
       transcript.store.ts        the conversation in memory and in the database
@@ -121,7 +122,8 @@ Rules from the template that do not apply: a container for dependency injection,
 - When the renderer sees a gap in the revisions, it loads a new snapshot.
 - The event `sessions.changed` carries one change of one session and its revision. The revision counts from 1 in memory, and it starts again after a restart.
 - The main process holds the viewed session and the focus flag (`viewing.store.ts`). The renderer sends the viewed session with `sessions.set-viewing`. The entry point sets the focus flag from the window events `focus` and `blur` through `Composition.windowFocus`, and clears both at `closed` through `Composition.windowClosed`. A port is not needed for them. At a turn end, `send-message` reads them for the unread mark (`sessions.unread`): the session gets the mark unless the user looks at it with the focus on the window. A stop by the user and a quit do not set it. A session that becomes seen loses the mark.
-- `sessions.list` returns the folders of the profile and, for each session, the unread mark and the live state: the status, the IDs of the open cards and the revision. The sidebar keeps a map of these by session ID. It applies the changes of `sessions.changed` for every session in the order of the revision, and loads the list again at a gap.
+- The next-step card of a turn that runs lives in memory (`Transcript`, at most one for each session: the last call wins). The entry is saved when the turn ends, only for a prompt that ended normally and that nobody stopped, and a stop, a failed prompt or a failed start drops it. A call outside a turn is saved at once.
+- `sessions.list` returns the folders of the profile and, for each session, the unread mark and the live state: the status, the IDs of the open cards, whether the open next-step card is `blocked`, and the revision. The sidebar keeps a map of these by session ID. It applies the changes of `sessions.changed` for every session in the order of the revision, and loads the list again at a gap.
 - The `folders` feature owns the folders of a profile (table `folders`): a folder exists with no session under it, and keeps the saved collapsed state of its group. A session joins its folder by the profile and the path (`sessions.source_path`). Creating a session and the import of the old files add the folder row in the same transaction.
 - `sessions.open` returns the snapshot: the session, its entries, its status and its revision. The renderer subscribes before it opens, and drops the events at or below the revision of the snapshot.
 
@@ -207,7 +209,7 @@ The main process asks these questions, and stores the answers. The renderer cann
 
 ## Agents
 
-- The agent port in `building-blocks` is neutral. Only `providers/acp` imports the ACP library.
+- The agent port in `building-blocks` is neutral. Only `providers/acp` imports the ACP library. It imports the unstable entry (`@agentclientprotocol/sdk/unstable`), because the stable entry refuses an MCP server of the type `acp` (decision 0017). A new agent update `next-step` carries the card of the next-step tool (see "Next-step card").
 - `providers/claude-code` holds the launch recipe of Claude.
 - Each active session has its own agent process.
 - The port starts a process at once and returns a handle. The handle has `ready`, `prompt`, `cancel` and `close`. Stop in the state Starting cancels the start.
@@ -255,6 +257,16 @@ The main process asks these questions, and stores the answers. The renderer cann
 - `sessions.send-message` refuses an attachment of an unknown kind and a session attachment before any agent process starts.
 - A new session never copies "Approve all" from another session.
 
+### Next-step card
+
+Decision 0017 records the tool, its auto-allow and the system prompt text.
+
+- Claude asks a decision with a next-step card, like the next-step box of the Claude desktop app. The card is a decision card with the source `next_step`. It is not a card of the agent: it is not a request, it is not in the queue above, it does not block a message, it does not keep a session busy, and a release, a stop or a quit does not close it.
+- Aether saves it as an entry `next-step` (no migration). The entry holds the recap, the question, the labels, `blocked`, and an outcome: `open`, `submitted`, `dismissed`, `replaced` or `superseded`. A card that closed stays in the transcript. An open card stays open and works after a restart: a click resumes the agent.
+- The card shows under the last message of the turn. A click on a button sends its label as the next message of the user, with the entry ID (`sessions.send-message` input `nextStep`). The main process checks the saved entry and the label, and refuses with `next-step-closed` when the card is closed. `sessions.dismiss-next-step` closes it with the close button. Each accepted message closes the open card.
+- Ctrl+Enter with an empty composer presses the first button of the open card, only while the card is the last entry of the transcript.
+- The open card with `blocked: true` gives its session row the state "Needs your answer".
+
 ### Session title
 
 - The first line of the first message is the first title (`titleOf`). The agent can name the session later: the port update `title` comes from `session_info_update` with a string title.
@@ -275,6 +287,7 @@ The main process asks these questions, and stores the answers. The renderer cann
 - Plugins are specific to Claude. Their skills and MCP servers can be shared.
 - Aether never links or copies items between Claude folders.
 - The library is not built now. "Customize" shows "coming soon".
+- The MCP server `aether` is not the library. It is the one server of Aether itself, with one tool `next_step` (decision 0017). `providers/acp` serves it over the ACP connection (MCP over ACP, `McpOverAcpProvider` of the unstable entry of the SDK), so Aether opens no port and starts no process. It declares the server, appends one system prompt text and allows exactly this tool (`allowedTools`, never a wildcard) on `session/new`, `session/resume` and `session/load`, through one helper `sessionParams()`, and only for an agent that reports `mcpCapabilities.acp` and `sessionCapabilities.systemPrompt`. Any other agent starts as before: `mcpServers: []`, no system prompt, no `_meta`. The Claude parts (the `_meta.claudeCode` key, the full tool name, `anthropic/alwaysLoad`) come from the Claude recipe (`nextStep`). `providers/acp` checks the tool input, answers the call at once, drops the tool rows of the call, and gives the session slice one neutral update `next-step`. A request that names another session than the one of its process is refused with `-32602`.
 
 ## Projects and work items
 
@@ -293,7 +306,7 @@ The main process asks these questions, and stores the answers. The renderer cann
 | Live | Real Claude | validator, per milestone | No |
 
 - The simulated agent is a separate ACP program. It follows a script and waits at gates that the test controls. It uses no timers.
-- Its scenarios: text, plan, tools, parallel permissions, slow start, crash, sign-in error, and a child process that outlives its parent.
+- Its scenarios: text, plan, tools, parallel permissions, slow start, crash, sign-in error, a child process that outlives its parent, and the next-step scenarios, which call the tool `next_step` over MCP over ACP and advertise the capabilities that make Aether declare its server.
 - Tests register it in `agents.json` of a temporary data folder. The product has no test hook.
 - Tests that use `node:sqlite` need Node 24.15 or later.
 

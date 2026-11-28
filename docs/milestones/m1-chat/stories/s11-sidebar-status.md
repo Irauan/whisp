@@ -52,7 +52,7 @@ Each session row shows one state. The first matching state wins:
 
 | Order | State | Rule | Icon |
 | --- | --- | --- | --- |
-| 1 | Needs your answer | The session has an open permission card or question card (S5), or waits for the trust or directory question (S6) (open choice 5, A). | A raised hand (`Hand`), `--attention` yellow. |
+| 1 | Needs your answer | The session has an open permission card or question card (S5), or waits for the trust or directory question (S6) (open choice 5, A). Added by story S1 of m1b-next-step: also an open next-step card with `blocked: true` (`sessions.list` `nextStepBlocked`; `sessionState` takes it as an optional input, so the locked S11-17 test keeps working). | A raised hand (`Hand`), `--attention` yellow. |
 | 2 | Working | The session status is `starting` or `working`. | The chat icon in `--text`, fading in and out (opacity 1 to 0.35, 1.6 s, ease-in-out, infinite). With `prefers-reduced-motion: reduce` it does not fade; it stays in `--accent`. |
 | 3 | New answer | The session has the unread mark. | The chat icon, `--unread` blue. |
 | 4 | Normal | Otherwise. | The chat icon, muted, as today. |
