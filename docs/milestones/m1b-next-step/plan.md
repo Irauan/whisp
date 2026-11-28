@@ -1,6 +1,6 @@
 # Milestone m1b-next-step: design and plan
 
-Status: draft for the design review, 2026-11-28.
+Status: approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS).
 
 Brief: `brief.md` in this folder.
 
@@ -32,9 +32,9 @@ Brief: `brief.md` in this folder.
 
 ## Todo
 
-- [ ] Design review (reviewer run), advisor answers to the open choices
-- [ ] User approves the design review
-- [ ] Milestone branch from `main`
+- [x] Design review (reviewer runs 1 and 2), advisor answers to the open choices
+- [x] User approves the design review (2026-11-28)
+- [x] Milestone branch from `main`
 - [ ] S1 acceptance tests locked (test author)
 - [ ] S1 build and PR
 - [ ] S1 review PASS, squash merge

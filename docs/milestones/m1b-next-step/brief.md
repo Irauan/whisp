@@ -1,6 +1,6 @@
 # Milestone m1b-next-step: brief
 
-Status: draft for the design review, 2026-11-28.
+Status: approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS).
 
 Placement: the user said "I want it now ... It should land before the M2" (2026-11-28). This milestone starts from `main` and goes to `main` before `milestone/m2-slash-menu`. M2 and M3 then sync it from `main`.
 

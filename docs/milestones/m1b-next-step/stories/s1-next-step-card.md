@@ -1,6 +1,6 @@
 # S1 Next-step card: story spec
 
-Status: hot items answered by the user on 2026-11-28 (open choices 1, 2, 3, 5). Design review run 1: FAIL (4 serious, 20 minor); run 2: PASS. This version has the fixes of both.
+Status: approved by the user on 2026-11-28 ("Approve"). Hot items answered: open choices 1, 2, 3, 5. Design review run 1: FAIL (4 serious, 20 minor); run 2: PASS. This version has the fixes of both.
 
 - Milestone: m1b-next-step. Brief: `../brief.md`.
 - Mockup: [s1-next-step-card.mockup.html](s1-next-step-card.mockup.html).
