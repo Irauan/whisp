@@ -18,7 +18,7 @@
 // The CI job runs the copy of this file from the base branch. So it imports Node modules only.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -141,9 +141,13 @@ export function sign(file, cwd = process.cwd()) {
     writeFileSync(keyFile, `${key.replace(/^key::/, '')}\n`)
     key = keyFile
   }
+  // ssh-keygen writes `full.json.sig`. 1Password (op-ssh-sign) replaces the extension: `full.sig`.
+  const otherName = file.replace(/\.json$/, '.sig')
   rmSync(`${file}.sig`, { force: true })
+  rmSync(otherName, { force: true })
   const result = spawnSync(program, ['-Y', 'sign', '-n', NAMESPACE, '-f', key, file], { cwd, stdio: 'inherit' })
   if (keyDir) rmSync(keyDir, { recursive: true, force: true })
+  if (!existsSync(`${file}.sig`) && existsSync(otherName)) renameSync(otherName, `${file}.sig`)
   if (result.status !== 0 || !existsSync(`${file}.sig`)) {
     throw new Error(`acceptance-evidence: ${program} did not sign ${file}.`)
   }
