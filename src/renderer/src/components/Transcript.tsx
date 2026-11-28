@@ -1,37 +1,18 @@
-import { Check, CircleDashed, Info, Loader, X } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
 import { sessionImage } from '../../../features/sessions/image/image.contract'
 import { lastOpenNextStep } from '../card-view'
 import { imageName, MISSING_IMAGE, viewOfImage, type ImageView } from '../image-view'
 import { invokeContract } from '../invoke'
 import { isAtBottom, markedPlanIds, splitFailedTurn, type SessionSnapshot } from '../session-view'
+import { groupEntries, liveGroupIds } from '../tool-groups'
 import { ElicitationCard, AnsweredQuestion } from './ElicitationCard'
 import { ClosedDecision, DecisionCard } from './DecisionCard'
 import { Modal } from './Dialogs'
+import { ToolGroup } from './ToolGroup'
 
 type EntryView = SessionSnapshot['entries'][number]
 type Entry = EntryView['entry']
-type Tool = Extract<Entry, { kind: 'tool' }>
-
-const TOOL_STATUS: Record<Tool['status'], string> = {
-  pending: 'Pending',
-  in_progress: 'Running',
-  completed: 'Completed',
-  failed: 'Failed'
-}
-
-function ToolIcon({ status }: { status: Tool['status'] }) {
-  switch (status) {
-    case 'completed':
-      return <Check size={14} aria-hidden="true" />
-    case 'failed':
-      return <X size={14} aria-hidden="true" />
-    case 'in_progress':
-      return <Loader size={14} className="spin" aria-hidden="true" />
-    case 'pending':
-      return <CircleDashed size={14} aria-hidden="true" />
-  }
-}
 
 /**
  * A failed turn: one muted line with an info icon, at its point in the transcript. It keeps the role
@@ -162,17 +143,8 @@ function EntryRow({ id, entry, marked, cards }: { id: string; entry: Entry; mark
         </details>
       )
     case 'tool':
-      return (
-        <div
-          role="group"
-          aria-label={entry.title}
-          className={`tool ${entry.status === 'completed' ? 'tool-done' : entry.status === 'failed' ? 'tool-failed' : ''}`}
-        >
-          <ToolIcon status={entry.status} />
-          <span className="tool-title">{entry.title}</span>
-          <span className="tool-status">{TOOL_STATUS[entry.status]}</span>
-        </div>
-      )
+      // A tool call shows in its group (`ToolGroup`), never as an entry of its own.
+      return null
     case 'plan':
       // The plan widget of the dock shows the steps. The transcript marks only a new plan: the first
       // plan of the session and the progress of a plan add no marker (story S8).
@@ -226,6 +198,7 @@ export function Transcript({
   entries,
   permissions,
   elicitations,
+  status,
   lead,
   onAtBottom,
   ref
@@ -234,6 +207,8 @@ export function Transcript({
   entries: EntryView[]
   permissions: SessionSnapshot['permissions']
   elicitations: SessionSnapshot['elicitations']
+  /** What the session does now. The groups of the turn that runs are open while it runs (story S3 of m1b-next-step). */
+  status: SessionSnapshot['status']
   lead?: ReactNode
   onAtBottom?(atBottom: boolean): void
   ref?: Ref<TranscriptHandle>
@@ -242,6 +217,11 @@ export function Transcript({
   // True while the log shows its end. Only a scroll of the log changes it.
   const following = useRef(true)
   const marked = markedPlanIds(entries)
+  const blocks = groupEntries(entries, marked)
+  const live = liveGroupIds(blocks, status)
+  // View state: the groups that the user opened or closed by hand, by the ID of the first call. A choice wins over the
+  // default (open while the turn runs) until the window closes.
+  const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(() => new Map())
   const primaryRef = useRef<(() => void) | null>(null)
   const cards: Cards = { sessionId, permissions, elicitations, pressableId: lastOpenNextStep(entries)?.id ?? null, primaryRef }
 
@@ -293,9 +273,19 @@ export function Transcript({
       }}
     >
       {lead}
-      {entries.map((item) => (
-        <EntryRow key={item.id} id={item.id} entry={item.entry} marked={marked.has(item.id)} cards={cards} />
-      ))}
+      {blocks.map((block) =>
+        block.kind === 'tools' ? (
+          <ToolGroup
+            key={block.id}
+            calls={block.calls}
+            status={status}
+            open={chosen.get(block.id) ?? live.has(block.id)}
+            onToggle={(open) => setChosen((before) => new Map(before).set(block.id, open))}
+          />
+        ) : (
+          <EntryRow key={block.item.id} id={block.item.id} entry={block.item.entry} marked={marked.has(block.item.id)} cards={cards} />
+        )
+      )}
     </div>
   )
 }

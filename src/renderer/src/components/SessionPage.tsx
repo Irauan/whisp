@@ -160,6 +160,7 @@ export function SessionPage({
           entries={view.entries}
           permissions={view.permissions}
           elicitations={view.elicitations}
+          status={status}
           lead={attachments}
           onAtBottom={setAtBottom}
         />
