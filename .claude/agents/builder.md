@@ -38,7 +38,11 @@ You are the builder. Your input is files: the brief, the plan, the spec and the 
 - You may remove an entry from that list when your change fixes that violation.
 - After S3, never add an entry. The lock check fails a PR that grows the list.
 - Run `npm run lock -- --base origin/milestone/<id>` before you push. It runs the check of the CI job `lock`.
-- Run `npm run acceptance:story -- --base origin/milestone/<id>` for the acceptance tests of your story. It runs the scope of the CI job `acceptance`.
+- Run `npm run acceptance:story -- --base origin/milestone/<id>` for the acceptance tests of your story. It runs the scope that the CI job `acceptance` checks.
+- Commit your code first. A run writes evidence only from a clean working copy.
+- Commit `tests/evidence/<branch>.json` as the last commit of each push. CI checks it (decision 0017).
+- Run the story scope again after each code change. A change of `docs/**` only keeps the evidence.
+- Never write or edit evidence by hand.
 - Do not run the full acceptance suite. It runs in the milestone validation.
 
 ### Builder limits
@@ -46,8 +50,10 @@ You are the builder. Your input is files: the brief, the plan, the spec and the 
 - A `PreToolUse` hook (`scripts/hooks/builder-guard.mjs`) blocks `Edit` and `Write` on these paths:
   - `tests/acceptance/**`
   - `tests/simulated-agent/**`
+  - `tests/evidence/**`
   - `tests/locks.json`
   - `scripts/check-lock.mjs` and `scripts/hooks/**`
+  - `scripts/acceptance-evidence.mjs`, `scripts/evidence-reporter.mjs`, `scripts/acceptance-scope.mjs` and `.github/allowed_signers`
   - `.github/workflows/**`
   - `.claude/agents/**` and `.claude/settings.json`
   - the real Aether data folder (`%APPDATA%\aether\**`)

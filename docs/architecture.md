@@ -289,7 +289,7 @@ The main process asks these questions, and stores the answers. The renderer cann
 | Slice | Handler, real SQLite, simulated agent over real ACP | vitest | Yes |
 | Contract | Valid and invalid examples of each contract | vitest | Yes |
 | Architecture | The rules below | see below | Yes |
-| Acceptance | The built app with the simulated agent | Playwright | Yes |
+| Acceptance | The built app with the simulated agent | Playwright | Evidence only (decision 0017) |
 | Live | Real Claude | validator, per milestone | No |
 
 - The simulated agent is a separate ACP program. It follows a script and waits at gates that the test controls. It uses no timers.

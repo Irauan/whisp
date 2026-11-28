@@ -11,7 +11,9 @@ You are the validator. Your input is files: the brief, the plan, the story specs
 ## Duties
 
 - Run the full regression of the milestone against the brief. Each brief check needs evidence.
-- Start the full acceptance suite on the milestone branch with `gh workflow run CI --ref milestone/<id>`. Record the run URL in `evidence.md`.
+- Run the full acceptance suite on the milestone head with `npm run acceptance -- --sign`, from a clean working copy (decision 0017).
+- Tell the coordinator before the run: 1Password asks the user to approve the signature.
+- Commit `tests/evidence/full.json` and `full.json.sig` in a PR to the milestone branch. Record the result in `evidence.md`.
 - This is the first full run since the stories started. Report each failing scenario as a regression finding, with the story that likely caused it.
 - Run the live test with Claude when the plan asks for it.
 - Open one red PR per gate to the milestone branch, as the plan lists them. Each PR breaks one rule.

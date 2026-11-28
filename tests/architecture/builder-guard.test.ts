@@ -81,7 +81,13 @@ describe('G22 and S6: locked paths', () => {
     '.github/workflows/other.yml',
     '.claude/agents/builder.md',
     '.claude/agents/new-role.md',
-    '.claude/settings.json'
+    '.claude/settings.json',
+    'tests/evidence/full.json',
+    'tests/evidence/story-m2-s1-slash-menu.json',
+    'scripts/acceptance-evidence.mjs',
+    'scripts/evidence-reporter.mjs',
+    'scripts/acceptance-scope.mjs',
+    '.github/allowed_signers'
   ])('F2: blocks %s, the files that make the lock and the guard itself', (path) => {
     expect(edit(path, 'Edit').block).toBe(true)
     expect(edit(path, 'Write').block).toBe(true)
@@ -96,7 +102,9 @@ describe('G22 and S6: locked paths', () => {
       'scripts/hooks-notes.md',
       '.claude/settings.local.json',
       '.claude/worktrees/x/src/a.ts',
-      '.github/ISSUE_TEMPLATE.md'
+      '.github/ISSUE_TEMPLATE.md',
+      'scripts/acceptance-evidence.mjs.bak',
+      'tests/evidence-notes.md'
     ]) {
       expect(edit(path).block, path).toBe(false)
     }

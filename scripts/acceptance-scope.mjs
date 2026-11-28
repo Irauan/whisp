@@ -10,10 +10,14 @@
 //
 // Full run (`--all`): every spec under `tests/acceptance/`.
 //
-// `--list` prints the selection and runs nothing.
+// `--list` prints the selection and runs nothing. `--json` prints it as JSON and runs nothing.
+//
+// Decision 0017: a run writes evidence of its result (scripts/acceptance-evidence.mjs). CI checks
+// the evidence instead of running the tests. `--sign` signs the evidence of a full run.
 //
 // The CI job runs the copy of this file from the base branch, so a PR cannot narrow the run that
-// judges it. So this file imports Node modules only.
+// judges it. CI uses only `--json`, which imports Node modules only. The run imports the evidence
+// module when it starts.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync } from 'node:fs'
 
@@ -21,11 +25,13 @@ const ACCEPTANCE = 'tests/acceptance'
 const NULL_SHA = /^0+$/
 
 function parseArgs(argv) {
-  const args = { all: false, list: false, base: undefined, branch: undefined }
+  const args = { all: false, list: false, json: false, sign: false, base: undefined, branch: undefined }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--all') args.all = true
     else if (arg === '--list') args.list = true
+    else if (arg === '--json') args.json = true
+    else if (arg === '--sign') args.sign = true
     else if (arg === '--base') args.base = argv[++i]
     else if (arg === '--branch') args.branch = argv[++i]
     else throw new Error(`acceptance-scope: unknown argument ${arg}`)
@@ -82,12 +88,23 @@ function run(command, commandArgs) {
 const args = parseArgs(process.argv.slice(2))
 const selection = select(args)
 
+if (args.json) {
+  console.log(JSON.stringify(selection))
+  process.exit(0)
+}
+
 if (selection.all) console.log('acceptance-scope: full suite')
 else if (selection.folders.length === 0) console.log('acceptance-scope: the change touches no acceptance scenario')
 else console.log(`acceptance-scope: ${selection.folders.join(', ')}`)
 
 if (args.list || (!selection.all && selection.folders.length === 0)) process.exit(0)
+if (args.sign && !selection.all) {
+  console.error('acceptance-scope: --sign is for a full run (--all) only.')
+  process.exit(2)
+}
 
 run('npm', ['run', 'build'])
-// Playwright reads each argument as a filter on the file path.
-run('npx', ['playwright', 'test', ...selection.folders])
+const { record } = await import('./acceptance-evidence.mjs')
+// Only `--base` or `--all` fix the scope that CI checks. A run without them writes no evidence.
+const write = args.all || Boolean(args.base && !NULL_SHA.test(args.base))
+process.exit(record({ scope: selection, branch: args.branch ?? currentBranch(), sign: args.sign, write }))
