@@ -114,7 +114,7 @@ function GroupButtons({ group, onChoose }: { group: ButtonGroup; onChoose(option
 export type DecisionSource =
   /** A permission request of the agent (spec S5). The request is open while the card shows its buttons. */
   | { kind: 'permission'; view: PermissionView; entry: AnswersEntry }
-  /** A `next_step` call of Claude (decision 0017, spec S1). The saved entry is the card, also after a restart. */
+  /** A `next_step` call of Claude (decision 0018, spec S1). The saved entry is the card, also after a restart. */
   | { kind: 'next-step'; entryId: string; entry: NextStepEntry; otherCardOpen: boolean }
 
 /**

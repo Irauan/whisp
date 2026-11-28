@@ -57,7 +57,7 @@ export type AgentUpdate =
   /** The agent names the session. The title is as the agent wrote it: the caller cleans it. It names no protocol. */
   | { type: 'title'; title: string }
   /**
-   * The agent asks the user for a decision with a next-step card (decision 0017). The provider has
+   * The agent asks the user for a decision with a next-step card (decision 0018). The provider has
    * checked the fields. The window shows the card under the last message of the turn. It names no protocol.
    */
   | { type: 'next-step'; toolId: string | null; recap: string; ask: string; actions: string[]; blocked: boolean }

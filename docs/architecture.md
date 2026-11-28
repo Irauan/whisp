@@ -209,7 +209,7 @@ The main process asks these questions, and stores the answers. The renderer cann
 
 ## Agents
 
-- The agent port in `building-blocks` is neutral. Only `providers/acp` imports the ACP library. It imports the unstable entry (`@agentclientprotocol/sdk/unstable`), because the stable entry refuses an MCP server of the type `acp` (decision 0017). A new agent update `next-step` carries the card of the next-step tool (see "Next-step card").
+- The agent port in `building-blocks` is neutral. Only `providers/acp` imports the ACP library. It imports the unstable entry (`@agentclientprotocol/sdk/unstable`), because the stable entry refuses an MCP server of the type `acp` (decision 0018). A new agent update `next-step` carries the card of the next-step tool (see "Next-step card").
 - `providers/claude-code` holds the launch recipe of Claude.
 - Each active session has its own agent process.
 - The port starts a process at once and returns a handle. The handle has `ready`, `prompt`, `cancel` and `close`. Stop in the state Starting cancels the start.
@@ -259,7 +259,7 @@ The main process asks these questions, and stores the answers. The renderer cann
 
 ### Next-step card
 
-Decision 0017 records the tool, its auto-allow and the system prompt text.
+Decision 0018 records the tool, its auto-allow and the system prompt text.
 
 - Claude asks a decision with a next-step card, like the next-step box of the Claude desktop app. The card is a decision card with the source `next_step`. It is not a card of the agent: it is not a request, it is not in the queue above, it does not block a message, it does not keep a session busy, and a release, a stop or a quit does not close it.
 - Aether saves it as an entry `next-step` (no migration). The entry holds the recap, the question, the labels, `blocked`, and an outcome: `open`, `submitted`, `dismissed`, `replaced` or `superseded`. A card that closed stays in the transcript. An open card stays open and works after a restart: a click resumes the agent.
@@ -287,7 +287,7 @@ Decision 0017 records the tool, its auto-allow and the system prompt text.
 - Plugins are specific to Claude. Their skills and MCP servers can be shared.
 - Aether never links or copies items between Claude folders.
 - The library is not built now. "Customize" shows "coming soon".
-- The MCP server `aether` is not the library. It is the one server of Aether itself, with one tool `next_step` (decision 0017). `providers/acp` serves it over the ACP connection (MCP over ACP, `McpOverAcpProvider` of the unstable entry of the SDK), so Aether opens no port and starts no process. It declares the server, appends one system prompt text and allows exactly this tool (`allowedTools`, never a wildcard) on `session/new`, `session/resume` and `session/load`, through one helper `sessionParams()`, and only for an agent that reports `mcpCapabilities.acp` and `sessionCapabilities.systemPrompt`. Any other agent starts as before: `mcpServers: []`, no system prompt, no `_meta`. The Claude parts (the `_meta.claudeCode` key, the full tool name, `anthropic/alwaysLoad`) come from the Claude recipe (`nextStep`). `providers/acp` checks the tool input, answers the call at once, drops the tool rows of the call, and gives the session slice one neutral update `next-step`. A request that names another session than the one of its process is refused with `-32602`.
+- The MCP server `aether` is not the library. It is the one server of Aether itself, with one tool `next_step` (decision 0018). `providers/acp` serves it over the ACP connection (MCP over ACP, `McpOverAcpProvider` of the unstable entry of the SDK), so Aether opens no port and starts no process. It declares the server, appends one system prompt text and allows exactly this tool (`allowedTools`, never a wildcard) on `session/new`, `session/resume` and `session/load`, through one helper `sessionParams()`, and only for an agent that reports `mcpCapabilities.acp` and `sessionCapabilities.systemPrompt`. Any other agent starts as before: `mcpServers: []`, no system prompt, no `_meta`. The Claude parts (the `_meta.claudeCode` key, the full tool name, `anthropic/alwaysLoad`) come from the Claude recipe (`nextStep`). `providers/acp` checks the tool input, answers the call at once, drops the tool rows of the call, and gives the session slice one neutral update `next-step`. A request that names another session than the one of its process is refused with `-32602`.
 
 ## Projects and work items
 

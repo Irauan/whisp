@@ -250,7 +250,7 @@ class AcpProcess implements AgentProcess {
   private readonly tools = new Map<string, KnownTool>()
   /** The model that the agent reported last. A later report of another model is a change. */
   private modelBase: string | null = null
-  /** The MCP server `aether`, when this process serves it to the agent (decision 0017). Null: the agent starts as before. */
+  /** The MCP server `aether`, when this process serves it to the agent (decision 0018). Null: the agent starts as before. */
   private nextStepServer: { declaration: { type: 'acp'; name: string; serverId: string } } | null = null
   /** The tool calls of `next_step` that the agent announced. Their updates are no tool row. Each `tool_call` decides again. */
   private readonly nextStepCalls = new Set<string>()
@@ -414,7 +414,7 @@ class AcpProcess implements AgentProcess {
 
   /**
    * Registers the MCP server `aether` on the connection, when the agent can take it: MCP servers over
-   * ACP and an appended system prompt, and the recipe knows the tool (decision 0017). Any other agent
+   * ACP and an appended system prompt, and the recipe knows the tool (decision 0018). Any other agent
    * starts as before. The server is ready when this returns, so `sessionParams` declares it afterwards.
    */
   private serveNextStep(response: InitializeResponse): void {
@@ -442,7 +442,7 @@ class AcpProcess implements AgentProcess {
   /**
    * What the three start requests (new, resume and load) send besides the folders: the MCP servers, and
    * for an agent with the next-step tool the appended system prompt and the rule that allows the one tool.
-   * An agent without the tool gets no `systemPrompt` and no `_meta` key at all (decision 0017).
+   * An agent without the tool gets no `systemPrompt` and no `_meta` key at all (decision 0018).
    */
   private sessionParams(): Pick<NewSessionRequest, 'mcpServers' | 'systemPrompt' | '_meta'> {
     const recipe = this.options.recipe.nextStep

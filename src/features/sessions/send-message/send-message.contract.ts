@@ -7,7 +7,7 @@ import { defineContract } from '../../../building-blocks/contract'
  * not wait for the reply: the renderer gets the progress as events `sessions.changed`.
  *
  * The input holds the text only, and optionally `nextStep`: the ID of the open next-step card whose
- * button sent the text (decision 0017, spec S1). The main process checks that the entry is the open card
+ * button sent the text (decision 0018, spec S1). The main process checks that the entry is the open card
  * of the session and that the text is one of its labels, and answers `next-step-closed` if not. The
  * folder, the mode, the model and the attachments come from the saved session, never from the renderer
  * (architecture, IPC).

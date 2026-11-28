@@ -64,7 +64,7 @@ export const entrySchema = z.discriminatedUnion('kind', [
     outcome: z.enum(ANSWER_OUTCOMES),
     rows: z.array(z.strictObject({ question: z.string(), answer: z.string().nullable() }))
   }),
-  // The next-step card of Claude (decision 0017, spec S1, "Data"). It is not a request of the agent: the main
+  // The next-step card of Claude (decision 0018, spec S1, "Data"). It is not a request of the agent: the main
   // process adds it at the turn end with the outcome `open`, and replaces it in place when it closes. It saves what
   // the card shows. The renderer maps the outcome to the reason text. The format is approved (hot item).
   z.strictObject({

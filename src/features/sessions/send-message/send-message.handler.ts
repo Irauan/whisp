@@ -81,7 +81,7 @@ export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; t
   const { store, transcript, processes } = deps
   const session = store.find(input.id)
   if (!session) return refused('unknown-session', MESSAGES.unknownSession)
-  // A button of a next-step card sends its label (decision 0017). The entry must be the open card of the session,
+  // A button of a next-step card sends its label (decision 0018). The entry must be the open card of the session,
   // and the text one of its labels. The saved entry decides, so the check holds after a restart of Aether.
   if (input.nextStep !== undefined) {
     const open = store.openNextStep(session.id)

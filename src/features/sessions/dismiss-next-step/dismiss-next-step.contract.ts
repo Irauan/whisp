@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { defineContract } from '../../../building-blocks/contract'
 
 /**
- * Closes the open next-step card of a session with the close button (decision 0017, spec S1). The card
+ * Closes the open next-step card of a session with the close button (decision 0018, spec S1). The card
  * stays in the transcript with the outcome `dismissed`: "Not answered: you closed it." No message goes to
  * the agent. A card that is not the open next-step card of the session answers `next-step-closed`.
  */

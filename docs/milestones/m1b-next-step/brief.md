@@ -88,7 +88,7 @@ See `stories/s1-next-step-card.md`, "Checks": N1 to N19, and the live check.
 | Decision | Who | Record |
 |---|---|---|
 | Placement before M2 | User, 2026-11-28 | This brief |
-| Auto-allow of the one tool | User, in the design review | Decision 0017 (new) |
+| Auto-allow of the one tool | User, in the design review | Decision 0018 (new) |
 | The new entry kind `next-step` | User, in the design review | Spec, "Data" |
 | The term "next-step card" | User, in the design review | Spec, "Terms" |
 | The card after the closing message | User, in the design review | Spec, open choice 3 |

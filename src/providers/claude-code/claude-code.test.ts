@@ -123,7 +123,7 @@ describe('claudeFormFacts', () => {
   })
 })
 
-describe('claudeCodeRecipe, the tool next_step of Aether (decision 0017)', () => {
+describe('claudeCodeRecipe, the tool next_step of Aether (decision 0018)', () => {
   const recipe = claudeCodeRecipe().nextStep
 
   it('names the tool as Claude does, and allows exactly this tool, never a wildcard', () => {

@@ -125,7 +125,7 @@ export const NEXT_STEP_TOOL = `mcp__${SERVER_NAME}__${TOOL_NAME}`
 const NAMED_BY = 'claudeCode'
 
 /**
- * The tool `next_step` of Aether in Claude Code (decision 0017). Claude never asks a permission for the
+ * The tool `next_step` of Aether in Claude Code (decision 0018). Claude never asks a permission for the
  * rule `allowedTools`, which names exactly this tool, never a wildcard. `anthropic/alwaysLoad` keeps the
  * tool out of the tool search, so Claude always has it.
  */

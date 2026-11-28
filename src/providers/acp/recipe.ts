@@ -27,7 +27,7 @@ export interface Launch {
 }
 
 /**
- * What only the agent knows about the tool `next_step` of Aether (decision 0017). A recipe that has it
+ * What only the agent knows about the tool `next_step` of Aether (decision 0018). A recipe that has it
  * lets Aether declare its MCP server to an agent with the capabilities. A recipe without it declares none.
  */
 export interface NextStepRecipe {

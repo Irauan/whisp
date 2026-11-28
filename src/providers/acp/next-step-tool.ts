@@ -1,7 +1,7 @@
 import { err, ok, type Result } from '../../building-blocks/result'
 
 /**
- * The MCP server of Aether and its one tool, `next_step` (decision 0017, story S1 of m1b-next-step).
+ * The MCP server of Aether and its one tool, `next_step` (decision 0018, story S1 of m1b-next-step).
  * The tool fields follow `wrap_up` of the Claude desktop app: `recap`, `ask`, `actions[].label` and
  * `blocked`. This file is pure: it checks the input, builds the replies of the three MCP methods, and
  * holds the system prompt text. `acp-agents.ts` serves it over the ACP connection. The names that only
@@ -109,7 +109,7 @@ export interface ServerAbilities {
 
 /**
  * True when Aether can serve the tool to the agent: it takes MCP servers over ACP, and an appended
- * system prompt. `systemPrompt: {}` counts as present. Any other agent starts as before (decision 0017).
+ * system prompt. `systemPrompt: {}` counts as present. Any other agent starts as before (decision 0018).
  */
 export function canServeNextStep(abilities: ServerAbilities | null | undefined): boolean {
   return abilities?.mcpCapabilities?.acp === true && abilities.sessionCapabilities?.systemPrompt != null

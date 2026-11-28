@@ -7,7 +7,7 @@ Brief: `brief.md` in this folder.
 ## Precondition
 
 - The coordinator creates `milestone/m1b-next-step` from `main` (`a2b4fed`).
-- The docs of this milestone (brief, plan, spec, mockup, decision 0017) reach the milestone branch by a docs PR from `docs/decision-card-spec` into `milestone/m1b-next-step`, after the user approves. The test author reads them there.
+- The docs of this milestone (brief, plan, spec, mockup, decision 0018) reach the milestone branch by a docs PR from `docs/decision-card-spec` into `milestone/m1b-next-step`, after the user approves. The test author reads them there.
 - The milestone PR to `main` opens after step 7. The user merges it before `milestone/m2-slash-menu` (user, 2026-11-28).
 - After the merge, the M2 coordinator syncs `main` into `milestone/m2-slash-menu`. M3 takes it from the M2 tip.
 
@@ -19,7 +19,7 @@ Brief: `brief.md` in this folder.
 - `sessions.send-message` gets the optional input `nextStep` and the error `next-step-closed`. New command `sessions.dismiss-next-step`. `sessions.list` gets `nextStepBlocked`.
 - `PermissionCard.tsx` becomes one `DecisionCard.tsx` with two sources (permission request, next-step entry). Ctrl+Enter with an empty reply composer presses the primary button.
 - The simulated agent sends `mcp/message` requests and records the start params.
-- Decision 0017 records the tool, its auto-allow and the system prompt text. `docs/architecture.md` "Agents" and "Skills and MCP servers" get the change.
+- Decision 0018 records the tool, its auto-allow and the system prompt text. `docs/architecture.md` "Agents" and "Skills and MCP servers" get the change.
 
 ## Stories
 
