@@ -251,6 +251,22 @@
     "sha256": "07b0fb9d3510c1339500f3d42a435a5866d4c267793d9b8ff3750625a1f7caf8",
     "story": "m1b-next-step/s1"
   },
+  "tests/acceptance/m1b-next-step/s3/fixture.ts": {
+    "sha256": "b4f46fb38302008822fa53bfefb45143d114e6e6696375b483f01c1e865ed119",
+    "story": "m1b-next-step/s3"
+  },
+  "tests/acceptance/m1b-next-step/s3/groups.spec.ts": {
+    "sha256": "07da9c6c1a6a9b30d87251447d40a37dbf221de5ebb765526c52485ea959d1b4",
+    "story": "m1b-next-step/s3"
+  },
+  "tests/acceptance/m1b-next-step/s3/restart.spec.ts": {
+    "sha256": "be253606b4166416b2e3f698461b988969c31dc08567eec16f7ec68e842bd49d",
+    "story": "m1b-next-step/s3"
+  },
+  "tests/acceptance/m1b-next-step/s3/running.spec.ts": {
+    "sha256": "b2d3056cb70ea3b3a03e4879acdb2e629b8fe3f6e0c6ffb4df3130b707698e36",
+    "story": "m1b-next-step/s3"
+  },
   "tests/acceptance/support/hidden-windows.cjs": {
     "sha256": "c9a4f113a4afe89aa95bd39ac70ef25532e4020bd8b39dde3adc8240bd60f9cb",
     "story": "m1-chat/test-windows"
