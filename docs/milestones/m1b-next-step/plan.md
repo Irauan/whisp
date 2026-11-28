@@ -55,7 +55,7 @@ Brief: `brief.md` in this folder.
 - [ ] S2 acceptance tests locked (test author)
 - [ ] S2 build and PR
 - [ ] S2 review PASS, squash merge
-- [ ] S3 tool groups (user, 2026-11-28: "Put it in m1b"): design review, user approval
+- [x] S3 tool groups (user, 2026-11-28: "Put it in m1b"): design review (run 1 FAIL, run 2 FAIL; both fixed), user approval (2026-11-28)
 - [ ] S3 acceptance tests locked (test author)
 - [ ] S3 build and PR
 - [ ] S3 review PASS, squash merge

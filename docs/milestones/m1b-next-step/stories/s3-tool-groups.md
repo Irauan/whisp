@@ -1,6 +1,6 @@
 # S3 Tool groups: story spec
 
-Status: draft for the design review. Run 1: FAIL (4 serious, 12 minor). Run 2: FAIL (1 serious, 4 minor). This version has the fixes of both. The user asked for it on 2026-11-28, with screenshots of the Claude desktop app: "let's make a new story then. I want to group tool calls like claude does. The third image shows the status line hiding/describing/grouping the tool execution." Then: "Put it in m1b".
+Status: approved by the user on 2026-11-28 ("Approve"), with the recommended open choices (1 A, 2 A, 3 A, 4 A: the locked test change) and a budget of 24. Design review run 1: FAIL (4 serious, 12 minor). Run 2: FAIL (1 serious, 4 minor). This version has the fixes of both. The user asked for it on 2026-11-28, with screenshots of the Claude desktop app: "let's make a new story then. I want to group tool calls like claude does. The third image shows the status line hiding/describing/grouping the tool execution." Then: "Put it in m1b".
 
 - Milestone: m1b-next-step. Brief: `../brief.md`.
 - Mockup: [s3-tool-groups.mockup.html](s3-tool-groups.mockup.html).

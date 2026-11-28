@@ -6,7 +6,7 @@ Placement: the user said "I want it now ... It should land before the M2" (2026-
 
 ## Outcome
 
-S3 (added 2026-11-28, user: "Put it in m1b"): the tool calls in a row fold into one line, like the Claude desktop app. Spec: `stories/s3-tool-groups.md`. Draft for its design review.
+S3 (added 2026-11-28, user: "Put it in m1b"): the tool calls in a row fold into one line, like the Claude desktop app. Spec: `stories/s3-tool-groups.md`. Approved by the user on 2026-11-28 ("Approve").
 
 S2 (added 2026-11-28): the user can paste an image into a composer, like in the Claude desktop app. It goes to Claude with the message and shows in the transcript. Spec: `stories/s2-image-paste.md`.
 
@@ -116,4 +116,4 @@ None yet. The design review lists them.
 
 ## Budget
 
-10 agent runs at the start; raised to 15 by the user at the S2 approval (2026-11-28). Used: 13. S1: design review 2, test author 1, builder 1, reviewer 1. Fix #64: reviewer 2. S2: design review 2, test author 1, builder 1. Fix #66: reviewer 1. S3: design review 1. Proposed with the S3 approval (user decision): raise to 24. Left then: S2 reviewer 2, S3 design review 1, S3 test author 1, S3 builder 1, S3 reviewer 2, validator 1, M2-sync test author 1, rework 2. Builder runs: the user allowed the coordinator to build (2026-11-28: "you can implement it yourself"); the coordinator uses a builder agent for large stories.
+10 agent runs at the start; raised to 15 by the user at the S2 approval (2026-11-28). Used: 13. S1: design review 2, test author 1, builder 1, reviewer 1. Fix #64: reviewer 2. S2: design review 2, test author 1, builder 1. Fix #66: reviewer 1. S3: design review 1. Raised to 24 by the user at the S3 approval (2026-11-28). Left then: S2 reviewer 2, S3 design review 1, S3 test author 1, S3 builder 1, S3 reviewer 2, validator 1, M2-sync test author 1, rework 2. Builder runs: the user allowed the coordinator to build (2026-11-28: "you can implement it yourself"); the coordinator uses a builder agent for large stories.
