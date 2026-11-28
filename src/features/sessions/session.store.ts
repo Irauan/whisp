@@ -320,6 +320,31 @@ export class SessionStore {
     return row ? toEntry(row) : null
   }
 
+  /**
+   * The next-step entry of the session that is open, or null. At most one is open (spec S1, "One open card
+   * per session"). The entry is the source of the card, so it also holds after a restart of Aether.
+   */
+  openNextStep(sessionId: string): EntryView | null {
+    const row = this.database
+      .prepare("SELECT id, data FROM entries WHERE session_id = ? AND kind = 'next-step' AND json_extract(data, '$.outcome') = 'open' ORDER BY position DESC LIMIT 1")
+      .get(sessionId)
+    return row ? toEntry(row) : null
+  }
+
+  /** The IDs of the sessions of one profile whose open next-step card has `blocked: true`: Claude waits for the user. */
+  blockedNextStepIdsOf(profileId: string): Set<string> {
+    return new Set(
+      this.database
+        .prepare(
+          `SELECT DISTINCT e.session_id FROM entries e JOIN sessions s ON s.id = e.session_id
+            WHERE s.profile_id = ? AND e.kind = 'next-step'
+              AND json_extract(e.data, '$.outcome') = 'open' AND json_extract(e.data, '$.blocked') = 1`
+        )
+        .all(profileId)
+        .map((row) => String(row.session_id))
+    )
+  }
+
   /** The tool entries that did not finish. */
   openTools(sessionId: string): EntryView[] {
     return this.database

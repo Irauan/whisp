@@ -85,6 +85,7 @@ export const MESSAGES = {
   invalidSourcePath: 'The session folder must be an existing folder, with an absolute path.',
   folderMissing: 'The session folder does not exist any more. Create it again, or start a new session in another folder.',
   turnActive: 'The agent is still working on the last message.',
+  nextStepClosed: 'This next-step card is closed.',
   sessionStarted: 'The mode of a session that started cannot change here.',
   blankTitle: 'The title needs some text.',
   draftTitle: 'A session that has not started has no title to change.'

@@ -66,6 +66,8 @@ import { stopSession } from '../../features/sessions/stop/stop.contract'
 import { stopSessionController } from '../../features/sessions/stop/stop.controller'
 import { Transcript } from '../../features/sessions/transcript.store'
 import { Viewing } from '../../features/sessions/viewing.store'
+import { dismissNextStep } from '../../features/sessions/dismiss-next-step/dismiss-next-step.contract'
+import { dismissNextStepController } from '../../features/sessions/dismiss-next-step/dismiss-next-step.controller'
 import { createSession } from '../../features/sessions/create/create.contract'
 import { createSessionController } from '../../features/sessions/create/create.controller'
 import { deleteSession } from '../../features/sessions/delete/delete.contract'
@@ -238,6 +240,7 @@ export function composeMain({
       },
       [answerPermission.name]: answerPermissionController({ store: sessionStore, transcript, processes }),
       [answerElicitation.name]: answerElicitationController({ store: sessionStore, transcript, processes }),
+      [dismissNextStep.name]: dismissNextStepController({ store: sessionStore, transcript }),
       [listQuestions.name]: listQuestionsController(questions),
       [answerQuestion.name]: answerQuestionController({ questions }),
       [setMode.name]: setModeController({ store: sessionStore, transcript }),

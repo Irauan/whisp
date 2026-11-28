@@ -17,11 +17,13 @@ export function listSessionsHandler(
 ): Result<{ sessions: SessionItem[]; folders: { id: string; path: string; collapsed: boolean }[]; newSessionMode: Mode }, never> {
   const saved = store.listByProfile(profileId)
   const unread = store.unreadIdsOf(profileId)
+  const blocked = store.blockedNextStepIdsOf(profileId)
   const sessions = saved.map((session) => ({
     ...session,
     unread: unread.has(session.id),
     status: transcript.statusOf(session.id),
     openCardIds: transcript.openCardIds(session.id),
+    nextStepBlocked: blocked.has(session.id),
     revision: transcript.revisionOf(session.id)
   }))
   return ok({ sessions, folders: store.foldersOf(profileId), newSessionMode: modeForNewSession(saved) })

@@ -6,7 +6,7 @@ import type { GithubTokenPort } from '../../../building-blocks/github.port'
 import type { Ids } from '../../../building-blocks/ids'
 import { err, ok, type Result } from '../../../building-blocks/result'
 import type { AgentRequestEvent } from '../cards'
-import { noticeOfStop, type Entry } from '../entry'
+import { answeredNextStep, closedNextStep, noticeOfStop, type Entry } from '../entry'
 import type { Processes, Turn } from '../processes.store'
 import { MESSAGES, PROVIDER_KIND, textForAgent, unsupportedAttachment, type Session } from '../session'
 import type { AgentRun, ProviderAccount, SessionStore } from '../session.store'
@@ -77,10 +77,17 @@ const refused = (error: SendMessageError, message: string): SendMessage => ({ re
  * at once. The rest runs as `finished`: it starts the agent process of the session when it has
  * none, sends the message and ends the turn.
  */
-export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; text: string }): SendMessage {
+export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; text: string; nextStep?: string | undefined }): SendMessage {
   const { store, transcript, processes } = deps
   const session = store.find(input.id)
   if (!session) return refused('unknown-session', MESSAGES.unknownSession)
+  // A button of a next-step card sends its label (decision 0017). The entry must be the open card of the session,
+  // and the text one of its labels. The saved entry decides, so the check holds after a restart of Aether.
+  if (input.nextStep !== undefined) {
+    const open = store.openNextStep(session.id)
+    const labels = open?.entry.kind === 'next-step' ? open.entry.actions : []
+    if (open?.id !== input.nextStep || !labels.includes(input.text.trim())) return refused('next-step-closed', MESSAGES.nextStepClosed)
+  }
   // A card that waits (also outside a turn) blocks the message: the user answers the card or presses Stop first.
   if (transcript.statusOf(session.id) !== 'idle' || transcript.openCardCount(session.id) > 0) return refused('turn-active', MESSAGES.turnActive)
   const running = processes.get(session.id)
@@ -92,6 +99,7 @@ export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; t
 
   const turn = processes.beginTurn(session.id)
   transcript.setStatus(session.id, running ? 'working' : 'starting')
+  closeOpenNextStep(deps, session.id, input)
   transcript.addEntry(session.id, { kind: 'user', text: input.text })
 
   const finished = drive(deps, session, input.text, turn).catch((cause: unknown) => deps.log('A turn failed.', cause))
@@ -101,10 +109,38 @@ export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; t
 
 const notice = (tone: 'info' | 'error', text: string, code: string): Entry => ({ kind: 'notice', tone, text, code })
 
+/**
+ * Each accepted message closes the open next-step card, before the message of the user shows (spec S1, "How a
+ * card closes"): the button of the card answers it (`submitted`, with the label), any other message replaces it.
+ */
+function closeOpenNextStep(deps: SendMessageDeps, sessionId: string, input: { text: string; nextStep?: string | undefined }): void {
+  const open = deps.store.openNextStep(sessionId)
+  if (!open) return
+  const answered = input.nextStep === open.id
+  deps.transcript.closeNextStep(sessionId, open, (entry) => (answered ? answeredNextStep(entry, input.text.trim()) : closedNextStep(entry, 'replaced')))
+}
+
+/**
+ * The turn ended: the next-step card that Claude called shows under the last entry, but only for a prompt that
+ * ended normally and that nobody stopped (spec S1, "When the slice adds the card"). Every other end drops it. A defect
+ * never breaks the turn end.
+ */
+function endNextStep(deps: SendMessageDeps, sessionId: string, show: boolean): void {
+  const pending = deps.transcript.takePendingNextStep(sessionId)
+  if (pending === undefined || !show) return
+  try {
+    deps.transcript.showNextStep(sessionId, pending)
+  } catch (cause) {
+    deps.log('Aether could not show the next-step card.', cause)
+  }
+}
+
 /** Runs the turn. A defect becomes a notice, so the session never stays in a state that shows no way out. */
 async function drive(deps: SendMessageDeps, session: Session, text: string, turn: Turn): Promise<void> {
   const { transcript, processes } = deps
   const id = session.id
+  // True when the prompt ended normally and nobody stopped the turn: only then the next-step card of the turn shows.
+  let showNextStep = false
   try {
     // The links and the URLs go with the first message: the turn that creates the first agent run.
     // A first start that failed saved no run, so its retry still counts as the first message.
@@ -116,6 +152,7 @@ async function drive(deps: SendMessageDeps, session: Session, text: string, turn
     if (outcome.ok) {
       const stop = noticeOfStop(outcome.value)
       if (stop) transcript.addEntry(id, stop)
+      showNextStep = !turn.stopped
     } else if (turn.stopped) {
       // The user stopped the turn, or Aether is closing the process. Stop only sends a cancel, so the
       // process can be alive when the prompt fails. Never drop a live process without a close: it
@@ -133,6 +170,7 @@ async function drive(deps: SendMessageDeps, session: Session, text: string, turn
   } finally {
     transcript.flush(id)
     transcript.failOpenTools(id)
+    endNextStep(deps, id, showNextStep && !turn.stopped)
     processes.endTurn(id, turn)
     // The idle time of the session starts here (spec S9). A session with no process has none.
     processes.markIdle(id, deps.clock.now())

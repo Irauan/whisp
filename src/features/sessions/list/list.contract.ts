@@ -6,13 +6,15 @@ import { sessionSchema } from '../session'
 
 /**
  * One session in the list. It has the saved fields of the session, the unread mark, and the live state
- * that the sidebar shows (story S11): the status, the IDs of the open cards, and the revision of the
+ * that the sidebar shows (story S11): the status, the IDs of the open cards, whether a blocked next-step card is open, and the revision of the
  * session events that this state matches. `sessionSchema` stays the saved session, with no live field.
  */
 export const sessionItemSchema = sessionSchema.extend({
   unread: z.boolean(),
   status: sessionStatusSchema,
   openCardIds: z.array(z.string()),
+  /** True while the open next-step card of the session has `blocked: true`: Claude waits for the user (spec S1). */
+  nextStepBlocked: z.boolean(),
   revision: z.number().int().min(0)
 })
 

@@ -4,6 +4,7 @@ import { answerPermission } from '../features/sessions/answer-permission/answer-
 import { addFolder } from '../features/folders/add/add.contract'
 import { removeFolder } from '../features/folders/remove/remove.contract'
 import { setFolderCollapsed } from '../features/folders/set-collapsed/set-collapsed.contract'
+import { dismissNextStep } from '../features/sessions/dismiss-next-step/dismiss-next-step.contract'
 import { createSession } from '../features/sessions/create/create.contract'
 import { deleteSession } from '../features/sessions/delete/delete.contract'
 import { listSessions } from '../features/sessions/list/list.contract'
@@ -42,6 +43,7 @@ export const contracts: readonly Contract[] = [
   stopSession,
   answerPermission,
   answerElicitation,
+  dismissNextStep,
   setMode,
   setModel,
   renameSession,
