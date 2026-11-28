@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "fingerprint": "af9978e61f8249e416754047acf3db727b0866154ecb7c9877e15ab2dcd0fec2",
+  "commit": "fa8751b281b396ae4b81ada3f8dd816837d8e63e",
+  "branch": "story/m1b-s1-next-step-card",
+  "scope": {
+    "all": false,
+    "folders": [
+      "tests/acceptance/m1b-next-step/s1"
+    ]
+  },
+  "startedAt": "2026-11-28T19:10:40.116Z",
+  "endedAt": "2026-11-28T19:11:17.588Z",
+  "node": "v24.22.3",
+  "playwright": "1.65.1",
+  "os": "win32 x64",
+  "tests": [
+    {
+      "id": "m1b-next-step/s1/card.spec.ts › N1, N2, N5 and N6: the next-step card › N1: after a next_step call and \"Done.\", the card \"Claude asks you\" shows under \"Done.\" with the recap, the bold question, the two buttons (the first primary) and \"Close\"; no tool row",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2705
+    },
+    {
+      "id": "m1b-next-step/s1/card.spec.ts › N1, N2, N5 and N6: the next-step card › N2: a click on the second button sends its label as the next user message; the card becomes \"Claude asked you\" with the question, then the label",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2681
+    },
+    {
+      "id": "m1b-next-step/s1/card.spec.ts › N1, N2, N5 and N6: the next-step card › N5: a click on \"Close\" closes the card with \"Not answered: you closed it.\" and sends no message",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2795
+    },
+    {
+      "id": "m1b-next-step/s1/card.spec.ts › N1, N2, N5 and N6: the next-step card › N6: a next_step call with a recap only shows no card, and its tool result says \"No card: nothing waits on the user.\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2599
+    },
+    {
+      "id": "m1b-next-step/s1/keys.spec.ts › N3, N4 and N20: Ctrl+Enter and the next-step card › N20: with text of Claude after the open card, Ctrl+Enter in the empty composer sends nothing; a click on the card still sends its label",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2913
+    },
+    {
+      "id": "m1b-next-step/s1/keys.spec.ts › N3, N4 and N20: Ctrl+Enter and the next-step card › N3: Ctrl+Enter in the empty composer sends the first label, and the card is answered with it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2685
+    },
+    {
+      "id": "m1b-next-step/s1/keys.spec.ts › N3, N4 and N20: Ctrl+Enter and the next-step card › N4: Ctrl+Enter with \"other\" in the composer sends \"other\", and the card says \"Not answered: you sent another message.\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2623
+    },
+    {
+      "id": "m1b-next-step/s1/lifecycle.spec.ts › N8, N9, N10 and N14: the life of a next-step card › N10: a next_step call, then Stop: the turn ends with no card",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2769
+    },
+    {
+      "id": "m1b-next-step/s1/lifecycle.spec.ts › N8, N9, N10 and N14: the life of a next-step card › N14: a second next_step call outside a turn closes the open card with \"Not answered: Claude asked again.\" and shows the new card at once",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2969
+    },
+    {
+      "id": "m1b-next-step/s1/lifecycle.spec.ts › N8, N9, N10 and N14: the life of a next-step card › N8: after a restart of Aether the card is still open; a click on the first button resumes the agent and sends the label",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4959
+    },
+    {
+      "id": "m1b-next-step/s1/lifecycle.spec.ts › N8, N9, N10 and N14: the life of a next-step card › N9: while a permission card that came outside a turn is open, a click on a button of the card is refused: the card stays open with \"Answer the open question first.\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2792
+    },
+    {
+      "id": "m1b-next-step/s1/sidebar.spec.ts › N11: a blocked next-step card in the sidebar › N11: a card with blocked: true in a session that is not open gives its row \"Needs your answer\"; after a click on a button it does not",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3118
+    }
+  ]
+}
