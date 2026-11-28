@@ -1,6 +1,6 @@
 # S2 Image paste: story spec
 
-Status: draft for the design review. Run 1: FAIL (3 serious, 9 minor). Run 2: FAIL (1 serious, 5 minor). This version has the fixes of both. The user asked for it in the hand test of m1b on 2026-11-28: "I'm not able to past an image on aether composer the same way I'm able to do it on claude". Then: "Image paste should run now like the next step inside m1b".
+Status: approved by the user on 2026-11-28 ("Approve"), with the recommended open choices (1 A, 2 A, 3 A, 4 A) and a budget of 15. Design review run 1: FAIL (3 serious, 9 minor). Run 2: FAIL (1 serious, 5 minor). This version has the fixes of both. The user asked for it in the hand test of m1b on 2026-11-28: "I'm not able to past an image on aether composer the same way I'm able to do it on claude". Then: "Image paste should run now like the next step inside m1b".
 
 - Milestone: m1b-next-step. Brief: `../brief.md`.
 - Mockup: [s2-image-paste.mockup.html](s2-image-paste.mockup.html).

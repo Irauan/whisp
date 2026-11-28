@@ -1,6 +1,6 @@
 # Milestone m1b-next-step: brief
 
-Status: approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS). Changed on 2026-11-28 for S2 (image paste, from the hand test); the changes wait for the user's approval in the S2 design review.
+Status: approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS). Changed on 2026-11-28 for S2 (image paste, from the hand test); the user approved them on 2026-11-28 ("Approve"), with a budget of 15.
 
 Placement: the user said "I want it now ... It should land before the M2" (2026-11-28). This milestone starts from `main` and goes to `main` before `milestone/m2-slash-menu`. M2 and M3 then sync it from `main`.
 
@@ -112,4 +112,4 @@ None yet. The design review lists them.
 
 ## Budget
 
-10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used: 8 (S1: design review 2, test author 1, builder 1, reviewer 1; fix #64: reviewer 2; S2: design review 1). Proposed for S2 (user approval): raise to 15. Left after the raise: S2 design review 1, S2 test author 1, S2 reviewer 2, validator 1, M2-sync test author 1, rework 1. The coordinator builds S2 itself. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
+10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used: 8 (S1: design review 2, test author 1, builder 1, reviewer 1; fix #64: reviewer 2; S2: design review 1). Raised to 15 by the user (2026-11-28, S2 approval). Left after the raise: S2 design review 1, S2 test author 1, S2 reviewer 2, validator 1, M2-sync test author 1, rework 1. The coordinator builds S2 itself. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").

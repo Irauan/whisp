@@ -1,6 +1,6 @@
 # Milestone m1b-next-step: design and plan
 
-Status: S1 approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS). S2 added on 2026-11-28 from the hand test (user: "Image paste should run now like the next step inside m1b"); S2 is a draft for its design review.
+Status: S1 approved by the user on 2026-11-28, after design review runs 1 (FAIL) and 2 (PASS). S2 added on 2026-11-28 from the hand test (user: "Image paste should run now like the next step inside m1b"); The user approved S2 on 2026-11-28.
 
 Brief: `brief.md` in this folder.
 
@@ -50,7 +50,7 @@ Brief: `brief.md` in this folder.
   - [x] Finding 1 merged: #64 (`1eba7b3`). Reviewer notes, follow-ups: a re-picked saved default saves null; the folder IPC channels skip the contract registry (before #64 too).
   - [ ] Finding 2 (2026-11-28): the user cannot paste an image into the composer. Story S2.
   - [ ] Finding 3 (2026-11-28): the plan widget (m1) does not show. Probe `probe5.mjs`: Claude Code 2.1.331 over ACP has no task-list tool, with and without the m1b start params, on the default model and on Haiku. Not an m1b regression. Root cause not known yet; the user decides where it goes.
-- [ ] S2 design review (run 1 FAIL, run 2 FAIL; both fixed), user approval
+- [x] S2 design review (run 1 FAIL, run 2 FAIL; both fixed), user approval (2026-11-28)
 - [ ] S2 acceptance tests locked (test author)
 - [ ] S2 build and PR
 - [ ] S2 review PASS, squash merge
