@@ -14,7 +14,7 @@ import {
   type LexicalEditor
 } from 'lexical'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
-import { $fill, $insertCommand, $keepTagAtStart, $readState, type ComposerState, type ComposerValue } from '../editor-state'
+import { $fill, $insertCommand, resetEditor, $keepTagAtStart, $readState, type ComposerState, type ComposerValue } from '../editor-state'
 import styles from './ComposerEditor.module.css'
 import { CommandNode, type PickedCommand } from './command-node'
 
@@ -92,7 +92,7 @@ function HandlePlugin({ handle }: { handle: Ref<ComposerEditorHandle> | undefine
       reset: (text) => {
         const root = editor.getRootElement()
         const focused = root !== null && root.contains(document.activeElement)
-        editor.update(() => $fill(text, focused))
+        resetEditor(editor, text, focused)
       },
       insertCommand: (command) => editor.update(() => $insertCommand(command))
     }),

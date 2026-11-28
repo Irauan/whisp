@@ -64,6 +64,14 @@ export class CommandNode extends DecoratorNode<ReactNode> {
     return true
   }
 
+  /**
+   * False: the arrow keys step over the tag as over one character, and the caret never stops beside it
+   * as a node selection that blocks typing (rule 17). Backspace after the tag still removes it.
+   */
+  isKeyboardSelectable(): boolean {
+    return false
+  }
+
   decorate(): ReactNode {
     return <CommandTag name={this.__command.name} description={this.__command.description} />
   }

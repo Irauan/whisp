@@ -372,6 +372,45 @@ describe('composeMain', () => {
     await composition.shutdown()
   })
 
+  it('S1 and L7: the list of the agent reaches the window as events with a rising revision and as the query, and the end of its process sets no-agent and keeps the last list', async () => {
+    const control = await ControlServer.start()
+    try {
+      const review = { name: 'review', description: 'Review a pull request.', input: { hint: '[pr]' } }
+      await control.scenario('commands', { commands: [review], chunks: ['Hello'] })
+      const agents = new AcpAgents({ recipe: claudeCodeRecipe({ override: async () => ok(control.agent) }), environment: () => ({ ...process.env, ANTHROPIC_API_KEY: 'x' }) })
+      const first = start(agents)
+      await first.call('profiles.add', { name: 'Third', workspaceDirectory: rootDir, github: null, claudeFolder: null })
+      const [profile] = (await snapshotOf(first.call)).profiles
+      const created = (await first.call('sessions.create', { profileId: profile!.id, prompt: 'Say hello', mode: 'plan', model: 'default', sourcePath: rootDir, attachments: [] })) as { ok: true; value: { id: string } }
+      const id = created.value.id
+      interface CommandsEvent {
+        owner: { sessionId: string }
+        state: string
+        commands: { name: string; hint: string }[]
+        revision: number
+      }
+      const commandEvents = () => published.filter((entry) => entry.name === 'sessions.commands-changed').map((entry) => entry.payload as CommandsEvent)
+      expect(await first.call('sessions.list-commands', { sessionId: id })).toEqual({ ok: true, value: { state: 'no-agent', commands: [], revision: 0 } })
+
+      expect(await first.call('sessions.send-message', { id, text: 'Say hello' })).toEqual({ ok: true, value: {} })
+      await until(() => commandEvents().some((event) => event.state === 'ready'))
+      const ready = commandEvents().find((event) => event.state === 'ready')
+      expect(ready).toMatchObject({ owner: { sessionId: id }, commands: [{ name: 'review', hint: '[pr]' }] })
+      expect(await first.call('sessions.list-commands', { sessionId: id })).toMatchObject({ ok: true, value: { state: 'ready', commands: [{ name: 'review' }], revision: ready!.revision } })
+
+      // The delete ends the process: the callback `gone` of the processes sets no-agent, with the last list of the pair.
+      expect(await first.call('sessions.delete', { id })).toEqual({ ok: true, value: {} })
+      const last = commandEvents().at(-1)
+      expect(last).toMatchObject({ owner: { sessionId: id }, state: 'no-agent', commands: [{ name: 'review' }] })
+      const revisions = commandEvents().map((event) => event.revision)
+      expect(revisions).toEqual([...revisions].sort((a, b) => a - b))
+      expect(new Set(revisions).size).toBe(revisions.length)
+    } finally {
+      for (const composition of open) await composition.shutdown()
+      await control.close()
+    }
+  }, 60_000)
+
   it('releases an idle process on the timer after 30 minutes of idle time, and stops the timer at the shutdown (S9, rule 1)', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     try {

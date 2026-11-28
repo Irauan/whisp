@@ -1,6 +1,9 @@
 import { commandKey, type AgentCommand, type CommandOwner, type CommandsEvent, type CommandsState } from './commands'
 
 interface Held {
+  owner: CommandOwner
+  /** The count of the events of this owner (decision 0002). */
+  revision: number
   state: CommandsState
   /** The list that the process of the owner sent, or null while it has sent none. */
   commands: AgentCommand[] | null
@@ -28,6 +31,10 @@ export class CommandsStore {
     held.state = 'ready'
     this.pairs.set(pairKey, commands)
     this.announce(owner)
+    // The other owners of the pair that show its last list (loading, or no agent) get the new list too.
+    for (const other of this.owners.values()) {
+      if (other !== held && other.pairKey === pairKey && other.state !== 'ready') this.announce(other.owner)
+    }
   }
 
   /**
@@ -55,6 +62,21 @@ export class CommandsStore {
     return this.pairs.get(pairKey) ?? null
   }
 
+  /** The number of events that the owner had. 0 for an owner that never had one. */
+  revisionOf(owner: CommandOwner): number {
+    return this.owners.get(commandKey(owner))?.revision ?? 0
+  }
+
+  /**
+   * Gives an owner that has no pair key its pair, with no event: a session that did not start in this
+   * run of Aether takes it from its saved agent run. The owner then follows the last list of the pair.
+   * An owner that has a pair keeps it.
+   */
+  attach(owner: CommandOwner, pairKey: string): void {
+    const held = this.held(owner)
+    if (held.pairKey === null) held.pairKey = pairKey
+  }
+
   /** The pair key that the start of the owner gave, or null. */
   pairKeyOf(owner: CommandOwner): string | null {
     return this.owners.get(commandKey(owner))?.pairKey ?? null
@@ -79,13 +101,15 @@ export class CommandsStore {
     const key = commandKey(owner)
     const found = this.owners.get(key)
     if (found) return found
-    const created: Held = { state: 'no-agent', commands: null, pairKey: null }
+    const created: Held = { owner, revision: 0, state: 'no-agent', commands: null, pairKey: null }
     this.owners.set(key, created)
     return created
   }
 
   private announce(owner: CommandOwner): void {
+    const held = this.held(owner)
+    held.revision += 1
     const { state, commands } = this.of(owner)
-    this.emit({ owner, state, commands })
+    this.emit({ owner, state, commands, revision: held.revision })
   }
 }

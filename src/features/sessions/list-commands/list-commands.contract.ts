@@ -6,8 +6,8 @@ export { COMMANDS_CHANGED, commandsEventSchema, type AgentCommand, type CommandL
 
 /**
  * The commands of a session, for the slash menu of its composer. The renderer subscribes to
- * `sessions.commands-changed` first, then calls this query. Each event holds the whole list, so
- * the window needs no revision: the newest event wins.
+ * `sessions.commands-changed` first, then calls this query. Each event and the answer hold the whole
+ * list and the revision of the owner (decision 0002). The window drops what is older than what it has.
  */
 export const listCommands = defineContract('sessions.list-commands', commandOwnerSchema, commandListSchema, ['unknown-owner'], {
   valid: [{ sessionId: 's1' }, { draftId: 'd1' }],

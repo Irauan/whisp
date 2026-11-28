@@ -1,6 +1,6 @@
 import { ArrowUp, Plus, Square } from 'lucide-react'
 import { useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react'
-import { filterCommands, keepSelection, moveSelection, stateText } from '../slash'
+import { filterCommands, keepSelection, menuKeyAction, moveSelection, stateText } from '../slash'
 import { useCommands } from '../useCommands'
 import type { Mode } from '../useProfiles'
 import { CommandMenu, rowDomId, type MenuRow } from './CommandMenu'
@@ -92,6 +92,8 @@ export function ReplyComposer({
     description: command.description
   }))
 
+  const activeIndex = rows.findIndex((row) => row.id === selectedName)
+
   const pick = (name: string) => {
     const command = commands.commands.find((item) => item.name === name)
     if (command) editor.current?.insertCommand({ name: command.name, hint: command.hint, description: command.description })
@@ -99,30 +101,28 @@ export function ReplyComposer({
   }
 
   const onKey = (key: MenuKey, event: KeyboardEvent | null): boolean => {
-    if (key === 'enter' && open && selectedName !== null) {
-      pick(selectedName)
-      return true
-    }
-    if (key === 'enter') {
-      // Shift+Enter adds a line. Enter sends, also with no match in the menu: a typed "/review" can always be sent.
-      if (event?.shiftKey) return false
-      onSend()
-      return true
-    }
-    if (!open) return false
-    switch (key) {
-      case 'down':
-      case 'up':
-        if (shown.length === 0) return false
-        setSelected(moveSelection(shown, selectedName, key === 'down' ? 1 : -1))
-        return true
-      case 'tab':
-        // With no row, Tab does nothing: the focus stays in the field.
+    switch (menuKeyAction(key, event?.shiftKey === true, open, shown.length)) {
+      case 'pick':
+        // `pick` needs a row: the action holds only when the menu has rows.
         if (selectedName !== null) pick(selectedName)
         return true
-      case 'escape':
+      case 'send':
+        // Enter sends, also with no match in the menu: a typed "/review" can always be sent.
+        onSend()
+        return true
+      case 'down':
+      case 'up':
+        setSelected(moveSelection(shown, selectedName, key === 'down' ? 1 : -1))
+        return true
+      case 'close':
         setDismissed(query)
         return true
+      case 'swallow':
+        // With no row, Tab does nothing: the focus stays in the field.
+        return true
+      case 'pass':
+        // Shift+Enter is a line break, also with the menu open.
+        return false
     }
   }
 
@@ -157,7 +157,7 @@ export function ReplyComposer({
           initialText={initialText}
           placeholder="Reply to Claude"
           controls={rows.length > 0 ? menuId : undefined}
-          activeDescendant={selectedName === null || rows.length === 0 ? undefined : rowDomId(menuId, selectedName)}
+          activeDescendant={activeIndex < 0 ? undefined : rowDomId(menuId, activeIndex)}
           onChange={(next) => {
             setState(next)
             onValue({ command: next.command, text: next.text })

@@ -1403,6 +1403,28 @@ describe('sessions.send-message, the command of the slash menu (story S1 of m2-s
     expect(entriesOf(store)).toEqual([])
   })
 
+  it('L2: a list that comes after the process left is dropped: it passes to record only while the process is the current one', async () => {
+    const { deps, processes, processOf } = setup()
+    const seen: string[] = []
+    const before = deps.record
+    deps.record = (sessionId, update) => {
+      if (update.type === 'commands') seen.push(update.commands.map((item) => item.name).join(','))
+      before(sessionId, update)
+    }
+    const { finished } = sendMessageHandler(deps, { id: 's1', text: 'Say hello' })
+    const agent = await processOf(0)
+    agent.becomeReady('a1')
+    await agent.ready
+    await Promise.resolve()
+    agent.say({ type: 'commands', commands: [{ name: 'one', description: '', hint: '' }] })
+    // The release ends the process. The agent can still send a list while it closes.
+    void processes.release('s1')
+    agent.say({ type: 'commands', commands: [{ name: 'late', description: '', hint: '' }] })
+    agent.turn.resolve(ok('end_turn'))
+    await finished
+    expect(seen).toEqual(['one'])
+  })
+
   it('sets loading with the pair of account and folder before the process starts, so that a list that comes first is not hidden', async () => {
     const { deps, processOf } = setup()
     const commands = new CommandsStore()

@@ -246,6 +246,9 @@ async function startProcess(deps: SendMessageDeps, session: Session, turn: Turn,
     update: (update) => {
       // An update outside a turn means that the agent works, so the idle time starts again (spec S9, open choice 3, D).
       if (processes.turnOf(id) === undefined) processes.markIdle(id, deps.clock.now())
+      // A list of commands from a process that left (a release, a crash) must not make the owner `ready`: no
+      // process exists for it, or a newer one runs (story S1). Only the current process of the session counts.
+      if (update.type === 'commands' && processes.get(id) !== agent) return
       deps.record(id, update)
     },
     permission: (request) => deps.recordRequest?.(id, { type: 'permission', request }),

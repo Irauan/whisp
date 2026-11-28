@@ -1,5 +1,6 @@
 import { Loader } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { pointerSelect } from '../slash'
 import styles from './CommandMenu.module.css'
 
 /** One row of the menu. The slash menu and, later, the file menu of story S4 share it. */
@@ -15,8 +16,8 @@ export interface MenuRow {
   icon?: ReactNode
 }
 
-/** The id of the row `id` in the page. The editor points at it with `aria-activedescendant`. */
-export const rowDomId = (menuId: string, id: string) => `${menuId}-row-${id.replaceAll(/[^A-Za-z0-9_-]/g, '_')}`
+/** The id of the row at `index` in the page. The editor points at it with `aria-activedescendant`. The position makes it unique. */
+export const rowDomId = (menuId: string, index: number) => `${menuId}-row-${index}`
 
 /**
  * The menu above the composer box, at its full width (spec S1, "Screens"). With rows it is a
@@ -47,7 +48,8 @@ export function CommandMenu({
   onSelect(id: string): void
   onPick(id: string): void
 }) {
-  // The row that the pointer selected last. A hover selects a row, and it must not scroll the list. Only a key move scrolls.
+  // The row that the pointer selected just now. A hover selects a row, and it must not scroll the list.
+  // Every other change of the selection is a key move, and it always scrolls the row into view.
   const byPointer = useRef<string | null>(null)
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -70,17 +72,18 @@ export function CommandMenu({
 
   return (
     <div ref={list} id={menuId} className={styles.menu} role="listbox" aria-label={label} onMouseDown={(event) => event.preventDefault()}>
-      {rows.map((row) => (
+      {rows.map((row, index) => (
         <div
           key={row.id}
-          id={rowDomId(menuId, row.id)}
+          id={rowDomId(menuId, index)}
           className={styles.row}
           role="option"
           aria-selected={row.id === selected}
           onMouseMove={(event) => {
             // A pointer that rests over a row while a key scrolls the list must not take the selection back:
-            // the browser then repeats a move event with no movement.
-            if ((event.movementX === 0 && event.movementY === 0) || byPointer.current === row.id) return
+            // the browser then repeats a move event with no movement. A row that is selected already needs
+            // nothing, and it must not leave a mark that would skip the scroll of a later key move.
+            if (!pointerSelect(selected, row.id, event.movementX !== 0 || event.movementY !== 0)) return
             byPointer.current = row.id
             onSelect(row.id)
           }}

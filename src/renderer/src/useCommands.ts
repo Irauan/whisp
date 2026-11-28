@@ -1,33 +1,35 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { COMMANDS_CHANGED, commandsEventSchema, listCommands, type CommandList } from '../../features/sessions/list-commands/list-commands.contract'
+import { acceptsEvent, acceptsReply } from './commands-view'
 import { invokeContract } from './invoke'
 
-const NOTHING: CommandList = { state: 'no-agent', commands: [] }
+const NOTHING: CommandList = { state: 'no-agent', commands: [], revision: 0 }
 
 /**
  * The commands of a session and the state of its list, for the slash menu (story S1 of
  * m2-slash-menu). The hook subscribes first, then asks, so that no event falls between. Each event
- * holds the whole list: the newest wins, and the answer of the query counts only when no event came
- * after the call. A new session ID starts again.
+ * and the answer hold the whole list and the revision of the session (decision 0002): the window
+ * drops what is older than the revision that it has. A new session ID starts again.
  */
 export function useCommands(sessionId: string): CommandList {
   const [list, setList] = useState<CommandList>(NOTHING)
-  // The number of events that came. An answer that started before an event is older than it.
-  const events = useRef(0)
 
   useEffect(() => {
-    events.current = 0
+    // The newest revision that this effect took. It lives in the closure, so a new session starts at 0.
+    let have = 0
+    let current = true
+    const take = (next: CommandList) => {
+      have = next.revision
+      setList(next)
+    }
     setList(NOTHING)
     const stop = window.aether.subscribe(COMMANDS_CHANGED, (payload) => {
       const event = commandsEventSchema.safeParse(payload)
       if (!event.success || !('sessionId' in event.data.owner) || event.data.owner.sessionId !== sessionId) return
-      events.current += 1
-      setList({ state: event.data.state, commands: event.data.commands })
+      if (current && acceptsEvent(have, event.data)) take({ state: event.data.state, commands: event.data.commands, revision: event.data.revision })
     })
-    const seen = events.current
-    let current = true
     void invokeContract(listCommands, { sessionId }).then((result) => {
-      if (current && result.ok && events.current === seen) setList(result.value)
+      if (current && result.ok && acceptsReply(have, result.value)) take(result.value)
     })
     return () => {
       current = false

@@ -101,8 +101,9 @@ const HIDDEN_COMMANDS: readonly string[] = ['remote-control']
 
 /**
  * Turns the list of an `available_commands_update` into the commands of the port, in the order of
- * the agent. An entry with a blank name, and a hidden command, are dropped. An entry with no input
- * has the hint "".
+ * the agent. These entries are dropped: a blank name, a hidden command, a name that holds a space or a
+ * `/` (`sessions.send-message` refuses such a name, so a pick could never be sent), and an entry whose
+ * `type` is not `command`. An entry with no input has the hint "".
  */
 function commandsOf(value: unknown): AgentCommand[] {
   if (!Array.isArray(value)) return []
@@ -113,6 +114,7 @@ function commandsOf(value: unknown): AgentCommand[] {
     // A kind of command that this version does not know is not a command that Aether can run.
     if (typeof type === 'string' && type !== 'command') continue
     if (typeof name !== 'string' || name.trim() === '' || HIDDEN_COMMANDS.includes(name.trim())) continue
+    if (/[\s/]/.test(name.trim())) continue
     const hint = typeof input === 'object' && input !== null ? (input as { hint?: unknown }).hint : undefined
     commands.push({ name: name.trim(), description: typeof description === 'string' ? description : '', hint: typeof hint === 'string' ? hint : '' })
   }

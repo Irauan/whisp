@@ -1,7 +1,8 @@
-import { $createTextNode, $getRoot, $getSelection, $isParagraphNode, $isRangeSelection, $isTextNode, createEditor, type LexicalEditor } from 'lexical'
+import { createEmptyHistoryState, registerHistory } from '@lexical/history'
+import { $createTextNode, $getRoot, $getSelection, $isParagraphNode, $isRangeSelection, $isTextNode, createEditor, UNDO_COMMAND, type LexicalEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { $createCommandNode, $isCommandNode, CommandNode } from './components/command-node'
-import { $fill, $insertCommand, $keepTagAtStart, $readState } from './editor-state'
+import { $fill, $insertCommand, $keepTagAtStart, $readState, resetEditor } from './editor-state'
 
 const REVIEW = { name: 'review', hint: '[pr]', description: 'Review a pull request.' }
 const COMPACT = { name: 'compact', hint: '', description: 'Keep a summary.' }
@@ -126,5 +127,36 @@ describe('$keepTagAtStart', () => {
       head.append($createTextNode('hello'), $createCommandNode(COMPACT))
     })
     expect(shape(editor)).toEqual(['tag:compact', 'hello'])
+  })
+})
+
+describe('resetEditor', () => {
+  const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+  it('L5: after a reset an undo brings back nothing, where a plain fill would bring back the sent text', async () => {
+    const withHistory = (text: string) => {
+      const editor = editorWith(text)
+      registerHistory(editor, createEmptyHistoryState(), 0)
+      return editor
+    }
+    // The control: a plain fill leaves the typed text in the undo history.
+    const plain = withHistory('')
+    type(plain, 'hello')
+    await settle()
+    plain.update(() => $fill('', false))
+    await settle()
+    plain.dispatchCommand(UNDO_COMMAND, undefined)
+    await settle()
+    expect(read(plain).text).toBe('hello')
+
+    const cleared = withHistory('')
+    type(cleared, 'hello')
+    await settle()
+    resetEditor(cleared, '', false)
+    await settle()
+    expect(read(cleared).text).toBe('')
+    cleared.dispatchCommand(UNDO_COMMAND, undefined)
+    await settle()
+    expect(read(cleared).text).toBe('')
   })
 })

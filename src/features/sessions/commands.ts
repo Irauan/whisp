@@ -27,14 +27,20 @@ export const commandsStateSchema = z.enum(COMMANDS_STATES)
 
 export type CommandsState = z.output<typeof commandsStateSchema>
 
-export const commandListSchema = z.strictObject({ state: commandsStateSchema, commands: z.array(agentCommandSchema) })
+/**
+ * The revision counts the changes of one owner, from 1 in memory (decision 0002). A window drops an
+ * event or an answer that is older than the revision that it has. The count starts again after a restart.
+ */
+const revisionSchema = z.number().int().min(0)
+
+export const commandListSchema = z.strictObject({ state: commandsStateSchema, commands: z.array(agentCommandSchema), revision: revisionSchema })
 
 export type CommandList = z.output<typeof commandListSchema>
 
 /** The name of the event that carries each change of a list or of its state. */
 export const COMMANDS_CHANGED = 'sessions.commands-changed'
 
-export const commandsEventSchema = z.strictObject({ owner: commandOwnerSchema, state: commandsStateSchema, commands: z.array(agentCommandSchema) })
+export const commandsEventSchema = z.strictObject({ owner: commandOwnerSchema, state: commandsStateSchema, commands: z.array(agentCommandSchema), revision: revisionSchema })
 
 export type CommandsEvent = z.output<typeof commandsEventSchema>
 

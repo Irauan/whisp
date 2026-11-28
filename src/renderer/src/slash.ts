@@ -18,20 +18,23 @@ export function findSlash(text: string, caret: number): Slash | null {
 
 /**
  * The commands that match the query (spec S1, rule 10): the names that start with it come first,
- * then the names that contain it. Each group keeps the order of the agent. There is no case. Only
- * the name counts, never the description.
+ * then the names that contain it. Each group keeps the order of the agent, except that a name equal
+ * to the query comes first of all (so `/mcp` and Enter pick `mcp`, not `mcp:github:pr`). There is
+ * no case. Only the name counts, never the description.
  */
 export function filterCommands(commands: readonly AgentCommand[], query: string): AgentCommand[] {
   const needle = query.toLowerCase()
   if (needle === '') return [...commands]
+  const exact: AgentCommand[] = []
   const starts: AgentCommand[] = []
   const contains: AgentCommand[] = []
   for (const command of commands) {
     const name = command.name.toLowerCase()
-    if (name.startsWith(needle)) starts.push(command)
+    if (name === needle) exact.push(command)
+    else if (name.startsWith(needle)) starts.push(command)
     else if (name.includes(needle)) contains.push(command)
   }
-  return [...starts, ...contains]
+  return [...exact, ...starts, ...contains]
 }
 
 /**
@@ -64,4 +67,38 @@ export function stateText(state: 'loading' | 'ready' | 'no-agent', total: number
     case 'no-agent':
       return 'Commands show when Claude Code runs.'
   }
+}
+
+/** What a key does in the composer while the menu can take keys. `pass` leaves the key to the editor. */
+export type KeyAction = 'pick' | 'send' | 'down' | 'up' | 'close' | 'swallow' | 'pass'
+
+/**
+ * Decides a key of the editor (spec S1, rules 11 and 12). Shift+Enter is a line break, also with the
+ * menu open (rule 11 says "Enter (without Shift)"). Enter and Tab pick the selected row. With no row
+ * Enter sends the text as usual and Tab does nothing, but it keeps the focus. Down and Up move only
+ * while the menu has rows. Escape closes only an open menu.
+ */
+export function menuKeyAction(key: 'down' | 'up' | 'enter' | 'tab' | 'escape', shift: boolean, open: boolean, rows: number): KeyAction {
+  switch (key) {
+    case 'enter':
+      if (shift) return 'pass'
+      return open && rows > 0 ? 'pick' : 'send'
+    case 'tab':
+      if (!open) return 'pass'
+      return rows > 0 ? 'pick' : 'swallow'
+    case 'down':
+    case 'up':
+      return open && rows > 0 ? key : 'pass'
+    case 'escape':
+      return open ? 'close' : 'pass'
+  }
+}
+
+/**
+ * True when a move of the pointer over a row must select that row. A row that is selected already
+ * needs nothing, and a move event with no movement (the browser repeats one after a scroll) must not
+ * take the selection back from a key.
+ */
+export function pointerSelect(selected: string | null, rowId: string, moved: boolean): boolean {
+  return moved && selected !== rowId
 }

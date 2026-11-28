@@ -26,11 +26,53 @@ describe('CommandsStore, rules 4 to 8 of story S1 of m2-slash-menu', () => {
     store.set(A, PAIR, LIST)
     store.state(A, 'no-agent')
     expect(events).toEqual([
-      { owner: A, state: 'loading', commands: [] },
-      { owner: A, state: 'ready', commands: LIST },
-      { owner: A, state: 'no-agent', commands: LIST }
+      { owner: A, state: 'loading', commands: [], revision: 1 },
+      { owner: A, state: 'ready', commands: LIST, revision: 2 },
+      { owner: A, state: 'no-agent', commands: LIST, revision: 3 }
     ])
     for (const event of events) expect(commandsEventSchema.safeParse(event).success).toBe(true)
+  })
+
+  it('K1: counts a revision for each owner, apart from the others, and keeps `of` as the state and the list only', () => {
+    const { store, events } = setup()
+    expect(store.revisionOf(A)).toBe(0)
+    store.state(A, 'loading', 'p-a')
+    store.state(B, 'loading', 'p-b')
+    store.set(A, 'p-a', LIST)
+    expect(store.revisionOf(A)).toBe(2)
+    expect(store.revisionOf(B)).toBe(1)
+    expect(Object.keys(store.of(A)).sort()).toEqual(['commands', 'state'])
+    expect(events.filter((event) => 'sessionId' in event.owner && event.owner.sessionId === 'a').map((event) => event.revision)).toEqual([1, 2])
+  })
+
+  it('L4: a new list of a pair also goes to the other owners of the pair that are loading or have no agent, and not to a ready owner or another pair', () => {
+    const { store, events } = setup()
+    const C = { sessionId: 'c' }
+    const D = { sessionId: 'd' }
+    store.state(A, 'loading', PAIR)
+    store.state(B, 'no-agent', PAIR)
+    store.set(C, PAIR, [LIST[1]!])
+    store.state(D, 'loading', 'other-pair')
+    events.length = 0
+    store.set(A, PAIR, LIST)
+    const heard = events.map((event) => ('sessionId' in event.owner ? event.owner.sessionId : '') + ':' + event.state)
+    expect(heard).toEqual(['a:ready', 'b:no-agent'])
+    expect(events[1]).toMatchObject({ commands: LIST })
+    expect(store.of(B)).toEqual({ state: 'no-agent', commands: LIST })
+    expect(store.of(C)).toEqual({ state: 'ready', commands: [LIST[1]] })
+  })
+
+  it('L3: attach gives an owner that did not start in this run its pair, with no event, so that it follows the last list of the pair', () => {
+    const { store, events } = setup()
+    store.set(B, PAIR, LIST)
+    events.length = 0
+    store.attach(A, PAIR)
+    expect(events).toEqual([])
+    expect(store.of(A)).toEqual({ state: 'no-agent', commands: LIST })
+    expect(store.pairKeyOf(A)).toBe(PAIR)
+    // An owner that has a pair keeps it.
+    store.attach(A, 'another')
+    expect(store.pairKeyOf(A)).toBe(PAIR)
   })
 
   it('replaces the list of an owner with a later list, and the last list of the pair follows', () => {

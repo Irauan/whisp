@@ -552,7 +552,10 @@ describe('translateUpdate', () => {
         { name: 'remote-control', description: 'Hidden.', input: null },
         { name: ' ', description: 'Blank.', input: null },
         { name: 'compact', description: 'Keep a summary.', input: null },
-        { name: 'mcp', input: { hint: 7 } }
+        { name: 'mcp', input: { hint: 7 } },
+        { name: 'a/b', description: 'A name with a slash.', input: null },
+        { name: 'a b', description: 'A name with a space.', input: null },
+        { name: 'future', type: '_future', description: 'A kind that Aether does not know.', input: null }
       ]
     }
     expect(translateUpdate(update as never)).toEqual({
