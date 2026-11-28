@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useGithubAccounts } from '../../../features/profiles/list-github-accounts/list-github-accounts.ui'
-import { claudeFolderField, savedClaudeFolder, shownClaudeFolder, typedClaudeFolder } from '../claude-folder'
+import { claudeFolderField, pickedClaudeFolder, savedClaudeFolder, shownClaudeFolder, typedClaudeFolder } from '../claude-folder'
 import type { ProfileView } from '../useProfiles'
 import { Modal } from './Dialogs'
 
@@ -41,7 +41,7 @@ export function ProfileDialog({ profile, onClose, onSave }: Props) {
       active = false
     }
   }, [])
-  const chooseCustom = (path: string) => setClaudeFolder(typedClaudeFolder(path, defaultFolder))
+  const pickClaudeFolder = (path: string) => setClaudeFolder(pickedClaudeFolder(path, defaultFolder))
 
   const profiles = found?.ok ? [...found.profiles] : []
   // Keep the saved GitHub account, also when the GitHub CLI does not list it.
@@ -75,7 +75,7 @@ export function ProfileDialog({ profile, onClose, onSave }: Props) {
         // The main process accepts only a picture as a data URL.
         avatar: github.avatar?.startsWith('data:image/') ? github.avatar : null
       },
-      claudeFolder: savedClaudeFolder(claudeFolder)
+      claudeFolder: savedClaudeFolder(claudeFolder, defaultFolder, profile?.claudeFolder ?? null)
     })
     setSaving(false)
     if (message) setProblem(message)
@@ -150,14 +150,14 @@ export function ProfileDialog({ profile, onClose, onSave }: Props) {
             <input
               value={shownClaudeFolder(claudeFolder, defaultFolder)}
               placeholder="The Claude configuration folder"
-              onChange={(event) => chooseCustom(event.target.value)}
+              onChange={(event) => setClaudeFolder(typedClaudeFolder(event.target.value))}
             />
           </label>
           <button
             type="button"
             className="button"
             aria-label="Browse for the Claude folder"
-            onClick={() => void browse(chooseCustom, shownClaudeFolder(claudeFolder, defaultFolder))}
+            onClick={() => void browse(pickClaudeFolder, shownClaudeFolder(claudeFolder, defaultFolder))}
           >
             Browse
           </button>
