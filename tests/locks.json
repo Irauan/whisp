@@ -259,6 +259,30 @@
     "sha256": "20a06327aeb7cb3fe2e928178e4c236ad76bd2200418e2d86db22606f1e1219b",
     "story": "m2-slash-menu/s1"
   },
+  "tests/acceptance/m2-slash-menu/s2/cancel.spec.ts": {
+    "sha256": "aa7641211de31323f56828e3986a5a3bf079d846f25542e474e3896e415eddfe",
+    "story": "m2-slash-menu/s2"
+  },
+  "tests/acceptance/m2-slash-menu/s2/fixture.ts": {
+    "sha256": "39fa37e025a1719455c987f550726019c41bf5a5877af53c435bc779cac5b7af",
+    "story": "m2-slash-menu/s2"
+  },
+  "tests/acceptance/m2-slash-menu/s2/idle-limit.spec.ts": {
+    "sha256": "2ac71b0ad4421021a9cb719f2768a18081deed0cbc4d7902856f5a5b31a5a328",
+    "story": "m2-slash-menu/s2"
+  },
+  "tests/acceptance/m2-slash-menu/s2/open.spec.ts": {
+    "sha256": "ba0fd76c09667d485b99588bc013a501c959222ae381efd9fcc607391ae2b80e",
+    "story": "m2-slash-menu/s2"
+  },
+  "tests/acceptance/m2-slash-menu/s2/sign-in.spec.ts": {
+    "sha256": "283a10cbcbac23388bb91040c305a5a010e8107bf7493f8c49e9a10735e93676",
+    "story": "m2-slash-menu/s2"
+  },
+  "tests/acceptance/m2-slash-menu/s2/trust.spec.ts": {
+    "sha256": "a28f52ebe378cffa616803808ab36a83471f7371e95000bb2f2211bd9edcc607",
+    "story": "m2-slash-menu/s2"
+  },
   "tests/acceptance/support/composer.ts": {
     "sha256": "f66a6f9a843dd906d0aa2c44cbbae326a0c729e719a0189c8268f7f7cc29a9cb",
     "story": "m2-slash-menu/s1"
@@ -318,6 +342,14 @@
   "tests/architecture/m2-slash-menu-s1-slash.test.ts": {
     "sha256": "c02168b43aac9a0ca328579bc2ff1d7cf5bf0545b6b19f926eb5d5dad12e93c2",
     "story": "m2-slash-menu/s1"
+  },
+  "tests/architecture/m2-slash-menu-s2-start-on-open.test.ts": {
+    "sha256": "f76cadc73dbc9308fde619db8be17de3c62ec628f39d667c91f776fb9f79ba7f",
+    "story": "m2-slash-menu/s2"
+  },
+  "tests/architecture/m2-slash-menu-s2-start-record.test.ts": {
+    "sha256": "fa8dd192bd87aefac0bce383cc2893fd16221222840fa712e3bca3dc1e8a6df8",
+    "story": "m2-slash-menu/s2"
   },
   "tests/simulated-agent/agent.mjs": {
     "sha256": "4c64a8c4177338aab0884f2bedd9b31e45795a1123d7c613055dd173247b2ba8",
