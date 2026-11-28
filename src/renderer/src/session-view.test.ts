@@ -4,6 +4,7 @@ import {
   applyChange,
   emptyWindowState,
   isAtBottom,
+  idleHiddenPlan,
   latestPlan,
   planKey,
   markedPlanIds,
@@ -217,6 +218,16 @@ describe('latestPlan and planCount', () => {
   it('shows a plan of a session with no user entry (a first plan before the first entry of the user)', () => {
     const open = plan('p', step('One', 'pending'))
     expect(latestPlan([open], false)).toEqual(shown(open))
+  })
+
+  it('gives the key of a plan that the rules hide while no turn runs, and null for a plan that shows', () => {
+    const done = plan('p', step('One', 'completed'))
+    expect(idleHiddenPlan([ask('u1'), done, say('a1')])).toBe(planKey(shown(done)))
+    const open = plan('q', step('One', 'pending'))
+    expect(idleHiddenPlan([ask('u1'), open, say('a1'), ask('u2'), say('a2')])).toBe(planKey(shown(open)))
+    expect(idleHiddenPlan([ask('u1'), open, say('a1')])).toBeNull()
+    expect(idleHiddenPlan([ask('u1'), plan('e'), say('a1')])).toBeNull()
+    expect(idleHiddenPlan([ask('u1')])).toBeNull()
   })
 
   it('gives a key that changes when the steps of the plan change', () => {

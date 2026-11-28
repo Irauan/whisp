@@ -354,7 +354,7 @@ Each step leaves a working app. Steps 3 to 6 are the first stories of the chat m
 
 These parts stay as they are: React, the visual design and CSS tokens, navigation, menus, the composer of a new session, mentions, the Git and GitHub wrappers, the window security settings, the single instance lock, and the custom agents file (`agents.json`, read only). New slices use CSS Modules.
 
-The session window is a fixed frame (story S8). It has the header, the transcript and the bottom dock. The transcript is the only scroll area. The dock holds the status line, the plan widget and the composer. The plan widget shows the latest plan entry, except a plan with no steps, a done plan after its turn, and a plan that the agent did not update in the last turn after that turn ends (`latestPlan` in `session-view.ts`). The progress of a plan of an earlier turn adds a new plan entry, so the turn of the latest plan entry is the turn of the last update.
+The session window is a fixed frame (story S8). It has the header, the transcript and the bottom dock. The transcript is the only scroll area. The dock holds the status line, the plan widget and the composer. The plan widget shows the latest plan entry, except a plan with no steps, a done plan after its turn, and a plan that the agent did not update in the last turn after that turn ends (`latestPlan` in `session-view.ts`). The progress of a plan of an earlier turn adds a new plan entry, so the turn of the latest plan entry is the turn of the last update. A plan that these rules hid while no turn ran stays hidden until it changes (`idleHiddenPlan`), and the user can close a plan until it changes.
 
 The composer of the session window follows the composer of the GitHub app. Its control row sits inside the box.
 

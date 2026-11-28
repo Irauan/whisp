@@ -42,7 +42,18 @@ export function PlanWidget({ steps, onClose }: { steps: readonly Step[]; onClose
           <ChevronDown size={16} className={styles.chevron} aria-hidden="true" />
           <span className={styles.title}>{`Plan ${done} of ${total}`}</span>
         </button>
-        <button type="button" className={styles.close} aria-label="Close the plan" title="Close the plan" onClick={onClose}>
+        <button
+          type="button"
+          className={styles.close}
+          aria-label="Close the plan"
+          title="Close the plan"
+          onClick={(event) => {
+            // The button goes away with the widget, so the focus moves to the prompt of the dock.
+            const dock = event.currentTarget.closest('section')?.parentElement
+            onClose()
+            dock?.querySelector<HTMLElement>('[aria-label="Prompt"]')?.focus()
+          }}
+        >
           <X size={16} aria-hidden="true" />
         </button>
       </div>

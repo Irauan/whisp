@@ -128,6 +128,18 @@ export function latestPlan(entries: readonly EntryView[], running: boolean): Sho
   return running && !done && planIndex > userBefore ? { id: latest.id, steps } : null
 }
 
+/**
+ * The key of the latest plan when the rules of `latestPlan` hide it while no turn runs, else null. The
+ * session window keeps this key, and the plan stays hidden until it changes. So a plan that the window
+ * hid does not show again when a turn starts: the status of the turn arrives before the entry of the
+ * user, and a card can keep the session busy outside a turn.
+ */
+export function idleHiddenPlan(entries: readonly EntryView[]): string | null {
+  const latest = entries.findLast((item) => item.entry.kind === 'plan')
+  if (latest?.entry.kind !== 'plan' || latest.entry.steps.length === 0) return null
+  return latestPlan(entries, false) === null ? planKey({ id: latest.id, steps: latest.entry.steps }) : null
+}
+
 /** The key of a plan that the user closed: a later change of the plan shows the widget again. */
 export function planKey(plan: ShownPlan): string {
   return `${plan.id}:${JSON.stringify(plan.steps)}`

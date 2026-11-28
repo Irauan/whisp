@@ -7,7 +7,7 @@ import { setModel } from '../../../features/sessions/set-model/set-model.contrac
 import { stopSession } from '../../../features/sessions/stop/stop.contract'
 import { invokeContract } from '../invoke'
 import { useComposerImages } from '../useComposerImages'
-import { latestPlan, oldestOpenCard, planKey, shownMode, shownModel, type SessionSnapshot } from '../session-view'
+import { idleHiddenPlan, latestPlan, oldestOpenCard, planKey, shownMode, shownModel, type SessionSnapshot } from '../session-view'
 import type { Mode } from '../useProfiles'
 import { AttachmentIcon } from './AttachmentIcon'
 import { Dock } from './Dock'
@@ -56,6 +56,8 @@ export function SessionPage({
   const [atBottom, setAtBottom] = useState(true)
   // The plan that the user closed, as `planKey`. A change of the plan shows the widget again.
   const [closedPlan, setClosedPlan] = useState<string | null>(null)
+  // The plan that the rules hid while no turn ran, as `planKey`. It stays hidden until it changes.
+  const [hiddenPlan, setHiddenPlan] = useState<string | null>(null)
   const transcript = useRef<TranscriptHandle>(null)
   // View state: the images that the user pasted and has not sent, with the line under the box (story S2). Like the text.
   const images = useComposerImages()
@@ -68,7 +70,11 @@ export function SessionPage({
   const running = status !== 'idle' || openCards > 0
   const ready = !running && !sending && (text.trim() !== '' || images.images.length > 0) && images.loaded
   const plan = latestPlan(view.entries, running)
-  const shownPlan = plan && planKey(plan) !== closedPlan ? plan : null
+  const idleHidden = running ? null : idleHiddenPlan(view.entries)
+  useEffect(() => {
+    if (idleHidden !== null) setHiddenPlan(idleHidden)
+  }, [idleHidden])
+  const shownPlan = plan && ![closedPlan, hiddenPlan, idleHidden].includes(planKey(plan)) ? plan : null
 
   const send = () => {
     if (!ready) return
