@@ -69,8 +69,10 @@ export function SessionPage({
   // A card also keeps the session busy outside a turn: Stop shows, and the status line says that Claude waits.
   const running = status !== 'idle' || openCards > 0
   const ready = !running && !sending && (text.trim() !== '' || images.images.length > 0) && images.loaded
-  const plan = latestPlan(view.entries, running)
-  const idleHidden = running ? null : idleHiddenPlan(view.entries)
+  // The plan rules look at the turn only: a card outside a turn does not make the plan of a turn show again.
+  const turnRuns = status !== 'idle'
+  const plan = latestPlan(view.entries, turnRuns)
+  const idleHidden = turnRuns ? null : idleHiddenPlan(view.entries)
   useEffect(() => {
     if (idleHidden !== null) setHiddenPlan(idleHidden)
   }, [idleHidden])

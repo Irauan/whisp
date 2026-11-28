@@ -114,7 +114,8 @@ export type ShownPlan = { id: string; steps: Step[] }
  * - the turn has ended and every step is completed (the plan is done);
  * - the agent did not update the plan in the last turn, and that turn has ended (the agent left the plan).
  * A turn starts at an entry of the user. While a turn runs, the plan of the turn before it still shows
- * (unless it is done), so that the agent can update it. `running` is true while a turn runs.
+ * (unless it is done), so that the agent can update it. `running` is true while a turn runs (the session
+ * status is not `idle`). A card outside a turn does not count.
  */
 export function latestPlan(entries: readonly EntryView[], running: boolean): ShownPlan | null {
   const planIndex = entries.findLastIndex((item) => item.entry.kind === 'plan')
