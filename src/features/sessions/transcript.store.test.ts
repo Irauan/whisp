@@ -107,6 +107,27 @@ describe('Transcript', () => {
     expect(events.map((event) => event.change.type)).toEqual(['entry-added', 'entry-replaced', 'entry-replaced'])
   })
 
+  it('saves the description and the output of a call, cuts a long output, and keeps the description when the last update has none (S3)', () => {
+    const { store, events, transcript } = setup()
+    transcript.announceTool('s1', { type: 'tool', id: 't1', title: 'Terminal', toolKind: 'execute', status: 'pending' })
+    transcript.updateTool('s1', { type: 'tool-update', id: 't1', title: 'echo hi', toolKind: null, status: 'in_progress', description: 'Print hi' })
+    transcript.updateTool('s1', { type: 'tool-update', id: 't1', title: null, toolKind: null, status: 'completed', output: `\`\`\`console\n${'x'.repeat(25_000)}\n\`\`\`` })
+    const saved = store.entriesOf('s1')[0]?.entry
+    expect(saved).toEqual({
+      kind: 'tool',
+      toolId: 't1',
+      title: 'echo hi',
+      toolKind: 'execute',
+      status: 'completed',
+      description: 'Print hi',
+      output: `${'x'.repeat(20_000)}\n… (output cut at 20,000 characters)`
+    })
+    // The renderer gets the cut entry, never the long text.
+    const last = events.at(-1)?.change
+    expect(last).toMatchObject({ type: 'entry-replaced', entry: { entry: { description: 'Print hi' } } })
+    expect(store.entriesOf('s1')).toHaveLength(1)
+  })
+
   it('adds a new tool entry when the next turn reuses a call ID, and leaves the earlier turn as it was', () => {
     const { store, transcript } = setup()
     transcript.addEntry('s1', { kind: 'user', text: 'first' })

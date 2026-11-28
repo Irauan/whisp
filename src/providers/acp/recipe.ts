@@ -37,8 +37,6 @@ export interface NextStepRecipe {
   toolMeta: Record<string, unknown>
   /** The `_meta` of each start request (new, resume and load): the rule that allows the tool without a permission request. */
   sessionMeta: Record<string, unknown>
-  /** The full name of the tool that the `_meta` of a tool update of the agent names, or null when it names none. */
-  toolNameOf(meta: unknown): string | null
 }
 
 /**
@@ -57,6 +55,11 @@ export interface AcpRecipe {
   modeId(mode: Mode): string
   /** The mode of the port for the ID of a permission mode of the agent, or null for an ID that the port does not know. */
   modeOf(id: string): Mode | null
+  /**
+   * The name of the tool that the `_meta` of a tool update of the agent names, or null when it names none. Every
+   * update can name its tool, so it serves the next-step tool and the description of a Bash call (story S3).
+   */
+  toolNameOf(meta: unknown): string | null
   /** The facts about a form of the agent: which option is recommended, if the text can be saved, and which text field completes which choice. */
   formFacts(form: FormShape): FormFacts
   /** The message for a missing sign-in, with the sign-in steps of these settings. */

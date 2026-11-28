@@ -139,14 +139,16 @@ const NAMED_BY = 'claudeCode'
 export const claudeNextStep: NextStepRecipe = {
   toolName: NEXT_STEP_TOOL,
   toolMeta: { 'anthropic/alwaysLoad': true },
-  sessionMeta: { [NAMED_BY]: { options: { allowedTools: [NEXT_STEP_TOOL] } } },
-  toolNameOf(meta) {
-    if (typeof meta !== 'object' || meta === null) return null
-    const named = (meta as Record<string, unknown>)[NAMED_BY]
-    if (typeof named !== 'object' || named === null) return null
-    const name = (named as Record<string, unknown>).toolName
-    return typeof name === 'string' ? name : null
-  }
+  sessionMeta: { [NAMED_BY]: { options: { allowedTools: [NEXT_STEP_TOOL] } } }
+}
+
+/** The name of the Claude tool that the `_meta` of a tool update names (`Read`, `Bash`), or null when it names none. */
+export function claudeToolNameOf(meta: unknown): string | null {
+  if (typeof meta !== 'object' || meta === null) return null
+  const named = (meta as Record<string, unknown>)[NAMED_BY]
+  if (typeof named !== 'object' || named === null) return null
+  const name = (named as Record<string, unknown>).toolName
+  return typeof name === 'string' ? name : null
 }
 
 /** The launch recipe of Claude Code (decision 0006, 0012). */
@@ -170,6 +172,7 @@ export function claudeCodeRecipe(options: ClaudeCodeOptions = {}): AcpRecipe {
     modeId: (mode) => CLAUDE_MODES[mode],
     modeOf: (id) => MODES.find((mode) => CLAUDE_MODES[mode] === id) ?? null,
     formFacts: claudeFormFacts,
+    toolNameOf: claudeToolNameOf,
     notSignedIn: signInSteps,
     nextStep: claudeNextStep
   }

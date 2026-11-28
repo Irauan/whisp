@@ -54,8 +54,12 @@ export type ToolStatus = 'pending' | 'in_progress' | 'completed' | 'failed'
 export type AgentUpdate =
   | { type: 'text'; text: string }
   | { type: 'thought'; text: string }
-  | { type: 'tool'; id: string; title: string; toolKind: string; status: ToolStatus }
-  | { type: 'tool-update'; id: string; title: string | null; toolKind: string | null; status: ToolStatus | null }
+  /**
+   * A tool call that the agent announces. `description` is the own short text of Claude for a call (for a shell command),
+   * and `output` is the text that the call gave. Both are absent when the update has none (story S3 of m1b-next-step).
+   */
+  | { type: 'tool'; id: string; title: string; toolKind: string; status: ToolStatus; description?: string | null; output?: string | null }
+  | { type: 'tool-update'; id: string; title: string | null; toolKind: string | null; status: ToolStatus | null; description?: string | null; output?: string | null }
   | { type: 'plan'; steps: { text: string; status: PlanStepStatus }[] }
   /** The agent uses this mode now. Aether asked for a mode at the start, and the agent can use another one. */
   | { type: 'mode'; mode: Mode }

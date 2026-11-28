@@ -607,6 +607,105 @@ describe('translateUpdate', () => {
     expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'a', status: 'weird' as never })).toMatchObject({ status: null })
     expect(translateUpdate({ sessionUpdate: 'tool_call', toolCallId: 'a', title: 't', status: 'weird' as never })).toMatchObject({ status: 'pending' })
   })
+
+  const text = (value: string) => ({ type: 'content' as const, content: { type: 'text' as const, text: value } })
+
+  it('gives the output of a completed Grep call, and no description (S3 T10)', () => {
+    const update = translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'g', status: 'completed', content: [text('notes.txt:2: beta')] }, () => null, 'Grep')
+    expect(update).toEqual({ type: 'tool-update', id: 'g', title: null, toolKind: null, status: 'completed', output: 'notes.txt:2: beta' })
+    expect(update).not.toHaveProperty('description')
+  })
+
+  it('gives the description from rawInput.command_description of a Bash call, also when there is no description key (S3 T11)', () => {
+    const update = translateUpdate(
+      { sessionUpdate: 'tool_call_update', toolCallId: 'b', status: 'in_progress', rawInput: { command: 'echo hi', command_description: 'Print hi' } },
+      () => null,
+      'Bash'
+    )
+    expect(update).toMatchObject({ type: 'tool-update', description: 'Print hi' })
+  })
+
+  it('prefers rawInput.description, and reads the description of a PowerShell call', () => {
+    const rawInput = { description: 'First', command_description: 'Second' }
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'b', rawInput }, () => null, 'PowerShell')).toMatchObject({ description: 'First' })
+  })
+
+  it('gives no description for another tool, for a missing tool name, or for a value that is no text', () => {
+    const rawInput = { description: 'Some words' }
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'r', rawInput }, () => null, 'Read')).not.toHaveProperty('description')
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'r', rawInput }, () => null, null)).not.toHaveProperty('description')
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'r', rawInput }, () => null)).not.toHaveProperty('description')
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'b', rawInput: { description: 7 } }, () => null, 'Bash')).not.toHaveProperty('description')
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'b', rawInput: 'x' }, () => null, 'Bash')).not.toHaveProperty('description')
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'b', rawInput: { description: '' } }, () => null, 'Bash')).not.toHaveProperty('description')
+  })
+
+  it('gives the output only for a completed or a failed update, from the text blocks only, joined with a new line', () => {
+    const content = [text('one'), { type: 'diff' as const, path: 'a.txt', oldText: null, newText: 'x' }, text('two')]
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'e', status: 'completed', content })).toMatchObject({ output: 'one\ntwo' })
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'e', status: 'failed', content })).toMatchObject({ output: 'one\ntwo' })
+    for (const status of ['in_progress', 'pending'] as const) {
+      expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'e', status, content })).not.toHaveProperty('output')
+    }
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'e', content })).not.toHaveProperty('output')
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'e', status: 'completed', content: [{ type: 'diff', path: 'a.txt', oldText: null, newText: 'x' }] })).not.toHaveProperty('output')
+    expect(translateUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'e', status: 'completed', content: [text('')] })).not.toHaveProperty('output')
+  })
+
+  it('gives the two fields on the first tool_call too, for an agent that sends them at once', () => {
+    const update = translateUpdate(
+      { sessionUpdate: 'tool_call', toolCallId: 'x', title: 'echo hi', kind: 'execute', status: 'completed', rawInput: { description: 'Print hi' }, content: [text('hi')] },
+      () => null,
+      'Bash'
+    )
+    expect(update).toEqual({ type: 'tool', id: 'x', title: 'echo hi', toolKind: 'execute', status: 'completed', description: 'Print hi', output: 'hi' })
+  })
+})
+
+describe('AcpAgents, the description and the output of a tool call (S3)', () => {
+  const text = (value: string) => ({ type: 'content', content: { type: 'text', text: value } })
+  const meta = { _meta: { claudeCode: { toolName: 'Bash' } } }
+
+  it('redacts the values that Aether gave the agent, in the output and in the description (T8, T15)', async () => {
+    const token = 'fake-token-of-two'
+    await control.scenario('steps', {
+      prompt: [
+        { do: 'update', update: { sessionUpdate: 'tool_call', toolCallId: 'b1', title: 'Terminal', kind: 'execute', status: 'pending', rawInput: {}, ...meta } },
+        {
+          do: 'update',
+          update: { sessionUpdate: 'tool_call_update', toolCallId: 'b1', title: 'echo', status: 'in_progress', rawInput: { description: `Print ${token}` }, ...meta }
+        },
+        { do: 'update', update: { sessionUpdate: 'tool_call_update', toolCallId: 'b1', status: 'completed', content: [text(`out ${token} end`)] } }
+      ]
+    })
+    const listened = listen()
+    const process = start({ environment: { GH_TOKEN: token } }, listened)
+    await process.ready
+    await process.prompt('go')
+    expect(listened.updates).toEqual([
+      { type: 'tool', id: 'b1', title: 'Terminal', toolKind: 'execute', status: 'pending' },
+      { type: 'tool-update', id: 'b1', title: 'echo', toolKind: null, status: 'in_progress', description: 'Print [removed]' },
+      { type: 'tool-update', id: 'b1', title: null, toolKind: null, status: 'completed', output: 'out [removed] end' }
+    ])
+  })
+
+  it('remembers the tool name of a call, so a later update with no _meta still gives the description; a new tool_call decides again', async () => {
+    await control.scenario('steps', {
+      prompt: [
+        { do: 'update', update: { sessionUpdate: 'tool_call', toolCallId: 'c1', title: 'Terminal', kind: 'execute', status: 'pending', ...meta } },
+        { do: 'update', update: { sessionUpdate: 'tool_call_update', toolCallId: 'c1', status: 'in_progress', rawInput: { description: 'Print hi' } } },
+        // The same ID in a later turn names another tool: it must not keep the Bash name.
+        { do: 'update', update: { sessionUpdate: 'tool_call', toolCallId: 'c1', title: 'Read a.txt', kind: 'read', status: 'pending', _meta: { claudeCode: { toolName: 'Read' } } } },
+        { do: 'update', update: { sessionUpdate: 'tool_call_update', toolCallId: 'c1', status: 'in_progress', rawInput: { description: 'Not a description' } } }
+      ]
+    })
+    const listened = listen()
+    const process = start({}, listened)
+    await process.ready
+    await process.prompt('go')
+    expect(listened.updates[1]).toMatchObject({ type: 'tool-update', description: 'Print hi' })
+    expect(listened.updates[3]).not.toHaveProperty('description')
+  })
 })
 
 describe('AcpAgents, permission requests', () => {
