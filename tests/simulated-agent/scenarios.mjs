@@ -4,7 +4,8 @@
 // sends `initialize`, and `prompt` when a client sends `session/prompt`. A scenario can also give
 // `noAuto`: the models that cannot use the permission mode `auto` (see the scenario `no-auto`), and
 // `exitGate`: a gate that the agent waits at after the client closes its stdin, before it ends
-// (see the scenario `slow-exit`).
+// (see the scenario `slow-exit`), and `agentCapabilities`: the capabilities that `initialize`
+// advertises instead of the ones of every scenario of today (see the scenarios `next-step…`).
 //
 //   { do: 'gate', name }                          wait until the test opens the gate `name`
 //   { do: 'say', text }                           stream a chunk of the reply
@@ -19,12 +20,52 @@
 //   { do: 'ask' | 'elicit' | 'withdraw' | 'answers' | 'detach', ... }
 //                                                 permission requests and form elicitations that do
 //                                                 not wait for the answer (see `requests.mjs`)
+//   { do: 'mcp' | 'next-step', ... }              MCP requests over ACP to a server that the client
+//                                                 declared, such as the tool `next_step` of the
+//                                                 server `aether` (see `mcp.mjs`)
 //
 // To add a scenario, add a function to `scenarios`. It takes the options that the test sends
 // and returns `{ initialize, prompt }`. Add a step kind in `agent.mjs` only when no step fits.
 
 const gateStep = (name) => ({ do: 'gate', name })
 const say = (text) => ({ do: 'say', text })
+
+// Added for story S1 of milestone m1b-next-step (the next-step card). Only the scenarios `next-step…`
+// advertise these capabilities. Every other scenario keeps the capabilities of today.
+
+/**
+ * The capabilities of Claude Code for the next-step card: MCP servers over ACP (`mcpCapabilities.acp`)
+ * and an appended system prompt (`sessionCapabilities.systemPrompt`), with `resume` and
+ * `additionalDirectories` as today.
+ */
+export const NEXT_STEP_CAPABILITIES = {
+  mcpCapabilities: { acp: true },
+  sessionCapabilities: { resume: {}, additionalDirectories: {}, systemPrompt: {} }
+}
+
+/** The same capabilities for an agent that loads a session (`loadSession`) and cannot resume one. */
+export const LOAD_ONLY_CAPABILITIES = {
+  loadSession: true,
+  mcpCapabilities: { acp: true },
+  sessionCapabilities: { additionalDirectories: {}, systemPrompt: {} }
+}
+
+/** The input of a `next_step` call when a test gives none: a recap, a question and two labels. */
+export const NEXT_STEP_INPUT = {
+  recap: 'The toggle and the theme tokens are in place, and the unit tests pass. Nothing is committed.',
+  ask: 'Commit the change now?',
+  actions: [{ label: 'Commit it' }, { label: 'Check app first' }]
+}
+
+/** A call of the tool `next_step` (see `mcp.mjs`). `id` is the toolCallId. */
+const nextStep = (id, input, session) => ({ do: 'next-step', id, input, ...(session ? { session } : {}) })
+
+/** A scenario with the capabilities of the next-step card. */
+const withNextStep = (prompt, { initialize = [], load = false } = {}) => ({
+  initialize,
+  prompt,
+  agentCapabilities: load ? LOAD_ONLY_CAPABILITIES : NEXT_STEP_CAPABILITIES
+})
 
 export const scenarios = {
   // Streams a reply. With `gate`, the reply starts when the test opens that gate.
@@ -118,10 +159,82 @@ export const scenarios = {
   }),
 
   // Takes the steps from the options. Use it for a scenario that no test shares.
-  steps: ({ initialize = [], prompt = [] } = {}) => ({ initialize, prompt })
+  steps: ({ initialize = [], prompt = [] } = {}) => ({ initialize, prompt }),
+
+  // The scenarios below were added for story S1 of milestone m1b-next-step (the next-step card).
+  // Each advertises the capabilities of the card (`NEXT_STEP_CAPABILITIES`), so Aether declares its
+  // MCP server `aether` to it. Each `next_step` call reports the tool result that the client
+  // returned (`waitForMcp` of `control.ts`), under the toolCallId of the call: `next-1`, then `next-2`.
+
+  // Calls `next_step` with `input`, then replies, and the turn ends. With `gate`, the call comes after
+  // that gate.
+  'next-step': ({ input = NEXT_STEP_INPUT, reply = 'Done.', gate } = {}) =>
+    withNextStep([...(gate ? [gateStep(gate)] : []), nextStep('next-1', input), say(reply)]),
+
+  // Calls `next_step`, then waits at the gate `gate`, where the test presses Stop, then replies.
+  'next-step-stop': ({ input = NEXT_STEP_INPUT, reply = 'Done.', gate = 'stop' } = {}) =>
+    withNextStep([nextStep('next-1', input), gateStep(gate), say(reply)]),
+
+  // Calls `next_step`, then the prompt fails with a JSON-RPC error.
+  'next-step-fail': ({ input = NEXT_STEP_INPUT, code = -32603, message = 'Internal error: the model call failed' } = {}) =>
+    withNextStep([nextStep('next-1', input), { do: 'fail', code, message }]),
+
+  // Calls `next_step` twice in one turn, then replies.
+  'next-step-twice': ({ first = NEXT_STEP_INPUT, second, reply = 'Done.' } = {}) => {
+    if (!second) throw new Error('The scenario "next-step-twice" needs `second`: the input of the second call.')
+    return withNextStep([nextStep('next-1', first), nextStep('next-2', second), say(reply)])
+  },
+
+  // Replies in the turn, with a `next_step` call first when `first` is not null (default: the default
+  // input). After the turn, outside it, waits at the gate `gate`, then calls `next_step` with `later`.
+  'next-step-later': ({ first = NEXT_STEP_INPUT, later, reply = 'Done.', gate = 'later' } = {}) => {
+    if (!later) throw new Error('The scenario "next-step-later" needs `later`: the input of the call outside the turn.')
+    return withNextStep([
+      ...(first ? [nextStep('next-1', first)] : []),
+      say(reply),
+      { do: 'detach', steps: [gateStep(gate), nextStep('next-2', later)] }
+    ])
+  },
+
+  // Calls `next_step` with a recap only, then replies.
+  'next-step-recap': ({ recap = NEXT_STEP_INPUT.recap, reply = 'Done.' } = {}) => withNextStep([nextStep('next-1', { recap }), say(reply)]),
+
+  // Calls `next_step` with `blocked: true`, then replies. With `gate`, the call comes after that gate.
+  'next-step-blocked': ({ input = NEXT_STEP_INPUT, reply = 'Done.', gate } = {}) =>
+    withNextStep([...(gate ? [gateStep(gate)] : []), nextStep('next-1', { ...input, blocked: true }), say(reply)]),
+
+  // Calls `next_step` with the session `other-session`, which is not the session of this process.
+  'next-step-other-session': ({ input = NEXT_STEP_INPUT, reply = 'Done.' } = {}) =>
+    withNextStep([nextStep('next-1', input, 'other'), say(reply)]),
+
+  // Calls `next_step` with no session and no tool call in the MCP request.
+  'next-step-no-session': ({ input = NEXT_STEP_INPUT, reply = 'Done.' } = {}) => withNextStep([nextStep('next-1', input, 'none'), say(reply)]),
+
+  // An agent that loads a session (`loadSession`) and cannot resume one. The prompt is the one of
+  // the scenario `next-step`.
+  'next-step-load': ({ input = NEXT_STEP_INPUT, reply = 'Done.' } = {}) => withNextStep([nextStep('next-1', input), say(reply)], { load: true }),
+
+  // Calls `next_step`, then replies, and the turn ends. After the turn, outside it, waits at the gate
+  // `gate`, then asks the permission `request` (step `ask` of `requests.mjs`) and waits for the answer.
+  'next-step-permission': ({
+    input = NEXT_STEP_INPUT,
+    reply = 'Done.',
+    gate = 'ask',
+    request = { id: 'run-tests', title: 'npm test', kind: 'execute' }
+  } = {}) =>
+    withNextStep([nextStep('next-1', input), say(reply), { do: 'detach', steps: [gateStep(gate), { do: 'ask', requests: [request] }, { do: 'answers' }] }]),
+
+  // Calls `next_step`, then replies, and the turn ends. After the turn, outside it, waits at the gate
+  // `gate`, then sends the text `later`.
+  'next-step-text-later': ({ input = NEXT_STEP_INPUT, reply = 'Done.', gate = 'later', later = 'One more thing.' } = {}) =>
+    withNextStep([nextStep('next-1', input), say(reply), { do: 'detach', steps: [gateStep(gate), say(later)] }]),
+
+  // Takes the steps from the options, as `steps` does, with the capabilities of the next-step card.
+  // With `load`, the agent loads a session and cannot resume one (`LOAD_ONLY_CAPABILITIES`).
+  'next-step-steps': ({ initialize = [], prompt = [], load = false } = {}) => withNextStep(prompt, { initialize, load })
 }
 
-/** Returns `{ initialize, prompt }`, and `noAuto` and `exitGate` when the scenario has them, for a scenario name and its options. */
+/** Returns `{ initialize, prompt }`, and `noAuto`, `exitGate` and `agentCapabilities` when the scenario has them, for a scenario name and its options. */
 export function resolveScenario(name, options = {}) {
   const build = Object.hasOwn(scenarios, name) ? scenarios[name] : undefined
   if (!build) throw new Error(`Unknown scenario "${name}". Known: ${Object.keys(scenarios).join(', ')}.`)

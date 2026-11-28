@@ -26,6 +26,8 @@
 //                   { type: 'elicitation', id, response | error }
 //                                                               the client answered the elicitation
 //                                                               `id` (see `requests.mjs`)
+//                   { type: 'mcp', id, outcome | failure }      the outcome of the MCP request of the
+//                                                               step `id` (see `mcp.mjs`)
 //                   { type: 'ack', id, error? }                 a command took effect
 //   test -> agent   { type: 'start', scenario, opened }         answer to hello. The agent
 //                                                               handles no ACP request before it.
@@ -35,9 +37,13 @@ import { spawn } from 'node:child_process'
 import net from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { Readable, Writable } from 'node:stream'
-import { agent, methods, ndJsonStream, PROTOCOL_VERSION, RequestError } from '@agentclientprotocol/sdk'
+// The unstable entry of the SDK: its `agent()` accepts the MCP servers of the type `acp` that a client
+// declares (MCP over ACP), and the `systemPrompt` of the start requests. The stable entry refuses an
+// `acp` server with -32602. Story S1 of milestone m1b-next-step.
+import { agent, methods, ndJsonStream, PROTOCOL_VERSION, RequestError } from '@agentclientprotocol/sdk/unstable'
 import { resolveScenario } from './scenarios.mjs'
 import { REQUEST_STEPS, runRequestStep } from './requests.mjs'
+import { caller, MCP_STEPS, runMcpStep } from './mcp.mjs'
 
 const pipeName = process.argv[2]
 if (!pipeName) {
@@ -146,7 +152,7 @@ async function runSteps(steps, { signal, sessionId, client }) {
   const update = (value) => client.notify(methods.client.session.update, { sessionId, update: value })
   const say = (text) => update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text } })
   for (const step of steps) {
-    if (!client && (step.do === 'say' || step.do === 'tool' || step.do === 'update')) {
+    if (!client && (step.do === 'say' || step.do === 'tool' || step.do === 'update' || MCP_STEPS.has(step.do))) {
       throw new Error(`Step "${step.do}" needs a session.`)
     }
     switch (step.do) {
@@ -185,6 +191,11 @@ async function runSteps(steps, { signal, sessionId, client }) {
         break
       case 'child':
         await startChild()
+        break
+      case 'mcp':
+      case 'next-step':
+        // The MCP requests over ACP (story S1 of m1b-next-step): see `mcp.mjs`.
+        await runMcpStep(step, { sessionId, client, report, update, serverOf })
         break
       default: {
         // The permission requests and the elicitations (story S5 of m1-chat): see `requests.mjs`.
@@ -282,25 +293,58 @@ let nextSession = 0
 /** The running turn of each session. A cancel notification aborts it. */
 const turns = new Map()
 
+/**
+ * The capabilities of every scenario of today. Claude Code also takes `additionalDirectories` in
+ * `session/new` and `session/resume`. A scenario with `agentCapabilities` advertises those instead.
+ */
+const DEFAULT_CAPABILITIES = { sessionCapabilities: { resume: {}, additionalDirectories: {} } }
+const capabilities = () => scenario.agentCapabilities ?? DEFAULT_CAPABILITIES
+
+/** The last start request of each session: what the client declared for it (`mcp.mjs` finds its servers here). */
+const starts = new Map()
+function remember(sessionId, method, params) {
+  starts.set(sessionId, { method, mcpServers: params.mcpServers ?? [], systemPrompt: params.systemPrompt ?? null, meta: params._meta ?? null })
+}
+
+/** The `serverId` of the MCP server `name` of the type `acp` that the client declared for the session, or undefined. */
+function serverOf(sessionId, name) {
+  const server = (starts.get(sessionId)?.mcpServers ?? []).find((entry) => entry?.type === 'acp' && entry.name === name)
+  return typeof server?.serverId === 'string' ? server.serverId : undefined
+}
+
 const app = agent({ name: 'simulated-agent' })
   .onRequest(methods.agent.initialize, async () => {
     await ready
     await runSteps(scenario.initialize, { signal: new AbortController().signal })
     return {
       protocolVersion: PROTOCOL_VERSION,
-      // Claude Code also takes `additionalDirectories` in `session/new` and `session/resume`.
-      agentCapabilities: { sessionCapabilities: { resume: {}, additionalDirectories: {} } },
+      agentCapabilities: capabilities(),
       authMethods: []
     }
   })
-  .onRequest(methods.agent.session.new, async () => {
+  .onRequest(methods.agent.session.new, async ({ params }) => {
     await ready
     const sessionId = `s${++nextSession}`
+    remember(sessionId, 'session/new', params)
     return { sessionId, ...stateOf(sessionId) }
   })
   .onRequest(methods.agent.session.resume, async ({ params }) => {
     await ready
+    // A scenario of its own capabilities without `resume` has no such method, as an agent without it.
+    if (scenario.agentCapabilities && !scenario.agentCapabilities.sessionCapabilities?.resume) {
+      throw RequestError.methodNotFound(methods.agent.session.resume)
+    }
     if (!params.sessionId.startsWith('s')) throw RequestError.invalidParams(undefined, 'Unknown session')
+    remember(params.sessionId, 'session/resume', params)
+    return stateOf(params.sessionId)
+  })
+  // Only a scenario that advertises `loadSession` loads a session. Every other scenario has no such
+  // method, as before. The load replays nothing: Aether drops the updates of a replay.
+  .onRequest(methods.agent.session.load, async ({ params }) => {
+    await ready
+    if (!capabilities().loadSession) throw RequestError.methodNotFound(methods.agent.session.load)
+    if (!params.sessionId.startsWith('s')) throw RequestError.invalidParams(undefined, 'Unknown session')
+    remember(params.sessionId, 'session/load', params)
     return stateOf(params.sessionId)
   })
   .onRequest(methods.agent.session.setMode, async ({ params, client }) => {
@@ -321,6 +365,8 @@ const app = agent({ name: 'simulated-agent' })
     return { configOptions: stateOf(params.sessionId).configOptions }
   })
   .onNotification(methods.agent.session.cancel, ({ params }) => turns.get(params.sessionId)?.abort())
+  // The notifications of an MCP request in flight (progress), for the caller of `mcp.mjs`.
+  .onNotification(methods.agent.mcp.message, caller.handleNotification)
   .onRequest(methods.agent.session.prompt, async ({ params, client }) => {
     // Register the turn before the first await, so that a cancel after the prompt finds it.
     const turn = new AbortController()

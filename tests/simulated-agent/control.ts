@@ -20,6 +20,9 @@
 // Each agent process reports its process ID, its folder, its environment and its arguments when it connects.
 // `pids`, `environments` and `processMessages` keep them, so a test can tell the processes apart.
 // `children` keeps each child process that an agent started with the step 'child', and its parent.
+// `mcpAnswers` keeps the outcome of each MCP request of the steps of `mcp.mjs` (story S1 of
+// m1b-next-step), and `startRequests` gives the MCP servers, the system prompt and the `_meta` of each
+// start request that the agents received.
 // The protocol is described at the top of `agent.mjs`.
 import { randomUUID } from 'node:crypto'
 import { createServer, type Server, type Socket } from 'node:net'
@@ -76,6 +79,8 @@ export type AgentEvent =
   | ({ type: 'permission' } & PermissionAnswer)
   /** The client answered the elicitation `id` (`requests.mjs`). */
   | ({ type: 'elicitation' } & ElicitationAnswer)
+  /** The outcome of the MCP request of the step `id` (`mcp.mjs`). */
+  | ({ type: 'mcp' } & McpAnswer)
 
 /** The error of an answer: the JSON-RPC error that the client sent. */
 export interface AnswerError {
@@ -97,6 +102,49 @@ export interface ElicitationAnswer {
   id: string
   response?: { action: 'accept'; content?: Record<string, unknown> } | { action: 'decline' } | { action: 'cancel' }
   error?: AnswerError
+}
+
+/** The outcome of the MCP request of one step of `mcp.mjs`: the inner MCP outcome, or a failure. */
+export interface McpAnswer {
+  /** The id of the step: for `next-step`, the toolCallId of the call. */
+  id: string
+  /** The inner MCP outcome: `result` (for `tools/call`, `{ content, isError? }`), or an inner MCP `error`. */
+  outcome?: { result: unknown } | { error: { code: number; message: string; data?: unknown } }
+  /** No outer answer: an ACP error of the client (for example -32602), or no declared server (code null). */
+  failure?: AnswerError
+}
+
+/** The ACP methods that start a session, and that declare the MCP servers and the system prompt. */
+export const START_METHODS = ['session/new', 'session/resume', 'session/load'] as const
+
+/** What one start request of the client declared (story S1 of m1b-next-step). */
+export interface StartRequest {
+  method: (typeof START_METHODS)[number]
+  /** The process ID of the agent that received it. */
+  pid: number
+  /** The session of `session/resume` and `session/load`. `session/new` names none. */
+  sessionId: string | null
+  mcpServers: unknown[]
+  /** The `systemPrompt` of the request, or null when it has none. */
+  systemPrompt: unknown
+  /** The `_meta` of the request, or null when it has none. */
+  meta: unknown
+}
+
+/** The text of a `tools/call` result: its text contents, joined. Undefined for another outcome. */
+export function toolResultText(answer: McpAnswer | undefined): string | undefined {
+  const result = answer?.outcome && 'result' in answer.outcome ? (answer.outcome.result as { content?: unknown } | null) : undefined
+  if (!result || !Array.isArray(result.content)) return undefined
+  return result.content
+    .filter((item): item is { type: 'text'; text: string } => typeof item === 'object' && item !== null && (item as { type?: unknown }).type === 'text')
+    .map((item) => item.text)
+    .join('')
+}
+
+/** True when the outcome is a `tools/call` result with `isError: true`, the MCP tool error. */
+export function isToolError(answer: McpAnswer | undefined): boolean {
+  const result = answer?.outcome && 'result' in answer.outcome ? (answer.outcome.result as { isError?: unknown } | null) : undefined
+  return result?.isError === true
 }
 
 interface Connection {
@@ -145,6 +193,8 @@ export class ControlServer {
   readonly permissionAnswers: PermissionAnswer[] = []
   /** Each answer to an elicitation, in the order of the reports (`requests.mjs`). */
   readonly elicitationAnswers: ElicitationAnswer[] = []
+  /** The outcome of each MCP request of the steps of `mcp.mjs`, in the order of the reports. */
+  readonly mcpAnswers: McpAnswer[] = []
 
   private chosen: { name: string; options: Record<string, unknown> } = { name: 'text', options: {} }
   private readonly opened = new Set<string>()
@@ -255,6 +305,29 @@ export class ControlServer {
     return answer
   }
 
+  /** Waits for the outcome of the MCP request of the step `id` (`mcp.mjs`): for `next-step`, the tool result. */
+  async waitForMcp(id: string): Promise<McpAnswer> {
+    const { type: _type, ...answer } = (await this.inbox.take((e) => e.type === 'mcp' && e.id === id)) as Extract<AgentEvent, { type: 'mcp' }>
+    return answer
+  }
+
+  /** Each start request (`session/new`, `session/resume`, `session/load`) that agents received so far, in order. */
+  startRequests(): StartRequest[] {
+    return this.processMessages
+      .filter(({ message }) => (START_METHODS as readonly string[]).includes(message.method ?? ''))
+      .map(({ pid, message }) => {
+        const params = (message.params ?? {}) as Record<string, unknown>
+        return {
+          method: message.method as StartRequest['method'],
+          pid,
+          sessionId: typeof params.sessionId === 'string' ? params.sessionId : null,
+          mcpServers: Array.isArray(params.mcpServers) ? params.mcpServers : [],
+          systemPrompt: params.systemPrompt ?? null,
+          meta: params._meta ?? null
+        }
+      })
+  }
+
   /** The ACP messages of one method that agents received so far. */
   received(method: string): AcpMessage[] {
     return this.messages.filter((message) => message.method === method)
@@ -317,6 +390,10 @@ export class ControlServer {
     if (event.type === 'elicitation') {
       const { type: _type, ...answer } = event
       this.elicitationAnswers.push(answer)
+    }
+    if (event.type === 'mcp') {
+      const { type: _type, ...answer } = event
+      this.mcpAnswers.push(answer)
     }
     if (event.type === 'message') {
       this.messages.push(event.message)

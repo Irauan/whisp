@@ -37,7 +37,7 @@
 //   { type: 'permission', id, error }            the client answered with an error { code, message }
 //   { type: 'elicitation', id, response }        the answer, for example { action: 'accept', content }
 //   { type: 'elicitation', id, error }           the client answered with an error { code, message }
-import { methods } from '@agentclientprotocol/sdk'
+import { methods } from '@agentclientprotocol/sdk/unstable'
 
 /** The options of a permission request when the step gives none. */
 export const DEFAULT_OPTIONS = [
