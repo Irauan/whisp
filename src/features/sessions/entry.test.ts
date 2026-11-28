@@ -21,6 +21,8 @@ const tool: ToolEntry = { kind: 'tool', toolId: 't1', title: 'Run it', toolKind:
 describe('entrySchema', () => {
   it.each<Entry>([
     { kind: 'user', text: 'Say hello' },
+    { kind: 'user', text: '', images: [{ id: 'i1', mimeType: 'image/png' }] },
+    { kind: 'user', text: 'Look', images: [{ id: 'i1', mimeType: 'image/png' }, { id: 'i2', mimeType: 'image/webp' }] },
     { kind: 'agent', text: 'Hello' },
     { kind: 'thought', text: 'hm' },
     tool,
@@ -37,6 +39,10 @@ describe('entrySchema', () => {
     { kind: 'user' },
     { kind: 'unknown', text: 'x' },
     { kind: 'user', text: 'x', extra: 1 },
+    { kind: 'user', text: 'x', images: [] },
+    { kind: 'user', text: 'x', images: [{ id: 'i1', mimeType: 'image/svg+xml' }] },
+    { kind: 'user', text: 'x', images: [{ id: 'i1', mimeType: 'image/png', data: 'AAAA' }] },
+    { kind: 'user', text: 'x', images: Array.from({ length: 11 }, (_, index) => ({ id: `i${index}`, mimeType: 'image/png' })) },
     { kind: 'tool', toolId: 't', title: 't', toolKind: 'k', status: 'done' },
     { kind: 'plan', steps: [{ text: 'One', status: 'done' }] },
     { kind: 'plan', steps: [{ text: 'One', status: 'pending', priority: 'high' }] },

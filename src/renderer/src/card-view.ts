@@ -184,11 +184,12 @@ export function nextStepProblem(error: { code: string; message: string }, otherC
 }
 
 /**
- * What a key in the text field of the reply composer does. Enter sends the text, also with Ctrl. Ctrl+Enter
- * in an empty composer (only white space) presses the first button of the open next-step card instead
- * (spec S1, "Keys"). Shift+Enter adds a line, and an Enter in an IME composition belongs to the IME.
+ * What a key in the text field of the reply composer does. Enter sends the message, also with Ctrl. Ctrl+Enter
+ * in an empty composer (only white space and no image) presses the first button of the open next-step card instead
+ * (spec S1, "Keys"; spec S2, "The composer with images"): with images, Ctrl+Enter sends them. Shift+Enter adds a
+ * line, and an Enter in an IME composition belongs to the IME.
  */
-export function composerKey(input: { key: string; ctrlKey: boolean; shiftKey: boolean; composing: boolean; text: string }): 'send' | 'press-card' | null {
+export function composerKey(input: { key: string; ctrlKey: boolean; shiftKey: boolean; composing: boolean; text: string; images: number }): 'send' | 'press-card' | null {
   if (input.key !== 'Enter' || input.shiftKey || input.composing) return null
-  return input.ctrlKey && input.text.trim() === '' ? 'press-card' : 'send'
+  return input.ctrlKey && input.text.trim() === '' && input.images === 0 ? 'press-card' : 'send'
 }

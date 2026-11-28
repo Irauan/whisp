@@ -26,9 +26,11 @@ import {
   type SessionSettings
 } from '../../../shared/model'
 import { findMention, insertTrigger, removeMention, type Edit, type Trigger } from '../mention'
+import { useComposerImages, type MessageImage } from '../useComposerImages'
 import { useSuggestions } from '../useSuggestions'
 import type { Mode, SessionView } from '../useProfiles'
 import { AttachmentIcon } from './AttachmentIcon'
+import { ImageLine, ImageStrip } from './ImageStrip'
 import { Menu, MenuOption } from './Menu'
 import { ModeMenu } from './ModeMenu'
 import { ModelMenu } from './ModelMenu'
@@ -69,8 +71,8 @@ interface Props {
   githubLogin: string | null
   /** The folder that the composer starts with: the "+" of a group of the sidebar chose it. */
   presetFolder?: string
-  /** Creates the session. It returns the text of an error, or null after a success. */
-  onSubmit(prompt: string, settings: SessionSettings): Promise<string | null>
+  /** Creates the session. It returns the text of an error, or null after a success. The images go with the first message. */
+  onSubmit(prompt: string, settings: SessionSettings, images: MessageImage[]): Promise<string | null>
 }
 
 /** The settings of a new session: the folder and the model of the last session, and the mode that the main process gives. */
@@ -91,6 +93,8 @@ export function SessionComposer({ sessions, newSessionMode, githubLogin, presetF
   const [info, setInfo] = useState<FolderInfo | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
+  // The images that the user pasted (story S2 of m1b-next-step). Text is still needed: the title comes from the prompt.
+  const images = useComposerImages()
 
   const change = (part: Partial<SessionSettings>) =>
     setSettings((current) => ({ ...current, ...part }))
@@ -122,7 +126,7 @@ export function SessionComposer({ sessions, newSessionMode, githubLogin, presetF
     ...new Set([...chosenFolders, ...sessions.toReversed().map((session) => session.sourcePath)])
   ].slice(0, MAX_RECENT_FOLDERS)
 
-  const ready = !busy && parseRequest(text) !== null && info?.exists === true
+  const ready = !busy && parseRequest(text) !== null && info?.exists === true && images.loaded
 
   const pickFolder = (path: string) => {
     setProblem(null)
@@ -187,7 +191,8 @@ export function SessionComposer({ sessions, newSessionMode, githubLogin, presetF
     if (!ready) return
     setBusy(true)
     setProblem(null)
-    void onSubmit(text.trim(), settings).then(
+    images.setLine(null)
+    void onSubmit(text.trim(), settings, images.toMessage()).then(
       (message) => {
         // After a success the window shows the new session, and this composer goes away.
         setBusy(false)
@@ -235,7 +240,8 @@ export function SessionComposer({ sessions, newSessionMode, githubLogin, presetF
           submit()
         }}
       >
-        <div className="composer-box">
+        <div className="composer-box" onPasteCapture={images.onPasteCapture}>
+          <ImageStrip images={images.images} onRemove={images.remove} />
           <textarea
             ref={textarea}
             aria-label="Prompt"
@@ -353,6 +359,7 @@ export function SessionComposer({ sessions, newSessionMode, githubLogin, presetF
             </button>
           </div>
         </div>
+        {images.line !== null && <ImageLine text={images.line} onClose={() => images.setLine(null)} />}
         <div className="composer-bar">
           <Menu
             id="folder-menu"

@@ -21,6 +21,7 @@ import {
 } from '@agentclientprotocol/sdk/unstable'
 import { allowedEnvironment } from '../../building-blocks/agent-environment'
 import type {
+  AgentCapabilities,
   AgentListener,
   AgentPort,
   AgentProcess,
@@ -39,6 +40,7 @@ import type {
   ToolStatus
 } from '../../building-blocks/agent.port'
 import { fitsFields } from '../../building-blocks/elicitation'
+import type { PromptImage } from '../../building-blocks/image'
 import type { Mode } from '../../building-blocks/mode'
 import { err, ok, type Result } from '../../building-blocks/result'
 import { LOG_MARKER } from '../../shared/log-marker'
@@ -235,7 +237,7 @@ class AcpProcess implements AgentProcess {
   readonly ready: Promise<Result<Started, StartErrorCode>>
   private child: ChildProcess | null = null
   private connection: ClientConnection | null = null
-  private capabilities: InitializeResponse | null = null
+  private initialized: InitializeResponse | null = null
   private sessionId: string | null = null
   private isReady = false
   private aborted = false
@@ -339,7 +341,7 @@ class AcpProcess implements AgentProcess {
         // Aether shows the forms of the agent as cards (story S5). It declares no URL elicitation.
         clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false, elicitation: { form: {} } }
       })
-      this.capabilities = response
+      this.initialized = response
       this.serveNextStep(response)
 
       const started = await this.openSession()
@@ -483,7 +485,7 @@ class AcpProcess implements AgentProcess {
     }
     let resumeError: string | null = null
     if (resume !== null) {
-      const abilities = this.capabilities?.agentCapabilities
+      const abilities = this.initialized?.agentCapabilities
       let resumed: { configOptions?: unknown } | void = undefined
       try {
         if (abilities?.sessionCapabilities?.resume) {
@@ -540,16 +542,23 @@ class AcpProcess implements AgentProcess {
     return ok(true)
   }
 
-  async prompt(text: string, links: readonly PromptLink[] = []): Promise<Result<StopReason, PromptErrorCode>> {
+  /** True when the agent reported `promptCapabilities.image` at `initialize`. Before the start ends, it is false. */
+  capabilities(): AgentCapabilities {
+    return { images: this.initialized?.agentCapabilities?.promptCapabilities?.image === true }
+  }
+
+  async prompt(text: string, links: readonly PromptLink[] = [], images: readonly PromptImage[] = []): Promise<Result<StopReason, PromptErrorCode>> {
     const ready = await this.ready
     if (!ready.ok) return err(ready.error.code === 'not-signed-in' ? 'not-signed-in' : 'failed', ready.error.message)
     const sessionId = this.sessionId
     if (sessionId === null) return err('failed', `${this.name} has no session.`)
     this.turnActive = true
     try {
+      // The order is the text (when there is one), the links, then the images in the order of the thumbnails.
       const prompt: ContentBlock[] = [
-        { type: 'text', text },
-        ...links.map(({ path, name }): ContentBlock => ({ type: 'resource_link', uri: pathToFileURL(path).href, name }))
+        ...(text === '' ? [] : [{ type: 'text', text } satisfies ContentBlock]),
+        ...links.map(({ path, name }): ContentBlock => ({ type: 'resource_link', uri: pathToFileURL(path).href, name })),
+        ...images.map(({ mimeType, data }): ContentBlock => ({ type: 'image', mimeType, data }))
       ]
       const response = await this.context.request(methods.agent.session.prompt, { sessionId, prompt })
       return ok(response.stopReason)
@@ -805,7 +814,7 @@ class AcpProcess implements AgentProcess {
         }
       } else {
         // Step 2: close the session. Step 3: close stdin.
-        if (live && this.capabilities?.agentCapabilities?.sessionCapabilities?.close) {
+        if (live && this.initialized?.agentCapabilities?.sessionCapabilities?.close) {
           await within(live.agent.request(methods.agent.session.close, { sessionId: live.sessionId }), limit)
         }
         child.stdin?.end()

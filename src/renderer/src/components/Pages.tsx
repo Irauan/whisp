@@ -1,6 +1,7 @@
 import { Blocks, Bot, CircleDot, Compass, GitPullRequest, Pencil, Plus, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { SessionSettings } from '../../../shared/model'
+import type { MessageImage } from '../useComposerImages'
 import type { Mode, SessionView, ProfileView } from '../useProfiles'
 import { Avatar, githubNote } from './Avatar'
 import { Mark } from './Mark'
@@ -13,7 +14,7 @@ export function HomePage(props: {
   /** The folder that the composer starts with, from "New session in <folder>". Without it, the folder of the newest session. */
   folder?: string
   /** Creates the session. It returns the text of an error, or null after a success. */
-  onStart(prompt: string, settings: SessionSettings): Promise<string | null>
+  onStart(prompt: string, settings: SessionSettings, images: MessageImage[]): Promise<string | null>
 }) {
   return (
     <div className="home">
