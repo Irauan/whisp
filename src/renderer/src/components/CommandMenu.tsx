@@ -52,14 +52,16 @@ export function CommandMenu({
   // Every other change of the selection is a key move, and it always scrolls the row into view.
   const byPointer = useRef<string | null>(null)
   const list = useRef<HTMLDivElement>(null)
+  const lastSelected = useRef<string | null>(null)
+  // It runs after each render, so a mark of the pointer never outlives the render that it caused.
   useEffect(() => {
-    if (selected === null) return
-    if (byPointer.current === selected) {
-      byPointer.current = null
-      return
-    }
+    const changed = lastSelected.current !== selected
+    lastSelected.current = selected
+    const pointer = byPointer.current
+    byPointer.current = null
+    if (!changed || selected === null || pointer === selected) return
     list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
-  }, [selected])
+  })
 
   if (rows.length === 0) {
     return (

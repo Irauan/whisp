@@ -1,5 +1,5 @@
 import { createEmptyHistoryState, registerHistory } from '@lexical/history'
-import { $createTextNode, $getRoot, $getSelection, $isParagraphNode, $isRangeSelection, $isTextNode, createEditor, UNDO_COMMAND, type LexicalEditor } from 'lexical'
+import { $createTextNode, $getRoot, $getSelection, $isParagraphNode, $isNodeSelection, $isRangeSelection, $isTextNode, createEditor, UNDO_COMMAND, type LexicalEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 import { $createCommandNode, $isCommandNode, CommandNode } from './components/command-node'
 import { $fill, $insertCommand, $keepTagAtStart, $readState, resetEditor } from './editor-state'
@@ -158,5 +158,41 @@ describe('resetEditor', () => {
     cleared.dispatchCommand(UNDO_COMMAND, undefined)
     await settle()
     expect(read(cleared).text).toBe('')
+  })
+})
+
+describe('F2 and rule 17: the caret steps over the tag', () => {
+  const moves = (editor: LexicalEditor, backward: boolean) => {
+    editor.update(
+      () => {
+        const selection = $getSelection()
+        if ($isRangeSelection(selection)) selection.modify('move', backward, 'character')
+      },
+      { discrete: true }
+    )
+    return editor.read(() => ($isNodeSelection($getSelection()) ? 'node' : 'range'))
+  }
+
+  it('an arrow key beside the tag gives a caret in the text and never a node selection of the tag, and typing continues', () => {
+    const editor = editorWith('/')
+    update(editor, () => $insertCommand(REVIEW))
+    // ArrowLeft: the caret goes before the tag.
+    expect(moves(editor, true)).toBe('range')
+    // ArrowRight: the caret goes after the tag.
+    expect(moves(editor, false)).toBe('range')
+    type(editor, 'y')
+    expect(read(editor)).toEqual({ command: REVIEW, text: 'y', slash: null })
+    expect(shape(editor)).toEqual(['tag:review', 'y'])
+  })
+
+  it('the tag is not keyboard selectable', () => {
+    const editor = editorWith('/')
+    update(editor, () => $insertCommand(REVIEW))
+    const selectable = editor.read(() => {
+      const first = $getRoot().getFirstChild()
+      const tag = $isParagraphNode(first) ? first.getFirstChild() : null
+      return $isCommandNode(tag) ? tag.isKeyboardSelectable() : null
+    })
+    expect(selectable).toBe(false)
   })
 })
