@@ -231,6 +231,26 @@
     "sha256": "1f2aad35814ec8f8a7566974cab38f6a45bc6598ea0859abc1cfd0a250a26e83",
     "story": "m1-chat/s9"
   },
+  "tests/acceptance/m1b-next-step/s1/card.spec.ts": {
+    "sha256": "49d329ebb986f426cf014a12aa1e0e9bd8277a6f24c170a0b2836ba94fbfbf36",
+    "story": "m1b-next-step/s1"
+  },
+  "tests/acceptance/m1b-next-step/s1/fixture.ts": {
+    "sha256": "2b2276bdd65a00da3d96d5c7cdb128c9d9dd5fd9b064c82e19e59997f908f461",
+    "story": "m1b-next-step/s1"
+  },
+  "tests/acceptance/m1b-next-step/s1/keys.spec.ts": {
+    "sha256": "efb3028c1f27024b6c1eda84bbc0a44a72b99a4157b2dc92ee4b502668e4fe48",
+    "story": "m1b-next-step/s1"
+  },
+  "tests/acceptance/m1b-next-step/s1/lifecycle.spec.ts": {
+    "sha256": "34b516af402ffb2edc57c4e8abf0fd73c2603748da0710bc1d858a223ea83cf0",
+    "story": "m1b-next-step/s1"
+  },
+  "tests/acceptance/m1b-next-step/s1/sidebar.spec.ts": {
+    "sha256": "07b0fb9d3510c1339500f3d42a435a5866d4c267793d9b8ff3750625a1f7caf8",
+    "story": "m1b-next-step/s1"
+  },
   "tests/acceptance/support/hidden-windows.cjs": {
     "sha256": "c9a4f113a4afe89aa95bd39ac70ef25532e4020bd8b39dde3adc8240bd60f9cb",
     "story": "m1-chat/test-windows"
