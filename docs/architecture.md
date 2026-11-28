@@ -236,7 +236,9 @@ The main process asks these questions, and stores the answers. The renderer cann
 
 - Aether builds the environment of an agent process from an allow list.
 - The allow list is `ALLOWED_VARIABLES` in `src/building-blocks/agent-environment.ts`. It holds the Windows basics, the proxy settings and the certificate settings. Names match without case.
-- It sets `CLAUDE_CONFIG_DIR` from the settings of the Claude account of the agent run. It never passes on a Claude, Anthropic, GH or GitHub variable from its own environment.
+- It sets `CLAUDE_CONFIG_DIR` from the settings of the Claude account of the agent run.
+- For Claude Code, it sets `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`. Without it, Claude Code gives Claude no task-list tool over ACP, and the plan widget gets no `plan` update (m1b, hand test finding 3).
+- It never passes on a Claude, Anthropic, GH or GitHub variable from its own environment.
 - It sets `GH_TOKEN` to the token of the GitHub account of the profile. The agent can read this token.
 - Aether reads the token with `gh auth token --hostname github.com --user <login>`, without the token variables of its own environment. It never saves or logs the token. Every notice and log tail that Aether saves hides the values that Aether gave the agent.
 

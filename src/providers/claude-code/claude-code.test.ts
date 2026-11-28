@@ -31,17 +31,22 @@ describe('claudeCodeRecipe', () => {
     expect(launch.value.args[0]).toMatch(/claude-agent-acp.*index\.js$/)
     expect(launch.value.args).toHaveLength(1)
     expect(launch.value.args).not.toContain('--hide-claude-auth')
-    expect(launch.value.env).toEqual({ ELECTRON_RUN_AS_NODE: '1' })
+    expect(launch.value.env).toEqual({ ELECTRON_RUN_AS_NODE: '1', CLAUDE_CODE_ENABLE_TODO_TOOLS: '1' })
   })
 
-  it('sets the Claude folder from the settings, and no other Claude variable', async () => {
+  it('turns on the task-list tools of Claude Code, so the plan widget gets plan updates', async () => {
+    const launch = await claudeCodeRecipe().launch({})
+    expect(launch.ok && launch.value.env.CLAUDE_CODE_ENABLE_TODO_TOOLS).toBe('1')
+  })
+
+  it('sets the Claude folder from the settings, and no Claude variable of Aether', async () => {
     const launch = await claudeCodeRecipe().launch({ configFolder: 'C:\\claude-one' })
-    expect(launch.ok && launch.value.env).toEqual({ ELECTRON_RUN_AS_NODE: '1', CLAUDE_CONFIG_DIR: 'C:\\claude-one' })
+    expect(launch.ok && launch.value.env).toEqual({ ELECTRON_RUN_AS_NODE: '1', CLAUDE_CODE_ENABLE_TODO_TOOLS: '1', CLAUDE_CONFIG_DIR: 'C:\\claude-one' })
   })
 
   it('ignores the old key profileName of a saved account: it gives no ANTHROPIC_PROFILE', async () => {
     const launch = await claudeCodeRecipe().launch({ configFolder: 'C:\\claude-one', profileName: 'work' })
-    expect(launch.ok && launch.value.env).toEqual({ ELECTRON_RUN_AS_NODE: '1', CLAUDE_CONFIG_DIR: 'C:\\claude-one' })
+    expect(launch.ok && launch.value.env).toEqual({ ELECTRON_RUN_AS_NODE: '1', CLAUDE_CODE_ENABLE_TODO_TOOLS: '1', CLAUDE_CONFIG_DIR: 'C:\\claude-one' })
   })
 
   it('lets an entry of agents.json replace only the program and the arguments', async () => {
@@ -52,7 +57,7 @@ describe('claudeCodeRecipe', () => {
       value: {
         command: 'C:\\fake\\agent.exe',
         args: ['--test'],
-        env: { ELECTRON_RUN_AS_NODE: '1', CLAUDE_CONFIG_DIR: 'C:\\claude-one' }
+        env: { ELECTRON_RUN_AS_NODE: '1', CLAUDE_CODE_ENABLE_TODO_TOOLS: '1', CLAUDE_CONFIG_DIR: 'C:\\claude-one' }
       }
     })
     expect(recipe.modeId('auto')).toBe('auto')
