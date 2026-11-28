@@ -1,0 +1,2 @@
+# Decision 0017: the evidence is signed, so git must keep its bytes as they are on every checkout.
+tests/evidence/** -text

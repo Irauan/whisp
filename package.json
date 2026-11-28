@@ -15,7 +15,7 @@
     "lint": "node scripts/lint-gate.mjs",
     "architecture": "node scripts/architecture-gate.mjs",
     "lock": "node scripts/check-lock.mjs",
-    "acceptance": "npm run build && playwright test",
+    "acceptance": "node scripts/acceptance-scope.mjs --all",
     "acceptance:story": "node scripts/acceptance-scope.mjs"
   },
   "dependencies": {

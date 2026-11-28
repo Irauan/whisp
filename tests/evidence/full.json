@@ -1,0 +1,1011 @@
+{
+  "version": 1,
+  "fingerprint": "3a0e66b66a6b0de378ce0a302860948549762ab12f5c59ec883ab20e57998417",
+  "commit": "e1120ac61cad254050e3276c1687195eb0d2fa80",
+  "branch": "ci/acceptance-evidence",
+  "scope": {
+    "all": true,
+    "folders": []
+  },
+  "startedAt": "2026-11-28T17:26:18.973Z",
+  "endedAt": "2026-11-28T17:32:43.651Z",
+  "node": "v24.22.3",
+  "playwright": "1.65.1",
+  "os": "win32 x64",
+  "tests": [
+    {
+      "id": "m0-gates/s8/github-accounts.spec.ts › G18: the GitHub accounts query through the contract › G18: invoke of the contract from the renderer returns the two accounts of the fake gh",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 795
+    },
+    {
+      "id": "m0-gates/s8/github-accounts.spec.ts › G18: the GitHub accounts query through the contract › G18: the profile dialog lists the two accounts of the fake gh, through invoke",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1253
+    },
+    {
+      "id": "m0-gates/s8/invoke-guard.spec.ts › G19: invoke refuses unknown names, invalid input and other frames › G19: a valid call from the app window runs the handler, so the probe works",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 762
+    },
+    {
+      "id": "m0-gates/s8/invoke-guard.spec.ts › G19: invoke refuses unknown names, invalid input and other frames › G19: invoke from another frame returns an error and runs no handler",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 835
+    },
+    {
+      "id": "m0-gates/s8/invoke-guard.spec.ts › G19: invoke refuses unknown names, invalid input and other frames › G19: invoke with an unknown name returns an error and runs no handler",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 825
+    },
+    {
+      "id": "m0-gates/s8/invoke-guard.spec.ts › G19: invoke refuses unknown names, invalid input and other frames › G19: invoke with invalid input returns an error and runs no handler",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 886
+    },
+    {
+      "id": "m1-chat/s1/coming-soon.spec.ts › A19: Projects and Work items show \"Coming soon\" › A19: the project and the work item of an old profile do not show",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1114
+    },
+    {
+      "id": "m1-chat/s1/coming-soon.spec.ts › A19: Projects and Work items show \"Coming soon\" › A19: the sidebar entry Projects shows \"Coming soon\", and its page shows \"Coming soon\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 887
+    },
+    {
+      "id": "m1-chat/s1/coming-soon.spec.ts › A19: Projects and Work items show \"Coming soon\" › A19: the sidebar entry Work items shows \"Coming soon\", and its page shows \"Coming soon\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 989
+    },
+    {
+      "id": "m1-chat/s10/rename.spec.ts › S10: Rename › S10-14: Rename saves the title \"My name\", Escape keeps the old title, a blank title is refused, and a later title of the agent changes nothing",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3614
+    },
+    {
+      "id": "m1-chat/s10/strip.spec.ts › S10: the title strip and the menu \"Session options\" › S10-10: the title strip holds the title and the button \"Session options\", and no header row with a trash button shows",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2641
+    },
+    {
+      "id": "m1-chat/s10/strip.spec.ts › S10: the title strip and the menu \"Session options\" › S10-11: a click on the title opens nothing, the arrow opens the menu, and \"Delete\" asks the same confirmation as today",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2912
+    },
+    {
+      "id": "m1-chat/s10/strip.spec.ts › S10: the title strip and the menu \"Session options\" › S10-12: a draft shows the title \"New session\", and its menu shows \"Discard draft\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1092
+    },
+    {
+      "id": "m1-chat/s10/strip.spec.ts › S10: the title strip and the menu \"Session options\" › S10-13: Escape closes the menu, and the focus is on the arrow",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2519
+    },
+    {
+      "id": "m1-chat/s10/strip.spec.ts › S10: the title strip and the menu \"Session options\" › S10-15: the menu holds \"Rename\", \"Fork\", \"Archive\" and \"Delete\", with icons, \"Coming soon\" and the shortcut letters",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2677
+    },
+    {
+      "id": "m1-chat/s10/title.spec.ts › S10: the title that the agent reports becomes the title of the session › S10-1: a title that the agent sends during the turn shows in the window and the sidebar, and stays after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3531
+    },
+    {
+      "id": "m1-chat/s10/title.spec.ts › S10: the title that the agent reports becomes the title of the session › S10-2: a title that the agent sends outside a turn shows in the window and the sidebar",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2669
+    },
+    {
+      "id": "m1-chat/s10/title.spec.ts › S10: the title that the agent reports becomes the title of the session › S10-3: the title of session A shows in the sidebar row of A, and the open window of session B does not change",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3155
+    },
+    {
+      "id": "m1-chat/s11/folders.spec.ts › S11 folders: saved collapse, the \"+\" menu, added and removed folders › S11-13: a collapsed group stays collapsed after a restart and after a switch to another profile and back; the other profile is not affected",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1805
+    },
+    {
+      "id": "m1-chat/s11/folders.spec.ts › S11 folders: saved collapse, the \"+\" menu, added and removed folders › S11-14: the \"+\" menu of \"Sessions\" shows \"Start session in\" with the two folders, \"Add from GitHub\" and \"Add from URL\" disabled with \"Coming soon\", and \"Add local folder or repository\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1124
+    },
+    {
+      "id": "m1-chat/s11/folders.spec.ts › S11 folders: saved collapse, the \"+\" menu, added and removed folders › S11-15: \"Add local folder or repository\" adds a group with \"No sessions yet\" that stays after a restart; \"Remove folder\" of its right-click menu removes it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1928
+    },
+    {
+      "id": "m1-chat/s11/folders.spec.ts › S11 folders: saved collapse, the \"+\" menu, added and removed folders › S11-24: the right-click menu of a folder shows \"New session\" and \"Remove folder\"; it removes the empty folder F, it is disabled for G with a session, and Escape closes the menu",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1348
+    },
+    {
+      "id": "m1-chat/s11/groups.spec.ts › S11 groups: each folder is a group row with a folder icon, a toggle and a \"+\" › S11-1: two folders with sessions show two group rows with a folder icon and the folder name; the first starts 0 to 4 px under \"Sessions\"; session rows are indented",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1118
+    },
+    {
+      "id": "m1-chat/s11/groups.spec.ts › S11 groups: each folder is a group row with a folder icon, a toggle and a \"+\" › S11-16: when the user deletes the one session of a folder, its group stays with \"No sessions yet\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1186
+    },
+    {
+      "id": "m1-chat/s11/groups.spec.ts › S11 groups: each folder is a group row with a folder icon, a toggle and a \"+\" › S11-2: on hover of a group row, and with the keyboard focus on its toggle, the chevron replaces the folder icon and \"New session in <name>\" shows",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1231
+    },
+    {
+      "id": "m1-chat/s11/groups.spec.ts › S11 groups: each folder is a group row with a folder icon, a toggle and a \"+\" › S11-3: a click, then Enter, then Space on the toggle set aria-expanded false, true, false, and hide and show the rows of the group",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1241
+    },
+    {
+      "id": "m1-chat/s11/groups.spec.ts › S11 groups: each folder is a group row with a folder icon, a toggle and a \"+\" › S11-4: with the New page open with folder F, \"New session in G\" makes the composer show G and creates no session",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1068
+    },
+    {
+      "id": "m1-chat/s11/status.spec.ts › S11 status: Working, New answer and Needs your answer on the session rows › S11-10: a permission card in A, which is not open, gives A \"Needs your answer\" with the hand; after the agent withdraws it, the hand goes away",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2962
+    },
+    {
+      "id": "m1-chat/s11/status.spec.ts › S11 status: Working, New answer and Needs your answer on the session rows › S11-11: a collapsed group with a session that needs the user shows the hand; a collapsed group with an unread session shows the blue icon",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3533
+    },
+    {
+      "id": "m1-chat/s11/status.spec.ts › S11 status: Working, New answer and Needs your answer on the session rows › S11-12: a start that fails (not signed in) while the session is not open gives \"New answer\"; a stop by the user sets no mark",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4643
+    },
+    {
+      "id": "m1-chat/s11/status.spec.ts › S11 status: Working, New answer and Needs your answer on the session rows › S11-5: while a turn runs, the row has \"Working\" and an animation; with reduced motion no animation; after the turn no \"Working\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2823
+    },
+    {
+      "id": "m1-chat/s11/status.spec.ts › S11 status: Working, New answer and Needs your answer on the session rows › S11-6: with B open and the focus on the window, the end of the turn of A gives A \"New answer\"; opening A clears it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2864
+    },
+    {
+      "id": "m1-chat/s11/status.spec.ts › S11 status: Working, New answer and Needs your answer on the session rows › S11-7: with A open, a blur, then the end of the turn of A, gives A \"New answer\"; the focus then clears it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2734
+    },
+    {
+      "id": "m1-chat/s11/status.spec.ts › S11 status: Working, New answer and Needs your answer on the session rows › S11-8: with A open and the focus on the window, the end of the turn of A sets no mark",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2837
+    },
+    {
+      "id": "m1-chat/s11/status.spec.ts › S11 status: Working, New answer and Needs your answer on the session rows › S11-9: a session with the unread mark keeps it after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3307
+    },
+    {
+      "id": "m1-chat/s11/viewing.spec.ts › S11-21: the renderer sends sessions.set-viewing at each change of the view › S11-21: set-viewing is sent at the start, at a click, at Back, at Forward, and at a delete that goes to the New page, each time with the right ID",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1501
+    },
+    {
+      "id": "m1-chat/s2/import.spec.ts › A17: the first start imports the old profile › A17 (flow 1): the first start shows a dialog that asks for the workspace directory of each profile, and saves them",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 874
+    },
+    {
+      "id": "m1-chat/s2/import.spec.ts › A17: the first start imports the old profile › A17: 2 profiles and 3 sessions exist, and each draft has the mode of the import order (Plan, Autopilot, Approve all)",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1145
+    },
+    {
+      "id": "m1-chat/s2/import.spec.ts › A17: the first start imports the old profile › A17: after the import, a switch of the profile and an edit of its workspace directory leave workspace.json and runs/ byte-equal",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1057
+    },
+    {
+      "id": "m1-chat/s2/import.spec.ts › A17: the first start imports the old profile › A17: the GitHub account of an old account carries over to its profile",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1172
+    },
+    {
+      "id": "m1-chat/s2/import.spec.ts › A17: the first start imports the old profile › A17: the import order maps Assisted to Auto, the other settings to Ask, and Plan before Assisted",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 879
+    },
+    {
+      "id": "m1-chat/s2/import.spec.ts › A17: the first start imports the old profile › A17: the old workspace.json and runs/ stay byte-equal, and a second start imports nothing again",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1784
+    },
+    {
+      "id": "m1-chat/s2/unreadable-files.spec.ts › A18: Aether keeps an unreadable file aside, shows a message, and never overwrites it › A18: an unreadable database is kept aside, a message shows, and Aether never overwrites it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1117
+    },
+    {
+      "id": "m1-chat/s2/unreadable-files.spec.ts › A18: Aether keeps an unreadable file aside, shows a message, and never overwrites it › A18: an unreadable workspace.json is kept aside, a message shows, and Aether never overwrites it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1079
+    },
+    {
+      "id": "m1-chat/s3/new-session-mode.spec.ts › A14: a new session copies the mode of the last session, except Approve all › A14: after a last session with Approve all, a new session shows Ask",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1005
+    },
+    {
+      "id": "m1-chat/s3/new-session-mode.spec.ts › A14: a new session copies the mode of the last session, except Approve all › A14: after a last session with Auto, a new session shows Auto",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 919
+    },
+    {
+      "id": "m1-chat/s3/new-session-mode.spec.ts › A14: a new session copies the mode of the last session, except Approve all › A14: after the user creates a session with Auto, then one with Approve all, the next new session shows Auto, then Ask, also after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3018
+    },
+    {
+      "id": "m1-chat/s3/new-session-mode.spec.ts › A14: a new session copies the mode of the last session, except Approve all › A14: the last session is the last session of the current profile",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1124
+    },
+    {
+      "id": "m1-chat/s3/sessions.spec.ts › S3: sessions are created, listed, opened and deleted from the database › S3 create and list: Start session saves a new session, lists it in the sidebar, opens it, and lists it after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2523
+    },
+    {
+      "id": "m1-chat/s3/sessions.spec.ts › S3: sessions are created, listed, opened and deleted from the database › S3 delete: Delete session asks first, then removes the session from the sidebar and the database",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1625
+    },
+    {
+      "id": "m1-chat/s3/sessions.spec.ts › S3: sessions are created, listed, opened and deleted from the database › S3 open: a draft opens with its prompt in the composer and its imported mode",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1149
+    },
+    {
+      "id": "m1-chat/s3/settings-menu.spec.ts › A13: the settings menu has one Mode control, and Worktree and the session attachment are coming soon › A13: no Tool permissions control exists",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 957
+    },
+    {
+      "id": "m1-chat/s3/settings-menu.spec.ts › A13: the settings menu has one Mode control, and Worktree and the session attachment are coming soon › A13: one Mode control shows the five modes: Ask, Accept edits, Plan, Auto, Approve all",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1582
+    },
+    {
+      "id": "m1-chat/s3/settings-menu.spec.ts › A13: the settings menu has one Mode control, and Worktree and the session attachment are coming soon › A13: the session attachment shows \"coming soon\" and is disabled",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 939
+    },
+    {
+      "id": "m1-chat/s3/settings-menu.spec.ts › A13: the settings menu has one Mode control, and Worktree and the session attachment are coming soon › A13: Worktree shows \"coming soon\" and is disabled",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 875
+    },
+    {
+      "id": "m1-chat/s4/chat.spec.ts › A1, A2, A3, G11 and G12: chat in a session › A1 and G11: the reply to \"Say hello\" streams into the session window in R/repo-a, the entries are saved, and the app runs in a temporary data folder",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2710
+    },
+    {
+      "id": "m1-chat/s4/chat.spec.ts › A1, A2, A3, G11 and G12: chat in a session › A2: \"Say it again\" gets its reply in the same agent session",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2682
+    },
+    {
+      "id": "m1-chat/s4/chat.spec.ts › A1, A2, A3, G11 and G12: chat in a session › A3: Stop during a long reply with an open tool call shows \"Stopped.\", the tool call failed, and a ready composer",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2853
+    },
+    {
+      "id": "m1-chat/s4/chat.spec.ts › A1, A2, A3, G11 and G12: chat in a session › G12: the app shows \"Working\" while the agent waits at a gate, and the reply after the gate opens",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2702
+    },
+    {
+      "id": "m1-chat/s4/environment.spec.ts › A16: the agent environment comes from an allow list › A16: the agent gets neither ANTHROPIC_API_KEY nor FOO of Aether, and GH_TOKEN of the GitHub account of the profile",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2743
+    },
+    {
+      "id": "m1-chat/s4/mode.spec.ts › S4 defect \"no permission mode\": Aether sets the mode before the first message › S4 permission mode: a session in mode Ask sends session/set_mode \"default\" on its agent session before the first prompt",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2563
+    },
+    {
+      "id": "m1-chat/s4/processes.spec.ts › A7: two sessions that start at the same time each get their own process › A7: two sessions in two folders that send before any process is ready both get replies, each from its own process",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3356
+    },
+    {
+      "id": "m1-chat/s4/provider-snapshot.spec.ts › Decision 0013: a session resumes with the provider settings of its first start › Decision 0013 provider snapshot: after a change of the Claude folder from F1 to F2 and a restart, the old session resumes with F1 and a new session starts with F2",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 5503
+    },
+    {
+      "id": "m1-chat/s4/restart.spec.ts › A6 and A20: a new agent process resumes the agent session › A20: when the agent process exits during a turn, a notice shows the exit code and the last log lines, and the next message starts a new process that resumes",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2908
+    },
+    {
+      "id": "m1-chat/s4/restart.spec.ts › A6 and A20: a new agent process resumes the agent session › A6: after a restart, the session shows both turns, and the next message resumes the same agent session",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4793
+    },
+    {
+      "id": "m1-chat/s4/sign-in.spec.ts › A8: a missing sign-in shows a notice with the sign-in steps › A8: \"auth required\" shows \"Claude Code is not signed in.\" and the sign-in steps, and Aether goes on",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2784
+    },
+    {
+      "id": "m1-chat/s5/closed-cards.spec.ts › S5-28 and S5-31: cards that closed without an answer › S5-28: a withdrawn card, a card of an agent that exited and a card open at the quit show their reasons, also after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3836
+    },
+    {
+      "id": "m1-chat/s5/closed-cards.spec.ts › S5-28 and S5-31: cards that closed without an answer › S5-31: after a kill of Aether with a card open, the next start changes the saved outcome open to interrupted before the session opens, and the card shows \"Not answered: Aether stopped unexpectedly.\" with no button",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3468
+    },
+    {
+      "id": "m1-chat/s5/decision-cards.spec.ts › S5-6, S5-20, S5-24, S5-26 and S5-27: decision cards › S5-20: after \"Allow\" the card stays with no buttons, the question secondary and \"Allow\" primary, also after a restart; Stop on an open card shows \"Not answered: you pressed Stop.\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3724
+    },
+    {
+      "id": "m1-chat/s5/decision-cards.spec.ts › S5-6, S5-20, S5-24, S5-26 and S5-27: decision cards › S5-24: \"Yes\" is a primary split button with \"More allow options\" and the menuitem of the \"always\" option, which sends its option; a safety ask puts the refuse group first; context secondary, question primary",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3190
+    },
+    {
+      "id": "m1-chat/s5/decision-cards.spec.ts › S5-6, S5-20, S5-24, S5-26 and S5-27: decision cards › S5-26: at a wide width the buttons of a decision card sit on one line, each sized to its content; at 375 px each takes the full width of the card, at equal size, stacked",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3019
+    },
+    {
+      "id": "m1-chat/s5/decision-cards.spec.ts › S5-6, S5-20, S5-24, S5-26 and S5-27: decision cards › S5-27: while the answer is sent the card shows the answered layout with a spinner and no button, as \"Permission request\"; it becomes \"Permission answered\"; a refused answer brings the buttons back with the error line",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3057
+    },
+    {
+      "id": "m1-chat/s5/decision-cards.spec.ts › S5-6, S5-20, S5-24, S5-26 and S5-27: decision cards › S5-6: on a safety ask \"No\" is the first and the primary button; on another request the first allow-once option is first and primary",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3053
+    },
+    {
+      "id": "m1-chat/s5/live-mode.spec.ts › S5-7 and S5-15: the live mode and the refusal fallback › S5-15: the refusal fallback shows \"Keep the refusal\" first and primary; \"Retry with claude-opus-5-5\" sends accept; the model button shows Opus 5.5, also after a restart, and the next process starts with it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4974
+    },
+    {
+      "id": "m1-chat/s5/live-mode.spec.ts › S5-7 and S5-15: the live mode and the refusal fallback › S5-7: after the plan exit \"Yes, auto-accept edits\" the agent reports acceptEdits, the Mode control shows \"Accept edits\", and after a restart the session starts in acceptEdits",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 5051
+    },
+    {
+      "id": "m1-chat/s5/question-cards.spec.ts › S5-9, S5-10, S5-21, S5-22 and S5-23: the question cards of Claude › S5-10: a multi select with \"Other\": two checked rows, the checked row \"Other\" and its text reach the agent as the array and the custom text",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2981
+    },
+    {
+      "id": "m1-chat/s5/question-cards.spec.ts › S5-9, S5-10, S5-21, S5-22 and S5-23: the question cards of Claude › S5-21: a single select and a multi select with \"Other\" turn into the answered card \"Claude asked\", one row per question with the answer below, also after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3588
+    },
+    {
+      "id": "m1-chat/s5/question-cards.spec.ts › S5-9, S5-10, S5-21, S5-22 and S5-23: the question cards of Claude › S5-22: a question with no pick, a skipped form and a stopped form show the reason in each row",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3074
+    },
+    {
+      "id": "m1-chat/s5/question-cards.spec.ts › S5-9, S5-10, S5-21, S5-22 and S5-23: the question cards of Claude › S5-23: a row click selects it and sends nothing; \"Submit\" is disabled until a pick or a text; no row is preselected",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2942
+    },
+    {
+      "id": "m1-chat/s5/question-cards.spec.ts › S5-9, S5-10, S5-21, S5-22 and S5-23: the question cards of Claude › S5-9: initialize declares form elicitation; a single select shows one radio row for each option, in order, with its explanation; a row click and \"Submit\" send accept with that const",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2934
+    },
+    {
+      "id": "m1-chat/s5/queue.spec.ts › A4, A5, S5-1, S5-17, S5-18 and S5-19: the permission queue › A4: two permissions at the same time show two cards; Allow on the first and Refuse on the second reach the agent, each for its own request",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2910
+    },
+    {
+      "id": "m1-chat/s5/queue.spec.ts › A4, A5, S5-1, S5-17, S5-18 and S5-19: the permission queue › A5: Stop with two open requests shows both cards as not answered, with \"Not answered: you pressed Stop.\", and the agent receives cancelled for both",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2860
+    },
+    {
+      "id": "m1-chat/s5/queue.spec.ts › A4, A5, S5-1, S5-17, S5-18 and S5-19: the permission queue › S5-1: the user answers the second card first, and each request gets its own answer",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2896
+    },
+    {
+      "id": "m1-chat/s5/queue.spec.ts › A4, A5, S5-1, S5-17, S5-18 and S5-19: the permission queue › S5-17: two open cards show inside the log, each right after its tool call, in the order of arrival; a later entry comes after them; the dock holds no card",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2826
+    },
+    {
+      "id": "m1-chat/s5/queue.spec.ts › A4, A5, S5-1, S5-17, S5-18 and S5-19: the permission queue › S5-18: a card that comes while the user scrolled up does not move the log; the status line shows \"Waiting for your answer\" and \"Show request\", which brings the oldest open card into view and focuses it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3020
+    },
+    {
+      "id": "m1-chat/s5/queue.spec.ts › A4, A5, S5-1, S5-17, S5-18 and S5-19: the permission queue › S5-19: a new card does not take the focus, and a key typed in \"Prompt\" goes to the composer",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2898
+    },
+    {
+      "id": "m1-chat/s5/trust-root.spec.ts › S5-13 and S5-14: the repository root in the trust question › S5-13 root above R: a folder under R in a repository whose root holds R shows \"Repository\", \"Repository root\" and the warning that names R and the profile",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2193
+    },
+    {
+      "id": "m1-chat/s5/trust-root.spec.ts › S5-13 and S5-14: the repository root in the trust question › S5-13 root equals R: a folder under R in a repository whose root is R shows \"Repository root\" and the warning that names R and the profile",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1192
+    },
+    {
+      "id": "m1-chat/s5/trust-root.spec.ts › S5-13 and S5-14: the repository root in the trust question › S5-14: a folder in a repository inside R shows the repository root path and no warning",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1231
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: Aether resolves a path before it compares it with the workspace directory › A10 junction: a junction in R that points outside R is outside the workspace directory",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2912
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: Aether resolves a path before it compares it with the workspace directory › A10 letter case: with R saved in upper case, R/repo-b gets the trust question and not the directory question, and after Trust an upper-case spelling of repo-b asks nothing",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 5150
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: Aether resolves a path before it compares it with the workspace directory › A10 path with \"..\": R\\..\\..\\outside\\notes is outside the workspace directory R",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2928
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: Aether resolves a path before it compares it with the workspace directory › A10 sibling folder: R-backup, whose name starts with the name of R, is outside the workspace directory R",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2875
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: the directory questions › A10 always: \"Always allow for this profile\" starts the session, the next session in the folder asks nothing, also after a restart, and another profile still asks",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 6553
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: the directory questions › A10 another profile: a folder under the workspace directory of \"Client Example\" in a session of \"Personal\" names both profiles and the Claude folder that would read the files",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3085
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: the directory questions › A10 no workspace directory: for a profile without a workspace directory, every folder is outside it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2830
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: the directory questions › A10 once: \"Allow once\" starts the session, and a new session in the same folder asks again",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3675
+    },
+    {
+      "id": "m1-chat/s6/directories.spec.ts › A10: the directory questions › A10 outside and Cancel: a folder outside the workspace directory asks once, always for this profile, or cancel; no agent process exists before the answer or after Cancel",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3759
+    },
+    {
+      "id": "m1-chat/s6/trust.spec.ts › A9: a plain folder with a hook or an MCP server (user decision, 2026-11-27) › A9 plain folder and Cancel: a plain folder under R with a SessionStart hook and .mcp.json gets the trust question with both, and Cancel runs nothing",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3832
+    },
+    {
+      "id": "m1-chat/s6/trust.spec.ts › A9: a plain folder with a hook or an MCP server (user decision, 2026-11-27) › A9 plain folder and Trust: Trust starts the session in the plain folder with a hook and .mcp.json",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4158
+    },
+    {
+      "id": "m1-chat/s6/trust.spec.ts › A9: the trust question of a repository › A9 one repository: Trust of R/repo-b covers a folder inside repo-b, but R/repo-c in the same workspace directory still asks, with its own hook and MCP server",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3991
+    },
+    {
+      "id": "m1-chat/s6/trust.spec.ts › A9: the trust question of a repository › A9 question and Cancel: the first message in R/repo-b shows the hook and the MCP server, no agent process exists, and Cancel leaves no process, runs no hook and shows \"Trust refused\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3848
+    },
+    {
+      "id": "m1-chat/s6/trust.spec.ts › A9: the trust question of a repository › A9 Trust: Trust starts the session in R/repo-b, and a second session in R/repo-b asks nothing, also after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 7994
+    },
+    {
+      "id": "m1-chat/s6/trust.spec.ts › A9: trust belongs to one profile (user decision, 2026-11-27) › A9 per profile: after \"Personal\" trusts R/repo-b, a session of \"Client Example\" in R/repo-b still gets the trust question",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3452
+    },
+    {
+      "id": "m1-chat/s7/attachments.spec.ts › A15: file and folder attachments reach the agent › A15: the first message has a resource link for the file and for the folder outside the session folder, and the folder is an additional directory",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2685
+    },
+    {
+      "id": "m1-chat/s7/claude-account.spec.ts › Decision 0011, subscription only: Aether never passes --hide-claude-auth › Decision 0011: the agent process of Claude Code gets only the arguments of its agents.json entry, without --hide-claude-auth",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2615
+    },
+    {
+      "id": "m1-chat/s7/claude-account.spec.ts › Decision 0011, subscription only: Aether never passes --hide-claude-auth › Decision 0011: the built-in launch of Claude Code has no argument --hide-claude-auth",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2
+    },
+    {
+      "id": "m1-chat/s7/claude-account.spec.ts › User decision 2026-11-27: a Claude account is only its config folder › Claude account: \"Profile settings\" and \"Add profile\" have the field \"Claude folder\" and no field \"Claude profile name\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1215
+    },
+    {
+      "id": "m1-chat/s7/claude-account.spec.ts › User decision 2026-11-27: a Claude account is only its config folder › Claude account: the agent environment has no ANTHROPIC_PROFILE, also when Aether has one and a profile name is sent",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2586
+    },
+    {
+      "id": "m1-chat/s7/directories.spec.ts › A15 with A10: the S6 questions guard the extra directories of a session › A15 with A10 \"..\": an extra directory given with \"..\" gets the directory question of its real target, a folder of another profile",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2994
+    },
+    {
+      "id": "m1-chat/s7/directories.spec.ts › A15 with A10: the S6 questions guard the extra directories of a session › A15 with A10 junction: an extra directory given through a junction in the workspace directory gets the directory question of its real target outside it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2987
+    },
+    {
+      "id": "m1-chat/s7/directories.spec.ts › A15 with A10: the S6 questions guard the extra directories of a session › A15 with A10 resume: after a restart, a resume with an extra directory that is not yet trusted asks the trust question before any agent process starts",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 5839
+    },
+    {
+      "id": "m1-chat/s7/directories.spec.ts › A15 with A10: the S6 questions guard the extra directories of a session › A15 with A10 Trust: after \"Trust\", the start goes on and the agent gets the extra directory in session/new",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3751
+    },
+    {
+      "id": "m1-chat/s7/directories.spec.ts › A15 with A10: the S6 questions guard the extra directories of a session › A15 with A10 untrusted extra directory: an extra directory in an untrusted Git repository asks the trust question, and no agent process starts while it is open",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3133
+    },
+    {
+      "id": "m1-chat/s7/refusals.spec.ts › S3 review notes for S7: settings that Aether does not know are refused at start › S3 review precondition: a known model and a file attachment start an agent process through the same contracts",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2588
+    },
+    {
+      "id": "m1-chat/s7/refusals.spec.ts › S3 review notes for S7: settings that Aether does not know are refused at start › S3 review: a model that Aether does not know is refused at start: no prompt reaches the agent, and the session shows a start notice",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3304
+    },
+    {
+      "id": "m1-chat/s7/refusals.spec.ts › S3 review notes for S7: settings that Aether does not know are refused at start › S3 review: a session attachment is refused at start, and no agent process starts",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1007
+    },
+    {
+      "id": "m1-chat/s7/refusals.spec.ts › S3 review notes for S7: settings that Aether does not know are refused at start › S3 review: an attachment of an unknown kind is refused at start, and no agent process starts",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1040
+    },
+    {
+      "id": "m1-chat/s7/settings.spec.ts › A12: the model and the mode of a session reach the agent › A12: Auto with a model that cannot use it shows the notice that Claude uses Accept edits",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2576
+    },
+    {
+      "id": "m1-chat/s7/settings.spec.ts › A12: the model and the mode of a session reach the agent › A12: mode Accept edits gives the permission mode acceptEdits before the first message",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2716
+    },
+    {
+      "id": "m1-chat/s7/settings.spec.ts › A12: the model and the mode of a session reach the agent › A12: mode Approve all gives the permission mode bypassPermissions before the first message",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2625
+    },
+    {
+      "id": "m1-chat/s7/settings.spec.ts › A12: the model and the mode of a session reach the agent › A12: mode Auto gives the permission mode auto before the first message",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2689
+    },
+    {
+      "id": "m1-chat/s7/settings.spec.ts › A12: the model and the mode of a session reach the agent › A12: mode Plan gives the permission mode plan before the first message",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2686
+    },
+    {
+      "id": "m1-chat/s7/settings.spec.ts › A12: the model and the mode of a session reach the agent › A12: model Opus 5.5 and mode Ask give the model claude-opus-5-5 and the mode default before the first message",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2579
+    },
+    {
+      "id": "m1-chat/s7/settings.spec.ts › A12: the model and the mode of a session reach the agent › A12: the model Default sends no model to the agent",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2439
+    },
+    {
+      "id": "m1-chat/s8/composer.spec.ts › S8 composer › Composer: \"Prompt\" grows from 2 lines up to 8 lines and then scrolls inside, \"Add context\" is disabled, no mic, and the controls sit in a row inside the box",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2875
+    },
+    {
+      "id": "m1-chat/s8/failed-turn.spec.ts › S8 failed turn › S8-8: the agent exits with exit code 7 and a log line: a muted line with an info icon shows \"exit code 7\", and the log line is in the fold-out \"Show log\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1555
+    },
+    {
+      "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): the log \"Transcript\" is the scroll element, no wrapper and no page scrolls, and the header and the composer stay in view",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2715
+    },
+    {
+      "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): the transcript follows new entries only at the bottom, and keeps the position when the user scrolled up",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3183
+    },
+    {
+      "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): with a tall dock, the list of the plan scrolls inside, the log keeps a height above zero, and the composer stays in view",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2914
+    },
+    {
+      "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame, header: the title strip holds only the title and \"Session options\", with no facts row",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2544
+    },
+    {
+      "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-6: in a draft, the user picks Opus 5.5 with the model button, and the first start sends that model to the agent",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2626
+    },
+    {
+      "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-7: after the first message, sessions.set-model answers session-started, and the saved model stays",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2551
+    },
+    {
+      "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-7: after the first message, the model button shows the model of the session and is disabled",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2608
+    },
+    {
+      "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-3: a new plan replaces the old one in the widget, and the transcript shows one \"Updated the plan\" at that point",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2966
+    },
+    {
+      "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-4: a change of the step states only adds no \"Updated the plan\", also after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3389
+    },
+    {
+      "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-5: a plan with no steps clears the widget and shows \"Updated the plan\", also after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3468
+    },
+    {
+      "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › A11: the widget shows \"Plan 1 of 3\" with a completed step, a step in progress and a pending step, and the same plan after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3993
+    },
+    {
+      "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › S8-1: the widget is in the dock, outside the transcript, below it and above the composer, and later replies come above it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3010
+    },
+    {
+      "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › S8-2: the widget stays after the turn ends, and the user can fold and unfold it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3181
+    },
+    {
+      "id": "m1-chat/s9/child-process.spec.ts › S9-4: after a release, no process of the agent tree runs › S9-4: when the idle limit releases the process whose agent started a child process, the child process ends too",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 8424
+    },
+    {
+      "id": "m1-chat/s9/process-limit.spec.ts › A22: at most 6 idle processes stay open, and an active session never closes for this limit › A22: the seventh idle process closes the oldest idle one, never the active session, and the oldest idle one closes again when the active turn ends",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 10745
+    }
+  ]
+}

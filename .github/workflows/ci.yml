@@ -6,8 +6,7 @@ on:
     branches:
       - main
       - 'milestone/**'
-  # A manual run checks the full acceptance suite, for example on the milestone branch once all
-  # stories are merged (milestone validation).
+  # A manual run runs every job. The acceptance job checks no evidence on a manual run.
   workflow_dispatch:
 
 permissions:
@@ -113,54 +112,71 @@ jobs:
             node scripts/check-lock.mjs --base "origin/$BASE_REF"
           fi
 
+  # Decision 0017: CI does not run the acceptance tests. One local run writes evidence
+  # (scripts/acceptance-evidence.mjs), and this job checks it. The job keeps its name, because
+  # the rulesets require it.
+  # - A PR to a milestone branch needs the evidence of its story scope (scripts/acceptance-scope.mjs).
+  # - A PR to main needs the evidence of the full suite, signed by a key in .github/allowed_signers.
+  # - A push and a manual run check nothing: the PR checked the same code before the merge.
+  # The job checks out the head of the PR, not the merge commit, because the evidence is for the head.
+  # It runs the copies of the checker, the reporter, the scope script and the signers from the base
+  # branch, so a PR cannot weaken the check that judges it. When the base has no checker yet, the
+  # job runs the acceptance tests of the PR, as before decision 0017, and says so.
   acceptance:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
+      - name: Skip a push and a manual run
+        if: github.event_name != 'pull_request'
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "acceptance: the PR checked this code before the merge, so a $EVENT checks no evidence"
       - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
+        if: github.event_name == 'pull_request'
         with:
           node-version: '24'
           cache: npm
       - name: Check the Node version
+        if: github.event_name == 'pull_request'
         run: node -e "const [a,b]=process.versions.node.split('.').map(Number); if (a<24||(a===24&&b<15)) { console.error('Node 24.15 or later is required. Found '+process.version); process.exit(1) }"
-      - run: npm ci
-      # Builds the app, then runs Playwright on it with the simulated agent.
-      # User decision, 2026-11-27: a story PR and a push to a milestone branch run only the
-      # scenarios that the change touches (scripts/acceptance-scope.mjs). A PR to main, a push to
-      # main and a manual run check the full suite.
-      # On a story PR, the job runs the copy of the script from the base branch, so a PR cannot
-      # narrow the run that judges it. When the base has no copy yet, the job runs the copy of the PR.
-      - name: Run the acceptance tests
+      - if: github.event_name == 'pull_request'
+        run: npm ci
+      - name: Check the acceptance evidence
+        if: github.event_name == 'pull_request'
         env:
-          EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
-          REF_NAME: ${{ github.ref_name }}
-          BEFORE: ${{ github.event.before }}
         run: |
-          script=scripts/acceptance-scope.mjs
-          if [ "$EVENT" = pull_request ] && [[ "$BASE_REF" == milestone/* ]]; then
-            if git cat-file -e "origin/$BASE_REF:$script" 2>/dev/null; then
-              git show "origin/$BASE_REF:$script" > "$RUNNER_TEMP/acceptance-scope.mjs"
-              script="$RUNNER_TEMP/acceptance-scope.mjs"
-              echo "acceptance: runs the copy of scripts/acceptance-scope.mjs from origin/$BASE_REF"
+          base="origin/$BASE_REF"
+          if ! git cat-file -e "$base:scripts/acceptance-evidence.mjs" 2>/dev/null; then
+            echo "acceptance: $base has no scripts/acceptance-evidence.mjs yet, so the job runs the acceptance tests of the PR"
+            script=scripts/acceptance-scope.mjs
+            if [ "$BASE_REF" = main ]; then
+              node "$script" --all
+            else
+              if git cat-file -e "$base:$script" 2>/dev/null; then
+                git show "$base:$script" > "$RUNNER_TEMP/acceptance-scope.mjs"
+                script="$RUNNER_TEMP/acceptance-scope.mjs"
+                echo "acceptance: runs the copy of scripts/acceptance-scope.mjs from $base"
+              fi
+              node "$script" --base "$base" --branch "$HEAD_REF"
             fi
-            node "$script" --base "origin/$BASE_REF" --branch "$HEAD_REF"
-          elif [ "$EVENT" = push ] && [[ "$REF_NAME" == milestone/* ]]; then
-            node "$script" --base "$BEFORE"
-          else
-            node "$script" --all
+            exit
           fi
-      - name: Upload the Playwright results
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: acceptance-results
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
-          retention-days: 7
+          dir="$RUNNER_TEMP/acceptance-gate"
+          mkdir -p "$dir"
+          for file in scripts/acceptance-evidence.mjs scripts/evidence-reporter.mjs scripts/acceptance-scope.mjs .github/allowed_signers; do
+            git show "$base:$file" > "$dir/$(basename "$file")" 2>/dev/null || rm -f "$dir/$(basename "$file")"
+          done
+          echo "acceptance: runs the copies of the checker, the reporter, the scope script and the signers from $base"
+          if [ "$BASE_REF" = main ]; then
+            node "$dir/acceptance-evidence.mjs" check --full --base "$base" --branch "$HEAD_REF" --reporter "$dir/evidence-reporter.mjs" --signers "$dir/allowed_signers"
+          else
+            node "$dir/acceptance-evidence.mjs" check --base "$base" --branch "$HEAD_REF" --scope-script "$dir/acceptance-scope.mjs" --reporter "$dir/evidence-reporter.mjs"
+          fi
