@@ -6,6 +6,8 @@ Placement: the user said "I want it now ... It should land before the M2" (2026-
 
 ## Outcome
 
+S3 (added 2026-11-28, user: "Put it in m1b"): the tool calls in a row fold into one line, like the Claude desktop app. Spec: `stories/s3-tool-groups.md`. Approved by the user on 2026-11-28 ("Approve").
+
 S2 (added 2026-11-28): the user can paste an image into a composer, like in the Claude desktop app. It goes to Claude with the message and shows in the transcript. Spec: `stories/s2-image-paste.md`.
 
 
@@ -96,6 +98,8 @@ See `stories/s1-next-step-card.md`, "Checks": N1 to N20, and the live check. S2:
 | The term "next-step card" | User, in the design review | Spec, "Terms" |
 | The card after the closing message | User, in the design review | Spec, open choice 3 |
 | Closed cards stay | User, in the design review | Spec, open choice 5 |
+| S3 saved format: description and output of a tool call | User, in the S3 design review | S3 spec, "Data", open choice 1 |
+| S3 change of locked m1 tests (`toolCall` and `frame.spec.ts:163` with `includeHidden`) | User, in the S3 design review | S3 spec, "Locked tests", open choice 4 |
 
 ## Assumptions and risks
 
@@ -112,4 +116,4 @@ None yet. The design review lists them.
 
 ## Budget
 
-10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used: 8 (S1: design review 2, test author 1, builder 1, reviewer 1; fix #64: reviewer 2; S2: design review 1). Raised to 15 by the user (2026-11-28, S2 approval). Left after the raise: S2 design review 1, S2 test author 1, S2 reviewer 2, validator 1, M2-sync test author 1, rework 1. The coordinator builds S2 itself. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
+10 agent runs at the start; raised to 15 by the user at the S2 approval (2026-11-28). Used: 13. S1: design review 2, test author 1, builder 1, reviewer 1. Fix #64: reviewer 2. S2: design review 2, test author 1, builder 1. Fix #66: reviewer 1. S3: design review 1. Raised to 24 by the user at the S3 approval (2026-11-28). Left then: S2 reviewer 2, S3 design review 1, S3 test author 1, S3 builder 1, S3 reviewer 2, validator 1, M2-sync test author 1, rework 2. Builder runs: the user allowed the coordinator to build (2026-11-28: "you can implement it yourself"); the coordinator uses a builder agent for large stories.

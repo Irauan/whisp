@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 Tool groups mockup</title>
+<style>
+/* Tokens copied from src/renderer/src/styles.css (:root), as in the m1 S5 mockup. */
+:root {
+  color-scheme: dark;
+  --canvas: #070709; --sidebar: #101013; --raised: #0d0d0f; --selected: #212126; --hover: #18181b;
+  --line: #2d2d33; --text: #eeeef1; --muted: #9d9ea6; --accent: #ac99ff; --fill: #6030f0; --on-fill: #fff;
+  --danger: #e5786d; --attention: #d29922;
+  /* Mockup only: the color of the change marks. */
+  --mark: #f2c14e;
+  font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; color: var(--text); background: var(--canvas);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px 64px; background: var(--canvas); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.muted { color: var(--muted); }
+.intro, .state { max-width: 860px; margin: 0 auto 32px; }
+.intro h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+.intro p, .state > p { margin-bottom: 8px; }
+.state > h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.window { border: 1px solid var(--line); border-radius: 12px; padding: 16px 32px 20px; background: var(--canvas); }
+.mark { outline: 2px dashed var(--mark); outline-offset: 4px; }
+.mark-label { display: inline-block; margin-bottom: 6px; padding: 1px 8px; color: var(--canvas); background: var(--mark); border-radius: 6px; font-size: 12px; font-weight: 600; }
+
+/* App parts, from styles.css */
+.transcript { display: grid; gap: 10px; max-width: 760px; }
+.msg { white-space: pre-wrap; }
+.msg.user { justify-self: end; max-width: 85%; padding: 8px 12px; background: var(--selected); border-radius: 12px 12px 4px 12px; }
+.composer-box { margin-top: 16px; max-width: 760px; border: 1px solid var(--line); border-radius: 14px; }
+.composer-box textarea { display: block; width: 100%; padding: 14px 16px 4px; font: inherit; font-size: 15px; color: inherit; resize: none; background: none; border: 0; outline: 0; }
+.composer-actions { display: flex; align-items: center; gap: 4px; padding: 6px 10px 10px; color: var(--muted); font-size: 13px; }
+.spacer { flex: 1; }
+.send { display: grid; place-items: center; width: 34px; height: 34px; color: var(--on-fill); background: var(--fill); border-radius: 50%; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 26px; padding: 0 10px; font-size: 12.5px; line-height: 1; border-radius: 6px; background: var(--selected); }
+.button.primary { color: var(--on-fill); background: var(--fill); }
+.button:not(.primary) { background: transparent; border: 1px solid var(--line); }
+.kbd { font-size: 11px; opacity: .75; margin-left: 4px; }
+.error { color: var(--danger); font-size: 13px; }
+.spin { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* The S5 card frame, reused. */
+.question { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 10px; overflow-wrap: anywhere; background: var(--raised); }
+.question-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.question.closed { border-color: var(--line); gap: 2px; }
+.question.closed .muted { font-size: 12.5px; }
+
+
+/* Tool rows of today (Transcript.tsx). */
+.tool { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.tool .t-label { color: var(--text); }
+.tool .t-status { margin-left: auto; font-size: 12px; }
+.tool.failed .t-status { color: var(--danger); }
+/* New: tool groups. */
+.group-line { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); padding: 2px 0; }
+.group-line .time { color: var(--muted); opacity: .8; }
+.group-body { display: grid; gap: 4px; margin: 4px 0 0 16px; padding-left: 10px; border-left: 1px solid var(--line); }
+.row-chev { color: var(--muted); font-size: 11px; width: 12px; }
+.details { margin: 2px 0 4px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); }
+.details .cmd, .details pre { margin: 0; padding: 8px 10px; font: 12.5px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+.details .cmd { border-bottom: 1px solid var(--line); color: var(--text); }
+.details pre { max-height: 240px; overflow: auto; color: var(--muted); }
+.details pre.fail { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>S3 Tool groups</h1>
+  <p class="muted">Milestone m1b-next-step. Fake data. The groups follow the tool groups of the Claude desktop app. Dashed yellow marks each change against the tool rows of m1.</p>
+</div>
+
+<section class="state">
+  <h2>1. Closed group after the turn</h2>
+  <p class="muted">Two commands in a row fold into one line. The rows stay in the DOM, hidden.</p>
+  <div class="window"><div class="transcript">
+    <div class="msg user">Find the branch name of story S1 and create the S2 branch.</div>
+    <div class="mark"><span class="mark-label">New: group line (button, aria-expanded="false")</span><br>
+      <button class="group-line" aria-expanded="false">› Ran 2 commands</button>
+    </div>
+    <div class="msg">The S1 branch is story/m1b-s1-next-step-card. I created story/m1b-s2-image-paste from the milestone head.</div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>2. Open group, one row open</h2>
+  <p class="muted">Each row shows Claude's description of the call, else its title. A row opens to the command and its output (at most 240 px high, it scrolls).</p>
+  <div class="window"><div class="transcript">
+    <div class="mark"><span class="mark-label">New</span><br>
+      <button class="group-line" aria-expanded="true">⌄ Ran 2 commands</button>
+      <div class="group-body">
+        <div class="tool" role="group" aria-label="git branch -r | grep m1b"><span class="row-chev">⌄</span><span>✓</span><span class="t-label">Found the S1 story branch name convention</span><span class="t-status">Completed</span></div>
+        <div class="details"><div class="cmd">git branch -r | grep m1b</div><pre>  origin/milestone/m1b-next-step
+  origin/story/m1b-s1-next-step-card</pre></div>
+        <div class="tool" role="group" aria-label="git push origin HEAD:refs/heads/story/m1b-s2-image-paste"><span class="row-chev">›</span><span>✓</span><span class="t-label">Created the S2 story branch from the milestone head</span><span class="t-status">Completed</span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>3. A running call</h2>
+  <p class="muted">The group is open while the turn runs. The line names the running call and its time.</p>
+  <div class="window"><div class="transcript">
+    <div class="msg">I will run the gates now.</div>
+    <div class="mark"><span class="mark-label">New: running line</span><br>
+      <button class="group-line" aria-expanded="true">⌄ <span class="spin"></span> Running a command <span class="time">4 s</span></button>
+      <div class="group-body">
+        <div class="tool" role="group" aria-label="npm test"><span class="row-chev"></span><span class="spin"></span><span class="t-label">Run the unit tests</span><span class="t-status">Running</span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>4. Mixed kinds, one failed</h2>
+  <div class="window"><div class="transcript">
+    <div class="mark"><span class="mark-label">New</span><br>
+      <button class="group-line" aria-expanded="true">⌄ Read a file, ran a command, searched once (1 failed)</button>
+      <div class="group-body">
+        <div class="tool" role="group" aria-label="Read notes.txt"><span class="row-chev">›</span><span>✓</span><span class="t-label">Read notes.txt</span><span class="t-status">Completed</span></div>
+        <div class="tool failed" role="group" aria-label="npm run lint"><span class="row-chev">⌄</span><span>✕</span><span class="t-label">Run the linter</span><span class="t-status">Failed</span></div>
+        <div class="details"><div class="cmd">npm run lint</div><pre class="fail">src/app.ts:12 'value' is never used.</pre></div>
+        <div class="tool" role="group" aria-label='grep "beta"'><span class="row-chev">›</span><span>✓</span><span class="t-label">grep "beta"</span><span class="t-status">Completed</span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="state">
+  <h2>5. A card between calls</h2>
+  <p class="muted">A permission card ends the group. The order of m1 S5 stays: tool A, card A, tool B, card B.</p>
+  <div class="window"><div class="transcript">
+    <button class="group-line" aria-expanded="true">⌄ <span class="spin"></span> Running a command <span class="time">12 s</span></button>
+    <div class="question"><p class="ask">Allow "rm -rf build"?</p><div class="question-actions"><button class="button primary">Allow</button><button class="button">Refuse</button></div></div>
+    <button class="group-line" aria-expanded="true">⌄ <span class="spin"></span> Reading a file <span class="time">3 s</span></button>
+  </div></div>
+</section>
+</body>
+</html>
