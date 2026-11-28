@@ -99,7 +99,7 @@ See `stories/s1-next-step-card.md`, "Checks": N1 to N20, and the live check. S2:
 | The card after the closing message | User, in the design review | Spec, open choice 3 |
 | Closed cards stay | User, in the design review | Spec, open choice 5 |
 | S3 saved format: description and output of a tool call | User, in the S3 design review | S3 spec, "Data", open choice 1 |
-| S3 change of locked m1 tests (`toolCall` with `includeHidden`) | User, in the S3 design review | S3 spec, "Locked tests", open choice 4 |
+| S3 change of locked m1 tests (`toolCall` and `frame.spec.ts:163` with `includeHidden`) | User, in the S3 design review | S3 spec, "Locked tests", open choice 4 |
 
 ## Assumptions and risks
 

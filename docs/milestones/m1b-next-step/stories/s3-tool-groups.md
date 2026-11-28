@@ -1,6 +1,6 @@
 # S3 Tool groups: story spec
 
-Status: draft for the design review. Run 1: FAIL (4 serious, 12 minor); this version has the fixes. The user asked for it on 2026-11-28, with screenshots of the Claude desktop app: "let's make a new story then. I want to group tool calls like claude does. The third image shows the status line hiding/describing/grouping the tool execution." Then: "Put it in m1b".
+Status: draft for the design review. Run 1: FAIL (4 serious, 12 minor). Run 2: FAIL (1 serious, 4 minor). This version has the fixes of both. The user asked for it on 2026-11-28, with screenshots of the Claude desktop app: "let's make a new story then. I want to group tool calls like claude does. The third image shows the status line hiding/describing/grouping the tool execution." Then: "Put it in m1b".
 
 - Milestone: m1b-next-step. Brief: `../brief.md`.
 - Mockup: [s3-tool-groups.mockup.html](s3-tool-groups.mockup.html).
@@ -54,6 +54,7 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 ### Open and closed
 
 - A click on the group line, or Enter or Space on it, opens or closes the group. The line is a button with `aria-expanded`.
+- The groups of the turn that runs are the groups after the last `user` entry, while the session status is `starting` or `working`.
 - A group of the turn that runs is open while the turn runs (session status `starting` or `working`), also when all its calls are done. It closes by itself when the turn ends, unless the user opened or closed it by hand in this window. A choice of the user wins until the window closes.
 - A group whose turn has ended is closed when the session window opens.
 - A closed group hides its rows (`hidden`). They are not in the accessibility tree, so `getByRole` finds them only with `includeHidden: true` (see "Locked tests").
@@ -65,6 +66,7 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
   - the label: the description when the call has one, else the title. Example: "Print probe string"; "Read notes.txt";
   - the status text of today: "Pending", "Running", "Completed", "Failed".
 - The row keeps `role="group"` and the accessible name = the title, as today (`Transcript.tsx`). So the m1 locators (`toolCall(page, title)`) keep working.
+- The group line is a `button`, and the group wrapper has no role and no accessible name. So a `getByRole('group', { name })` with a substring of a title never matches the line or the wrapper.
 - A row with a description or an output has a chevron. A click opens the details under the row:
   - the title in monospace (for a command: the command);
   - the output in monospace, in a box of at most 240 px high that scrolls, without the Markdown fence. A failed call shows its output in the danger color.
@@ -73,10 +75,11 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 ### Data from the agent
 
 - The provider passes two more fields of each tool update to the slice:
-  - `description`: `rawInput.description`, else `rawInput.command_description`, when it is a string and the tool name (`recipe.toolNameOf(_meta)`) is `Bash` or `PowerShell`. Else null.
+  - `description`: `rawInput.description`, else `rawInput.command_description`, when it is a string and the tool name of the call is `Bash` or `PowerShell`. Else null.
+  - The tool name of a call: `toolNameOf(_meta)` of the recipe. `toolNameOf` moves from the optional `NextStepRecipe` to `AcpRecipe` (`recipe.ts`), so every recipe has it. A later update can omit `_meta` (`acp-agents.ts`), so the process remembers the tool name of each call ID from its first update that has one, as it does for the next-step calls.
   - `output`: the text of the `text` content blocks of an update whose status is `completed` or `failed`, joined with a new line. Else null. Other block types give nothing. So Edit and Write calls have no output in S3: their result has no text (`reporters/file-edit.js`); their row shows the title.
 - A null field keeps the saved value (as `mergeTool` does for the title and the kind). The completed update has no `rawInput`, so the description of an earlier update stays.
-- `translateUpdate` stays a pure function. The process redacts the description and the output after `translateUpdate`, with its `redact` (the values that Aether gave the agent, for example `GH_TOKEN`), before the slice gets them.
+- `translateUpdate` stays a pure function; it gets the remembered tool name as an argument. The process redacts both the description and the output after `translateUpdate`, with its `redact` (the values that Aether gave the agent, for example `GH_TOKEN`), before the slice gets them.
 - The slice saves the description and the output in the `tool` entry (see "Data").
 - It removes a Markdown fence around the whole output first: a first line of three or more backticks (with an optional language, for example ` ```console `) and a last line of the same backticks. Then it cuts.
 - The output is cut to its first 20,000 characters, and then the line "… (output cut at 20,000 characters)" is added. So the saved output has at most 20,000 characters plus the cut line.
@@ -112,12 +115,12 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 
 - Hot item (user): S3 needs a change of locked m1 tests.
   - `getByRole` skips hidden elements (Playwright 1.65.1, `isElementHiddenForAria`). So `toolCall(page, title)` (`m1-chat/s4/fixture.ts:345`) finds no row in a closed group.
-  - While the turn runs, the group is open (see "Open and closed"). So these checks keep working without a change: `chat.spec.ts` A3 `toBeVisible` (line 156), `queue.spec.ts` `topOf` (171-174), and `frame.spec.ts` `toHaveCount(1)` (150, 163).
-  - After the turn ends, the group closes. These checks then find nothing: `chat.spec.ts:168` (A3, after "Stopped."), `queue.spec.ts:98-99` (A4, after "Both answered.") and `queue.spec.ts:152-153` (A5, after Stop).
-  - The change: `toolCall` in `m1-chat/s4/fixture.ts` gets `includeHidden: true`. The checks after the turn then read the status text of the hidden row, as before. The checks with `toBeVisible` stay as they are and run while the turn runs. The meaning changes from "the row shows the status" to "the row has the status; the group can be closed". The user decides it in the design review.
+  - While the turn runs, the group is open (see "Open and closed"). So these checks keep working without a change: `chat.spec.ts` A3 `toBeVisible` (line 156), `queue.spec.ts` `topOf` (171-174), and `frame.spec.ts` `toHaveCount(1)` (150).
+  - After the turn ends, the group closes. These checks then find nothing: `chat.spec.ts:168` (A3, after "Stopped."), `queue.spec.ts:98-99` (A4, after "Both answered."), `queue.spec.ts:152-153` (A5, after Stop), and `frame.spec.ts:163`: its call arrives `completed` just before the prompt ends, so the open state can last only a few milliseconds.
+  - The change: `toolCall` in `m1-chat/s4/fixture.ts` gets `includeHidden: true`, and `frame.spec.ts:163` (a direct `getByRole('group', { name: 'Read todo.txt' })`) gets `includeHidden: true` too. The checks after the turn then read the status text of the hidden row, as before. The checks with `toBeVisible` stay as they are and run while the turn runs. The meaning changes from "the row shows the status" to "the row has the status; the group can be closed". The user decides it in the design review.
   - Trailer: `Locked-Test-Change: m1b S3 tool groups (toolCall finds rows of closed groups; user approved)`.
 - Other locked files: none. The simulated agent can already send any `session/update` (step `update` of a scenario), so the S3 scenarios need no change to the locked simulated agent. The test author changes the locked files only if this is false, with the trailer `Locked-Test-Change: m1b S3 tool groups (<reason>; meaning kept)`.
-- S1 `card.spec.ts` N1 checks that no tool row for `next_step` shows. The provider still drops those calls, so no group shows for them.
+- S1 `card.spec.ts` N1 checks that no tool row for `next_step` shows. The provider still drops those calls, so no group shows for them. After the turn, its `getByRole('group')` check is weaker (a hidden row would not count), but its `getByText` check still guards it.
 
 ## Screens
 
@@ -138,7 +141,8 @@ Hot item: the saved format.
 ## Interfaces
 
 - `src/building-blocks/agent.port.ts`: the two optional fields on `tool` and `tool-update`.
-- `src/providers/acp/acp-agents.ts`: `translateUpdate` reads `rawInput`, `_meta.claudeCode.toolName` and `content`; the output goes through `redact`.
+- `src/providers/acp/recipe.ts`: `toolNameOf` moves to `AcpRecipe`.
+- `src/providers/acp/acp-agents.ts`: the process remembers the tool name per call ID; `translateUpdate` reads `rawInput` and `content` and gets the tool name; the description and the output go through `redact`.
 - `src/features/sessions/entry.ts`: the two fields. `transcript.store.ts` `updateTool`: saves them, strips the fence, cuts the output.
 - Renderer: a pure helper `tool-groups.ts` (the groups, the summary, the running label, the time text; unit-tested), a component `ToolGroup.tsx`, and `Transcript.tsx` renders groups in place of single rows.
 - `open.contract.ts`: no new field, but new valid examples (the entry schema changed).
