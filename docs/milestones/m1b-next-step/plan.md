@@ -27,7 +27,7 @@ Brief: `brief.md` in this folder.
 | Story | Behavior a person can see | Checks | Depends on |
 |---|---|---|---|
 | S1 Next-step card | Claude asks a decision with a card under its last message. A click sends the label. | N1 to N20, live check | `main` |
-| S3 Tool groups | The tool calls in a row fold into one line ("Ran 2 commands"). It opens to Claude's description of each call, and each call opens to its command and output. While a call runs, the line names it and its time. | T1 to T14, live check | S1; merges after S2 (both touch `Transcript.tsx`) |
+| S3 Tool groups | The tool calls in a row fold into one line ("Ran 2 commands"). It opens to Claude's description of each call, and each call opens to its command and output. While a call runs, the line names it and its time. | T1 to T19, live check | S1; merges after S2 (both touch `Transcript.tsx`) |
 | S2 Image paste | The user pastes a screenshot into a composer. It goes to Claude with the message and shows in the transcript. | P1 to P24, live check | S1, finding 1 fix |
 
 - Story spec and mockup: `stories/` in this folder.

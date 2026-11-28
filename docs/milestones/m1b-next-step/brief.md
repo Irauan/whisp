@@ -98,6 +98,8 @@ See `stories/s1-next-step-card.md`, "Checks": N1 to N20, and the live check. S2:
 | The term "next-step card" | User, in the design review | Spec, "Terms" |
 | The card after the closing message | User, in the design review | Spec, open choice 3 |
 | Closed cards stay | User, in the design review | Spec, open choice 5 |
+| S3 saved format: description and output of a tool call | User, in the S3 design review | S3 spec, "Data", open choice 1 |
+| S3 change of locked m1 tests (`toolCall` with `includeHidden`) | User, in the S3 design review | S3 spec, "Locked tests", open choice 4 |
 
 ## Assumptions and risks
 
@@ -114,4 +116,4 @@ None yet. The design review lists them.
 
 ## Budget
 
-10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used: 8 (S1: design review 2, test author 1, builder 1, reviewer 1; fix #64: reviewer 2; S2: design review 1). Raised to 15 by the user (2026-11-28, S2 approval). Used: 11 (S2 test author and fix #66 reviewer added). Proposed for S3 (user approval): raise to 20, for S3 design review 2, test author 1, reviewer 2. Left after the raise: S2 design review 1, S2 test author 1, S2 reviewer 2, validator 1, M2-sync test author 1, rework 1. The coordinator builds S2 itself. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
+10 agent runs at the start; raised to 15 by the user at the S2 approval (2026-11-28). Used: 13. S1: design review 2, test author 1, builder 1, reviewer 1. Fix #64: reviewer 2. S2: design review 2, test author 1, builder 1. Fix #66: reviewer 1. S3: design review 1. Proposed with the S3 approval (user decision): raise to 24. Left then: S2 reviewer 2, S3 design review 1, S3 test author 1, S3 builder 1, S3 reviewer 2, validator 1, M2-sync test author 1, rework 2. Builder runs: the user allowed the coordinator to build (2026-11-28: "you can implement it yourself"); the coordinator uses a builder agent for large stories.

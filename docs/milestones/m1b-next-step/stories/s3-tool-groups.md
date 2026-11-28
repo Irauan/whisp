@@ -1,6 +1,6 @@
 # S3 Tool groups: story spec
 
-Status: draft for the design review. The user asked for it on 2026-11-28, with screenshots of the Claude desktop app: "let's make a new story then. I want to group tool calls like claude does. The third image shows the status line hiding/describing/grouping the tool execution." Then: "Put it in m1b".
+Status: draft for the design review. Run 1: FAIL (4 serious, 12 minor); this version has the fixes. The user asked for it on 2026-11-28, with screenshots of the Claude desktop app: "let's make a new story then. I want to group tool calls like claude does. The third image shows the status line hiding/describing/grouping the tool execution." Then: "Put it in m1b".
 
 - Milestone: m1b-next-step. Brief: `../brief.md`.
 - Mockup: [s3-tool-groups.mockup.html](s3-tool-groups.mockup.html).
@@ -25,9 +25,10 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 
 ### Groups
 
-- A tool group is a run of `tool` entries in the transcript with no other entry between them. Any other entry (text of Claude, a thought, a user message, a card, a notice, a plan marker) ends the group. So a permission card between two calls makes two groups, and the order of m1 S5 stays: tool A, card A, tool B, card B.
+- A tool group is a run of `tool` entries in the transcript with no shown entry between them. Any other entry that shows something (text of Claude, a thought, a user message, a card, a notice, a plan marker) ends the group. An entry that shows nothing (for example a plan entry without a marker, `Transcript.tsx`) does not end it. So a permission card between two calls makes two groups, and the order of m1 S5 stays: tool A, card A, tool B, card B.
 - A single call is a group of one. It shows the same way.
 - The grouping is a view of the entries. The saved entries stay one row per call.
+- Calls of a subagent (the adapter names the parent call) join the group as flat rows, like the calls of the main agent.
 
 ### The group line
 
@@ -46,15 +47,16 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
   | `think`, `switch_mode`, `other`, any other value | used a tool | used N tools |
 
   Example: "Ran 2 commands, read a file (1 failed)".
-- While a call of the group is `pending` or `in_progress`, the summary names the running call in the present tense: "Running a command", "Reading a file", "Editing a file", "Deleting a file", "Moving a file", "Searching", "Fetching a page", "Using a tool". With two or more running calls: "Running N tools". After the summary: the time since the first running call showed in this window, in whole seconds ("4 s"), then minutes and seconds from 60 s ("1 min 5 s"). A small spinner sits before the summary.
+- A call is running only while it is `pending` or `in_progress` and the session status is `starting` or `working`. A call that stays `in_progress` after a crash of Aether (no turn end marked it) counts as not running: no spinner, no time, and it counts in the summary by its kind.
+- While a call of the group is running, the summary names the running call in the present tense: "Running a command", "Reading a file", "Editing a file", "Deleting a file", "Moving a file", "Searching", "Fetching a page", "Using a tool". With two or more running calls: "Running N tools". After the summary: the time since the first running call showed in this window, in whole seconds ("4 s"), then minutes and seconds from 60 s ("1 min 5 s"). A small spinner sits before the summary.
 - The time is a view of this window only. Aether saves no time. After a restart, no call runs (m1 S4: an open call becomes `failed` at a stop or an exit).
 
 ### Open and closed
 
 - A click on the group line, or Enter or Space on it, opens or closes the group. The line is a button with `aria-expanded`.
-- A group with a running call is open while it runs. It closes by itself when its last running call ends and the turn has ended, unless the user opened or closed it by hand in this window. A choice of the user wins until the window closes.
+- A group of the turn that runs is open while the turn runs (session status `starting` or `working`), also when all its calls are done. It closes by itself when the turn ends, unless the user opened or closed it by hand in this window. A choice of the user wins until the window closes.
 - A group whose turn has ended is closed when the session window opens.
-- Each call keeps its row in the DOM when the group is closed (the rows are hidden, not removed), so a locator by name still finds the row and its text (see "Locked tests").
+- A closed group hides its rows (`hidden`). They are not in the accessibility tree, so `getByRole` finds them only with `includeHidden: true` (see "Locked tests").
 
 ### The call rows
 
@@ -70,13 +72,15 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 
 ### Data from the agent
 
-- The provider passes three more fields of each tool update to the slice:
-  - `description`: `rawInput.description`, else `rawInput.command_description`, when it is a string and `_meta.claudeCode.toolName` is `Bash` or `PowerShell`. Else none.
-  - `output`: the text of the content blocks of an update whose status is `completed` or `failed`, joined with a new line. A content block of the type `diff` gives the line "Changed <path>". Other block types give nothing.
-  - The title of today.
-- The slice saves the description and the output in the `tool` entry (see "Data"). It removes a Markdown fence around the whole output (a first line that starts with ```` ``` ```` and a last line ```` ``` ````).
-- The output goes through `redact` of the provider before the slice gets it, so a value that Aether gave the agent (for example `GH_TOKEN`) is never saved.
-- The output is cut at 20,000 characters. A cut output ends with the line "… (output cut at 20,000 characters)".
+- The provider passes two more fields of each tool update to the slice:
+  - `description`: `rawInput.description`, else `rawInput.command_description`, when it is a string and the tool name (`recipe.toolNameOf(_meta)`) is `Bash` or `PowerShell`. Else null.
+  - `output`: the text of the `text` content blocks of an update whose status is `completed` or `failed`, joined with a new line. Else null. Other block types give nothing. So Edit and Write calls have no output in S3: their result has no text (`reporters/file-edit.js`); their row shows the title.
+- A null field keeps the saved value (as `mergeTool` does for the title and the kind). The completed update has no `rawInput`, so the description of an earlier update stays.
+- `translateUpdate` stays a pure function. The process redacts the description and the output after `translateUpdate`, with its `redact` (the values that Aether gave the agent, for example `GH_TOKEN`), before the slice gets them.
+- The slice saves the description and the output in the `tool` entry (see "Data").
+- It removes a Markdown fence around the whole output first: a first line of three or more backticks (with an optional language, for example ` ```console `) and a last line of the same backticks. Then it cuts.
+- The output is cut to its first 20,000 characters, and then the line "… (output cut at 20,000 characters)" is added. So the saved output has at most 20,000 characters plus the cut line.
+- The description is cut at 500 characters, with "…" at the end.
 
 ### Checks
 
@@ -90,22 +94,29 @@ A live probe on 2026-11-28 checked `claude-agent-acp` 0.112.0 with Claude Code 2
 | T6 | Two calls, a permission card between them | The cards show | Two groups: tool A, card A, tool B, card B, in this order (m1 S5-3 order). | Acceptance |
 | T7 | T1 | Aether restarts | The group line "Ran 2 commands" shows, closed. Opening it and a row shows the saved description and output. | Acceptance |
 | T8 | An output with `GH_TOKEN` of the profile in it | The call completes | The saved output has `[removed]` in place of the token. | Unit (provider) |
-| T9 | An output of 25,000 characters | The call completes | The saved output has 20,000 characters and the cut line. | Unit (slice) |
+| T9 | An output of 25,000 characters | The call completes | The saved output is its first 20,000 characters, a new line and the cut line. | Unit (slice) |
 | T10 | A `tool_call_update` of a Grep call with content and status `completed` | `translateUpdate` | The update has the output and no description. | Unit |
 | T11 | A Bash update with `rawInput.command_description` only | `translateUpdate` | The description is that text. | Unit |
 | T12 | An open group of a running call; the user closes it by hand | The call ends | The group stays closed. | Acceptance |
 | T13 | Old `tool` entries without description and output | The session opens | The group shows; the rows have no chevron. | Unit (entry schema) + acceptance |
-| T14 | Each locked m1 test that finds a tool row by name (`toolCall` in `m1-chat/s4/fixture.ts`) | The full acceptance suite | They pass with the same meaning. | Acceptance (full suite, step 7) |
+| T14 | The locked m1 tests that find tool rows by name (`m1-chat/s4/chat.spec.ts` A3, `m1-chat/s5/queue.spec.ts`, `m1-chat/s8/frame.spec.ts`) | The full acceptance suite | They pass, with the locked change of "Locked tests". | Acceptance (full suite, step 7) |
+| T15 | A description of 600 characters, and one with `GH_TOKEN` | The call updates | The saved description has 500 characters with "…"; the token is `[removed]`. | Unit |
+| T16 | An output in a fence of four backticks, and a failed call with a plain fence | The call completes | The fence is removed in both. | Unit (slice) |
+| T17 | A running call; the user opens its group by hand, then closes it | The turn ends | The group stays as the user left it. | Acceptance |
+| T18 | A `tool` entry left `in_progress` (no turn end), the session idle | The session opens | No spinner and no time. The summary counts the call. | Unit (helper) |
+| T19 | The calls of the turn arrive already `completed` while the turn runs | — | The group is open, and each row shows. | Acceptance |
 
 - Live check (validator): with real Claude in Aether, a task with a few commands shows the group line, the descriptions and the outputs.
 
 ### Locked tests
 
-- `m1-chat/s4/chat.spec.ts` A3 and `m1-chat/s5/queue.spec.ts` find tool rows by name with `getByRole('group', { name: title })`:
-  - `toBeVisible` and the position checks (`topOf`) run while the turn runs. The group is open then, so the rows are visible.
-  - `toContainText('Completed')` and `toContainText('Failed')` run after the turn or after Stop. They read the text, which stays in the DOM of a closed group.
-  - So their meaning stays, with no change to a locked file. The test author confirms this with a run of the m1 S4 and S5 specs on the built S3.
-- The simulated agent can already send any `session/update` (step `update` of a scenario), so the S3 scenarios need no change to the locked simulated agent. The test author changes the locked files only if this is false, with the trailer `Locked-Test-Change: m1b S3 tool groups (<reason>; meaning kept)`.
+- Hot item (user): S3 needs a change of locked m1 tests.
+  - `getByRole` skips hidden elements (Playwright 1.65.1, `isElementHiddenForAria`). So `toolCall(page, title)` (`m1-chat/s4/fixture.ts:345`) finds no row in a closed group.
+  - While the turn runs, the group is open (see "Open and closed"). So these checks keep working without a change: `chat.spec.ts` A3 `toBeVisible` (line 156), `queue.spec.ts` `topOf` (171-174), and `frame.spec.ts` `toHaveCount(1)` (150, 163).
+  - After the turn ends, the group closes. These checks then find nothing: `chat.spec.ts:168` (A3, after "Stopped."), `queue.spec.ts:98-99` (A4, after "Both answered.") and `queue.spec.ts:152-153` (A5, after Stop).
+  - The change: `toolCall` in `m1-chat/s4/fixture.ts` gets `includeHidden: true`. The checks after the turn then read the status text of the hidden row, as before. The checks with `toBeVisible` stay as they are and run while the turn runs. The meaning changes from "the row shows the status" to "the row has the status; the group can be closed". The user decides it in the design review.
+  - Trailer: `Locked-Test-Change: m1b S3 tool groups (toolCall finds rows of closed groups; user approved)`.
+- Other locked files: none. The simulated agent can already send any `session/update` (step `update` of a scenario), so the S3 scenarios need no change to the locked simulated agent. The test author changes the locked files only if this is false, with the trailer `Locked-Test-Change: m1b S3 tool groups (<reason>; meaning kept)`.
 - S1 `card.spec.ts` N1 checks that no tool row for `next_step` shows. The provider still drops those calls, so no group shows for them.
 
 ## Screens
@@ -120,7 +131,8 @@ See the mockup.
 
 Hot item: the saved format.
 
-- The `tool` entry gets two optional fields: `description` (`z.string().max(500).optional()`) and `output` (`z.string().max(20_100).optional()`). An entry without them keeps today's shape, so old rows parse. No migration.
+- The `tool` entry gets two optional fields: `description` (`z.string().max(501).optional()`, the cut text) and `output` (`z.string().max(20_100).optional()`). The slice cuts before it saves, so a write never fails on the length. An entry without them keeps today's shape, so old rows parse. No migration.
+- `entryViewSchema` is part of `open.contract.ts`, so the contract examples get a tool entry with the two fields.
 - The port update `tool-update` gets `description?: string | null` and `output?: string | null`. The update `tool` (the first `tool_call`) gets the same, for an agent that sends them at once.
 
 ## Interfaces
@@ -129,7 +141,7 @@ Hot item: the saved format.
 - `src/providers/acp/acp-agents.ts`: `translateUpdate` reads `rawInput`, `_meta.claudeCode.toolName` and `content`; the output goes through `redact`.
 - `src/features/sessions/entry.ts`: the two fields. `transcript.store.ts` `updateTool`: saves them, strips the fence, cuts the output.
 - Renderer: a pure helper `tool-groups.ts` (the groups, the summary, the running label, the time text; unit-tested), a component `ToolGroup.tsx`, and `Transcript.tsx` renders groups in place of single rows.
-- No contract change: the entries go to the renderer as today.
+- `open.contract.ts`: no new field, but new valid examples (the entry schema changed).
 
 ## Terms
 
@@ -153,14 +165,14 @@ Hot item: the saved format.
 
 ### Sync with M2 and M3
 
-- M2 changed `Transcript.tsx` (12 lines). The M2 sync merges the group rendering with it.
+- M2 changes `Transcript.tsx`, `translateUpdate`, the `AgentUpdate` union, `entry.ts`, `transcript.store.ts` and `styles.css`. The M2 sync merges each.
 - M3 does not touch tool entries (its specs name no tool row).
 
 ## Open choices
 
 ### 1. Save the output (hot: saved format, security)
 
-- A (recommended): save the description and the output (redacted, cut at 20,000 characters), so a restart keeps them, like the desktop app.
+- A (recommended): save the description and the output (redacted, cut at 20,000 characters), so a restart keeps them, like the desktop app. Note: the output includes the text of each file that Claude reads and each page it fetches, up to 20,000 characters, for example a secret in a `.env` file. `redact` removes only the values that Aether gave the agent. The database is in the data folder of the user, like the transcript of Claude Code itself (`~/.claude/projects`).
 - B: keep the output in memory only. After a restart, the rows show only the labels.
 
 ### 2. A group of one call
@@ -168,10 +180,15 @@ Hot item: the saved format.
 - A (recommended): show it as a group, like the desktop app ("Ran a command").
 - B: show a single call as a row of today.
 
-### 3. Auto-open while running
+### 3. Auto-open while the turn runs
 
-- A (recommended): open while a call runs, close by itself at the end, unless the user chose.
-- B: always closed until the user opens it.
+- A (recommended): open while the turn runs, close by itself at the turn end, unless the user chose. The locked change is then small (only the checks after the turn).
+- B: closed as soon as a group has no running call, like the desktop app. Then more locked checks change (`frame.spec.ts`, the `topOf` checks).
+
+### 4. The locked test change (hot: locked test meaning)
+
+- A (recommended): `toolCall` gets `includeHidden: true` (see "Locked tests").
+- B: groups that ran in this window stay open until the window closes, so no locked test changes. The transcript of a live session then shows every row.
 
 ## Skim list
 
