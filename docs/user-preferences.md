@@ -82,3 +82,24 @@ The advisor reads this file before each decision. It predicts from it if the use
 | 2026-11-27 | Merge of main into the milestone | The coordinator merges the sync PR | Keep the milestone current |
 | 2026-11-27 | Acceptance runs of a story | Only the scenarios it touches; the full suite at milestone validation | Faster stories |
 | 2026-11-27 | Acceptance test windows | Hide them | No flashing, no stolen focus |
+| 2026-11-28 | M2 source of the command list | The agent over ACP only | One source of truth |
+| 2026-11-28 | When the agent starts | When a session opens, not on `/` | The agent is ready for the first message too |
+| 2026-11-28 | Draft agent on the New session page | On intent, never at launch | No process or trust dialog at each launch |
+| 2026-11-28 | A failed start on open | A notice in the transcript | Say why (pattern 13) |
+| 2026-11-28 | `/remote-control` in the menu | Hide it | Security |
+| 2026-11-28 | `#` menu | None until issues and pull requests are a feature | Only `/` and `@` menus now |
+| 2026-11-28 | M2 start | Now, from `milestone/m1-chat` | Speed |
+| 2026-11-28 | A file picked with `@` | An inline link in the text, like the Copilot app, not a chip | Follow the Copilot app (pattern 10) |
+| 2026-11-28 | A command picked with `/` | A tag at the start of the text; the message text follows it | Follow the Copilot app (pattern 10) |
+| 2026-11-28 | M3 scope of the usage menu | Context use, plan rows, tokens, context details that expand, and Compact conversation | Like Copilot and Claude |
+| 2026-11-28 | M3 start | After M2 S1 merges, from `milestone/m2-slash-menu` | M3 builds on the new editor |
+| 2026-11-28 | Effort menu | In M3, like Claude Code. "Medium" tagged "Recommended" for every model | Claude recommends Medium for all |
+| 2026-11-28 | Model and effort in a running session | Change at any time; replaces "disabled after the first message" | Claude can change them any time |
+| 2026-11-28 | Model "Default" | Remove it. An old `default` session saves the model Claude reports at its next start | It is not a real model |
+| 2026-11-28 | Ultracode and Fast mode | Not now | Keep M3 small |
+| 2026-11-28 | Dock spinner | The `thinking-orbs` orb, following the agent activity | A livelier status |
+| 2026-11-28 | Composer focus | A `border-beam` around the composer, colorful set, one lap per focus | No custom color; a calm effect |
+| 2026-11-28 | Hidden usage and context reports | Aether sends each title back to Claude (`session/set_title`), so a report never renames a session | The only sure lock |
+| 2026-11-28 | Locked m1 tests for M3 S5 | Approved, as listed in the S5 spec | The model can change at any time |
+| 2026-11-28 | Design review runs of M3 | 5 runs; budget 47 agent runs | Stop rule 1 hits on the title item |
+| 2026-11-28 | M3 open choices | The recommended options; accepted gap 11b (a raw first prompt stays as the title) | The recommendations |

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S6 Thinking orb mockup</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --canvas: #070709; --raised: #0d0d0f; --line: #2d2d33; --text: #eeeef1; --muted: #9d9ea6; --accent: #ac99ff;
+    font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; color: var(--text); background: #000;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; display: grid; gap: 20px; max-width: 760px; }
+  h1 { font-size: 15px; margin: 0; }
+  .note { margin: 0; color: var(--muted); font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; font-size: 13px; }
+  th { color: var(--muted); font-weight: 500; }
+  .dock { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .was { color: var(--muted); }
+  code { color: var(--accent); }
+</style>
+</head>
+<body>
+<h1>The dock status line with the thinking orb</h1>
+<p class="note">Static drawings: each orb is a dotted sketch of the state. The real orb is the animated 20 px canvas of <code>thinking-orbs</code>, light dots on the dark app. Before: a 16 px spinning <code>Loader</code> at the same place.</p>
+<table>
+  <tr><th>#</th><th>Activity</th><th>State</th><th>Dock line</th></tr>
+  <tr><td>1</td><td>The agent starts</td><td><code>connecting</code></td><td><span class="dock"><svg width="20" height="20" viewBox="0 0 20 20" fill="#eeeef1"><circle cx="4" cy="6" r="1.2"/><circle cx="10" cy="3" r="1.2"/><circle cx="16" cy="7" r="1.2"/><circle cx="14" cy="15" r="1.2"/><circle cx="6" cy="15" r="1.2"/><path d="M4 6L10 3L16 7L14 15L6 15Z" stroke="#9d9ea6" stroke-width=".5" fill="none"/></svg>Starting Claude Code</span></td></tr>
+  <tr><td>2</td><td>Thinking</td><td><code>solving</code></td><td><span class="dock"><svg width="20" height="20" viewBox="0 0 20 20" fill="#eeeef1"><circle cx="5" cy="5" r="1"/><circle cx="10" cy="5" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="7" cy="10" r="1"/><circle cx="12" cy="10" r="1"/><circle cx="16" cy="10" r="1"/><circle cx="5" cy="15" r="1"/><circle cx="10" cy="15" r="1"/><circle cx="15" cy="15" r="1"/></svg>Working</span></td></tr>
+  <tr><td>3</td><td>Read, search or fetch tool</td><td><code>searching</code></td><td><span class="dock"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" stroke="#eeeef1" stroke-dasharray="1 2" fill="none"/><ellipse cx="10" cy="10" rx="3" ry="7.5" stroke="#eeeef1" stroke-width="1.2" fill="none"/></svg>Working</span></td></tr>
+  <tr><td>4</td><td>Edit, delete or move tool</td><td><code>shaping</code></td><td><span class="dock"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3L17 16H3Z" stroke="#eeeef1" stroke-dasharray="1 2" fill="none"/></svg>Working</span></td></tr>
+  <tr><td>5</td><td>Execute tool</td><td><code>working</code></td><td><span class="dock"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#eeeef1" stroke-dasharray="1 2"><ellipse cx="10" cy="10" rx="8" ry="3.5" transform="rotate(30 10 10)"/><ellipse cx="10" cy="10" rx="8" ry="3.5" transform="rotate(-30 10 10)"/></svg>Working</span></td></tr>
+  <tr><td>6</td><td>Writing the answer</td><td><code>composing</code></td><td><span class="dock"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#eeeef1" stroke-dasharray="1 2"><path d="M2 10C5 5 8 15 11 10S16 6 18 10"/><path d="M2 13C5 8 8 18 11 13S16 9 18 13"/></svg>Working</span></td></tr>
+  <tr><td>7</td><td>A card waits for the user</td><td><code>breathing</code></td><td><span class="dock"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" stroke="#eeeef1" stroke-dasharray="1 2" fill="none"/></svg>Waiting for your answer</span></td></tr>
+</table>
+<p class="note">Not changed: the spinners of tool rows, the plan widget, answered cards and the sidebar.</p>
+</body>
+</html>
