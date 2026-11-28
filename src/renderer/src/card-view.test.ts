@@ -222,7 +222,7 @@ describe('the next-step card', () => {
 })
 
 describe('composerKey', () => {
-  const key = (part: Partial<Parameters<typeof composerKey>[0]> = {}) => composerKey({ key: 'Enter', ctrlKey: false, shiftKey: false, composing: false, text: 'hello', ...part })
+  const key = (part: Partial<Parameters<typeof composerKey>[0]> = {}) => composerKey({ key: 'Enter', ctrlKey: false, shiftKey: false, composing: false, text: 'hello', images: 0, ...part })
 
   it('sends on Enter and on Ctrl+Enter when the composer has text (N4)', () => {
     expect(key()).toBe('send')
@@ -232,6 +232,13 @@ describe('composerKey', () => {
   it('presses the first button of the card on Ctrl+Enter in an empty composer, also with only white space (N3)', () => {
     expect(key({ ctrlKey: true, text: '' })).toBe('press-card')
     expect(key({ ctrlKey: true, text: ' \n ' })).toBe('press-card')
+  })
+
+  it('sends on Ctrl+Enter in a composer with images and no text: the composer is empty only with no image (P11)', () => {
+    expect(key({ ctrlKey: true, text: '', images: 1 })).toBe('send')
+    expect(key({ ctrlKey: true, text: ' \n ', images: 3 })).toBe('send')
+    expect(key({ text: '', images: 1 })).toBe('send')
+    expect(key({ ctrlKey: true, text: '', images: 0 })).toBe('press-card')
   })
 
   it('keeps Enter with no text as a send, which does nothing, and never presses the card', () => {

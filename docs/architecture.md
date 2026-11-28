@@ -20,7 +20,8 @@ Status: baseline from step 0 of `docs/process.md`. The records in `docs/decision
 | Repository | A Git repository under the workspace directory of a profile. Aether finds it on disk and does not save it. |
 | Session | One conversation with one agent in one profile. It has a source path, a main directory and a list of additional directories. |
 | Turn | One user message and the reply of the agent. |
-| Entry | One saved item of a conversation: user text, agent text, thought, tool call, plan, notice, card of the agent (`answers`) or next-step card (`next-step`). |
+| Entry | One saved item of a conversation: user text, agent text, thought, tool call, plan, notice, card of the agent (`answers`) or next-step card (`next-step`). A `user` entry can carry images. |
+| Image | A picture that the user pastes into a composer. It goes to the agent with the message and shows as a thumbnail. Not an attachment: attachments are files and folders of the first message, as links. |
 | Decision card | The card in the transcript that asks the user for a decision. It has two sources: a permission request of the agent, and a `next_step` call of Claude (the next-step card). |
 | Slice | One use case, from the UI to the saved data, in one folder. |
 | Contract | The name, input schema, result and errors of one slice. |
@@ -54,7 +55,7 @@ src/
         send-message.handler.ts
         send-message.ui.tsx
         send-message.test.ts
-      create/  list/  open/  stop/  delete/  rename/  set-mode/  set-model/
+      create/  list/  open/  image/  stop/  delete/  rename/  set-mode/  set-model/
       answer-permission/  dismiss-next-step/
       record-agent-update/       event consumer (handler and test, no contract)
       entry.ts                   entries and events, pure
@@ -125,6 +126,7 @@ Rules from the template that do not apply: a container for dependency injection,
 - The next-step card of a turn that runs lives in memory (`Transcript`, at most one for each session: the last call wins). The entry is saved when the turn ends, only for a prompt that ended normally and that nobody stopped, and a stop, a failed prompt or a failed start drops it. A call outside a turn is saved at once.
 - `sessions.list` returns the folders of the profile and, for each session, the unread mark and the live state: the status, the IDs of the open cards, whether the open next-step card is `blocked`, and the revision. The sidebar keeps a map of these by session ID. It applies the changes of `sessions.changed` for every session in the order of the revision, and loads the list again at a gap.
 - The `folders` feature owns the folders of a profile (table `folders`): a folder exists with no session under it, and keeps the saved collapsed state of its group. A session joins its folder by the profile and the path (`sessions.source_path`). Creating a session and the import of the old files add the folder row in the same transaction.
+- `sessions.image` returns the type and the bytes (base64) of one image by its ID. The renderer builds a `data:` URL from it (the CSP allows `img-src 'self' data:` only) for the thumbnails of the transcript and the image dialog. It goes through the contract registry, like every call: no new channel and no new preload method.
 - `sessions.open` returns the snapshot: the session, its entries, its status and its revision. The renderer subscribes before it opens, and drops the events at or below the revision of the snapshot.
 
 ## IPC and the renderer boundary
@@ -151,6 +153,7 @@ A fully compromised renderer could still answer a permission question. These rul
 - Aether never overwrites a database that it cannot read. It keeps it aside.
 - Foreign keys are on. Each change is one transaction.
 - Each conversation entry is one row with validated JSON.
+- The bytes of the images of a `user` entry are rows of `entry_images` (migration `007`, a STRICT table with a BLOB column): one row for each image, in the order of the thumbnails, with `ON DELETE CASCADE` from `entries`, so Delete session deletes them. The entry names its images by ID and type only (`images`, at most 10). `sessions.open` and the events carry the IDs, never the bytes. The store saves an entry and its images in one transaction (`insertEntryWithImages`). The images are never a file path.
 - Streamed text is joined before it is saved.
 - The import reads the accounts and the sessions of the old `workspace.json` once. It never changes the old `workspace.json` or `runs/` (decision 0005).
 
@@ -212,7 +215,7 @@ The main process asks these questions, and stores the answers. The renderer cann
 - The agent port in `building-blocks` is neutral. Only `providers/acp` imports the ACP library. It imports the unstable entry (`@agentclientprotocol/sdk/unstable`), because the stable entry refuses an MCP server of the type `acp` (decision 0018). A new agent update `next-step` carries the card of the next-step tool (see "Next-step card").
 - `providers/claude-code` holds the launch recipe of Claude.
 - Each active session has its own agent process.
-- The port starts a process at once and returns a handle. The handle has `ready`, `prompt`, `cancel` and `close`. Stop in the state Starting cancels the start.
+- The port starts a process at once and returns a handle. The handle has `ready`, `prompt`, `capabilities`, `cancel` and `close`. Stop in the state Starting cancels the start.
 - The start input holds the main directory, the additional directories, the model, the mode, the shared items, the settings of the provider account of the run, the environment, and the agent session to resume. The caller reads it from the session row, never from the renderer.
 - The additional directories are the `folder` attachments outside the session folder, as real paths. Each start asks the directory and trust questions for the main directory, then for each additional directory, one after the other. The first message holds one link for each file or folder attachment, and the URL of each issue or pull request as text. `providers/acp` turns each link into a `resource_link`. A resume sends no link.
 - If the agent cannot resume a session, `providers/acp` starts a new agent session. Aether then shows a notice.
@@ -231,6 +234,14 @@ The main process asks these questions, and stores the answers. The renderer cann
 - When the list fails or times out, Aether logs it and ends the agent and its whole tree with `taskkill /T /F` at once, while the agent still runs, so that `/T` finds the children. The kill runs only if the agent has not ended when the list ends: its number can belong to another process by then, so Aether logs this case and kills nothing. It skips the close of the session and of stdin. User decision 2026-11-27. The process still counts as closed for the next start.
 - Two cases still escape the kill of the tree: a crash of the agent, and a child that starts after the list.
 - Processes and open questions live in memory only. A turn does not survive a restart of Aether.
+
+### Images
+
+- `prompt(text, links, images)` sends the text block (none when the text is empty), then the links of the first message, then one `image` block for each image (`{ mimeType, data }`, base64), in the order of the thumbnails. The port has no ACP type. `capabilities()` gives `{ images }`, from `promptCapabilities.image` of `initialize`. It is false before the start ends.
+- `sessions.send-message` takes `images` (at most 10, the types PNG, JPEG, GIF and WebP, 10 MB each and 20 MB together, MB = 1,048,576 bytes) and refuses `images` together with `nextStep`. The contract checks the counts, the sizes and the base64 text. The handler decodes the bytes and checks the magic bytes against the named type (`invalid-image`), before the turn starts.
+- A live process that did not report the image capability refuses the message at once (`images-unsupported`) and saves nothing. With no live process, the message is accepted and saved with its images. When the new process reports no image capability, the turn sends the prompt without the images and adds a notice with the code `images-unsupported`. The entry keeps its images.
+- The composer reads a paste from the event (`clipboardData`) only, never from the system clipboard. A paste with plain text is a text paste. A paste with no text and image files adds thumbnails. The handler sits on the composer box in the capture phase.
+- On `session/load`, the adapter replays `user_message_chunk` updates with images. `providers/acp` returns null for them: the transcript comes from the database.
 
 ### Agent environment
 
@@ -308,7 +319,7 @@ Decision 0018 records the tool, its auto-allow and the system prompt text.
 | Live | Real Claude | validator, per milestone | No |
 
 - The simulated agent is a separate ACP program. It follows a script and waits at gates that the test controls. It uses no timers.
-- Its scenarios: text, plan, tools, parallel permissions, slow start, crash, sign-in error, a child process that outlives its parent, and the next-step scenarios, which call the tool `next_step` over MCP over ACP and advertise the capabilities that make Aether declare its server.
+- Its scenarios: text, plan, tools, parallel permissions, slow start, crash, sign-in error, a child process that outlives its parent, the next-step scenarios, which call the tool `next_step` over MCP over ACP and advertise the capabilities that make Aether declare its server, and the image scenarios, which advertise `promptCapabilities.image`. Every other scenario advertises no image capability.
 - Tests register it in `agents.json` of a temporary data folder. The product has no test hook.
 - Tests that use `node:sqlite` need Node 24.15 or later.
 

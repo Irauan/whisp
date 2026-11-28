@@ -6,6 +6,7 @@ import { setMode } from '../../../features/sessions/set-mode/set-mode.contract'
 import { setModel } from '../../../features/sessions/set-model/set-model.contract'
 import { stopSession } from '../../../features/sessions/stop/stop.contract'
 import { invokeContract } from '../invoke'
+import { useComposerImages } from '../useComposerImages'
 import { latestPlan, oldestOpenCard, shownMode, shownModel, type SessionSnapshot } from '../session-view'
 import type { Mode } from '../useProfiles'
 import { AttachmentIcon } from './AttachmentIcon'
@@ -54,6 +55,8 @@ export function SessionPage({
   // View state: whether the transcript shows its end. The button "Show request" shows only when it does not.
   const [atBottom, setAtBottom] = useState(true)
   const transcript = useRef<TranscriptHandle>(null)
+  // View state: the images that the user pasted and has not sent, with the line under the box (story S2). Like the text.
+  const images = useComposerImages()
 
   // After the refusal fallback the agent moves the session to another model. The choice of a draft
   // then makes way for the model of the window.
@@ -61,17 +64,24 @@ export function SessionPage({
 
   // A card also keeps the session busy outside a turn: Stop shows, and the status line says that Claude waits.
   const running = status !== 'idle' || openCards > 0
-  const ready = !running && !sending && text.trim() !== ''
+  const ready = !running && !sending && (text.trim() !== '' || images.images.length > 0) && images.loaded
   const steps = latestPlan(view.entries)
 
   const send = () => {
     if (!ready) return
     setSending(true)
     setProblem(null)
-    void invokeContract(sendMessage, { id: session.id, text }).then((result) => {
+    images.setLine(null)
+    const attached = images.toMessage()
+    void invokeContract(sendMessage, { id: session.id, text, ...(attached.length > 0 ? { images: attached } : {}) }).then((result) => {
       setSending(false)
-      if (result.ok) setText('')
-      else setProblem(result.error.message)
+      if (result.ok) {
+        setText('')
+        images.clear()
+      } else if (result.error.code === 'images-unsupported' || result.error.code === 'invalid-image') {
+        // The composer keeps the text and the images. The line under the box says why (spec S2, "Send").
+        images.setLine(result.error.message)
+      } else setProblem(result.error.message)
     })
   }
 
@@ -193,6 +203,7 @@ export function SessionPage({
           draft={draft}
           running={running}
           ready={ready}
+          images={images}
           onText={setText}
           onMode={changeMode}
           onModel={changeModel}

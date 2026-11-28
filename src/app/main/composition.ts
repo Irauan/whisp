@@ -66,6 +66,8 @@ import { stopSession } from '../../features/sessions/stop/stop.contract'
 import { stopSessionController } from '../../features/sessions/stop/stop.controller'
 import { Transcript } from '../../features/sessions/transcript.store'
 import { Viewing } from '../../features/sessions/viewing.store'
+import { sessionImage } from '../../features/sessions/image/image.contract'
+import { sessionImageController } from '../../features/sessions/image/image.controller'
 import { dismissNextStep } from '../../features/sessions/dismiss-next-step/dismiss-next-step.contract'
 import { dismissNextStepController } from '../../features/sessions/dismiss-next-step/dismiss-next-step.controller'
 import { createSession } from '../../features/sessions/create/create.contract'
@@ -231,6 +233,7 @@ export function composeMain({
       [listSessions.name]: listSessionsController(database, transcript),
       [createSession.name]: createSessionController(database, clock, ids),
       [openSession.name]: openSessionController(database, transcript),
+      [sessionImage.name]: sessionImageController({ store: sessionStore }),
       [sendMessage.name]: sendMessageController({ store: sessionStore, transcript, processes, agents, github, starting: startingAccounts, record, recordRequest, guard, turnEnded: retireIdle, viewing, clock, ids, log }),
       // Stop also answers "cancel" for the open question of the session. The turn then ends with "Stopped.".
       [stopSession.name]: async (input: { id: string }) => {

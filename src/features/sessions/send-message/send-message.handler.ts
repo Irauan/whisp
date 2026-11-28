@@ -1,9 +1,10 @@
 import type { AccountsInStart } from '../../../building-blocks/accounts-in-start'
-import type { AgentPort, AgentProcess, AgentStartInput, AgentUpdate } from '../../../building-blocks/agent.port'
+import type { AgentPort, AgentProcess, AgentStartInput, AgentUpdate, PromptLink } from '../../../building-blocks/agent.port'
 import type { Clock } from '../../../building-blocks/clock.port'
 import { isExistingFolder } from '../../../building-blocks/folder'
 import type { GithubTokenPort } from '../../../building-blocks/github.port'
 import type { Ids } from '../../../building-blocks/ids'
+import type { PromptImage } from '../../../building-blocks/image'
 import { err, ok, type Result } from '../../../building-blocks/result'
 import type { AgentRequestEvent } from '../cards'
 import { answeredNextStep, closedNextStep, noticeOfStop, type Entry } from '../entry'
@@ -13,7 +14,8 @@ import type { AgentRun, ProviderAccount, SessionStore } from '../session.store'
 import type { Transcript } from '../transcript.store'
 import type { Viewing } from '../viewing.store'
 import { additionalDirectoriesOf, linksOf } from './attachments.handler'
-import type { SendMessageError } from './send-message.contract'
+import { decodeImages } from './images.handler'
+import type { SendMessageError, SendMessageInput } from './send-message.contract'
 
 export interface SendMessageDeps {
   store: SessionStore
@@ -77,7 +79,7 @@ const refused = (error: SendMessageError, message: string): SendMessage => ({ re
  * at once. The rest runs as `finished`: it starts the agent process of the session when it has
  * none, sends the message and ends the turn.
  */
-export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; text: string; nextStep?: string | undefined }): SendMessage {
+export function sendMessageHandler(deps: SendMessageDeps, input: SendMessageInput): SendMessage {
   const { store, transcript, processes } = deps
   const session = store.find(input.id)
   if (!session) return refused('unknown-session', MESSAGES.unknownSession)
@@ -97,12 +99,20 @@ export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; t
   const unsupported = running ? null : unsupportedAttachment(session.attachments)
   if (unsupported !== null) return refused('unsupported-attachment', unsupported)
 
+  // The images (story S2 of m1b-next-step). Both refusals come before the turn starts, so a refused message
+  // saves nothing, closes no card and starts no process. The contract checked the counts and the sizes.
+  const images = input.images ?? []
+  const decoded = decodeImages(images)
+  if (!decoded.ok) return refused(decoded.error.code, decoded.error.message)
+  // A live process knows its capabilities. A message with images cannot go to one that takes none.
+  if (running && images.length > 0 && !running.capabilities().images) return refused('images-unsupported', MESSAGES.imagesUnsupported)
+
   const turn = processes.beginTurn(session.id)
   transcript.setStatus(session.id, running ? 'working' : 'starting')
   closeOpenNextStep(deps, session.id, input)
-  transcript.addEntry(session.id, { kind: 'user', text: input.text })
+  transcript.addUserMessage(session.id, input.text, decoded.value)
 
-  const finished = drive(deps, session, input.text, turn).catch((cause: unknown) => deps.log('A turn failed.', cause))
+  const finished = drive(deps, session, input.text, images, turn).catch((cause: unknown) => deps.log('A turn failed.', cause))
   processes.track(finished)
   return { result: ok({}), finished }
 }
@@ -136,7 +146,7 @@ function endNextStep(deps: SendMessageDeps, sessionId: string, show: boolean): v
 }
 
 /** Runs the turn. A defect becomes a notice, so the session never stays in a state that shows no way out. */
-async function drive(deps: SendMessageDeps, session: Session, text: string, turn: Turn): Promise<void> {
+async function drive(deps: SendMessageDeps, session: Session, text: string, images: readonly PromptImage[], turn: Turn): Promise<void> {
   const { transcript, processes } = deps
   const id = session.id
   // True when the prompt ended normally and nobody stopped the turn: only then the next-step card of the turn shows.
@@ -148,7 +158,18 @@ async function drive(deps: SendMessageDeps, session: Session, text: string, turn
     const agent = await ensureProcess(deps, session, turn)
     if (agent === null) return
     transcript.setStatus(id, 'working')
-    const outcome = first ? await agent.prompt(textForAgent(text, session.attachments), linksOf(session)) : await agent.prompt(text)
+    // A process that started now reports its capabilities only after its start. An agent that takes no images gets the
+    // message without them, and the user sees a notice. The entry keeps the images (spec S2, "Send").
+    let sent = images
+    if (images.length > 0 && !agent.capabilities().images) {
+      sent = []
+      transcript.addEntry(id, notice('error', MESSAGES.imagesNotSent, 'images-unsupported'))
+    }
+    const agentText = first ? textForAgent(text, session.attachments) : text
+    const links: PromptLink[] = first ? linksOf(session) : []
+    // Nothing is left to send: an image-only message to an agent that takes no images. The notice says it.
+    if (agentText === '' && links.length === 0 && sent.length === 0) return
+    const outcome = await agent.prompt(agentText, links, sent)
     if (outcome.ok) {
       const stop = noticeOfStop(outcome.value)
       if (stop) transcript.addEntry(id, stop)

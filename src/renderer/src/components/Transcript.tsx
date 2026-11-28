@@ -1,9 +1,13 @@
 import { Check, CircleDashed, Info, Loader, X } from 'lucide-react'
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
+import { sessionImage } from '../../../features/sessions/image/image.contract'
 import { lastOpenNextStep } from '../card-view'
+import { imageName, MISSING_IMAGE, viewOfImage, type ImageView } from '../image-view'
+import { invokeContract } from '../invoke'
 import { isAtBottom, markedPlanIds, splitFailedTurn, type SessionSnapshot } from '../session-view'
 import { ElicitationCard, AnsweredQuestion } from './ElicitationCard'
 import { ClosedDecision, DecisionCard } from './DecisionCard'
+import { Modal } from './Dialogs'
 
 type EntryView = SessionSnapshot['entries'][number]
 type Entry = EntryView['entry']
@@ -52,6 +56,83 @@ function FailedLine({ entry }: { entry: Extract<Entry, { kind: 'notice' }> }) {
   )
 }
 
+type UserEntry = Extract<Entry, { kind: 'user' }>
+
+/**
+ * One image of a `user` entry (story S2 of m1b-next-step). The entry names the image by ID, and `sessions.image` gives
+ * its bytes: the thumbnail asks once, builds a `data:` URL (the CSP allows no other source) and shows it. A click, or
+ * Enter, opens the image at full size in a dialog. An image that cannot load shows a gray square with its reason.
+ */
+function SentImage({ id, index }: { id: string; index: number }) {
+  const [view, setView] = useState<ImageView | null>(null)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    let current = true
+    void invokeContract(sessionImage, { id }).then((answer) => {
+      if (current) setView(viewOfImage(answer))
+    })
+    return () => {
+      current = false
+    }
+  }, [id])
+  const name = imageName(index)
+  // The square keeps its place while the image loads, so the transcript does not jump.
+  if (view === null) return <span className="shot shot-loading" aria-hidden="true" />
+  if (view.kind === 'missing') {
+    return (
+      <div className="shot shot-missing" role="img" aria-label={name}>
+        {MISSING_IMAGE}
+      </div>
+    )
+  }
+  return (
+    <>
+      <button type="button" className="shot" onClick={() => setOpen(true)}>
+        <img src={view.src} alt={name} />
+      </button>
+      {open && (
+        <Modal label={name} className="image-dialog" onClose={() => setOpen(false)}>
+          <div className="image-dialog-head">
+            <h2>{name}</h2>
+            <button type="button" className="button" onClick={() => setOpen(false)}>
+              Close
+            </button>
+          </div>
+          <img className="image-dialog-picture" src={view.src} alt={name} />
+        </Modal>
+      )}
+    </>
+  )
+}
+
+/**
+ * The message of the user. With images, the thumbnails show above the text, right-aligned like the bubble. An entry
+ * with no text shows no bubble. An entry with no image keeps its old shape.
+ */
+function UserMessage({ entry }: { entry: UserEntry }) {
+  if (entry.images === undefined) {
+    return (
+      <div className="msg user">
+        <p>{entry.text}</p>
+      </div>
+    )
+  }
+  return (
+    <div className="user-message">
+      <div className="user-images">
+        {entry.images.map((image, index) => (
+          <SentImage key={image.id} id={image.id} index={index} />
+        ))}
+      </div>
+      {entry.text !== '' && (
+        <div className="msg user">
+          <p>{entry.text}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** What a row needs to draw a card: the open requests of the session, in place of their entries. */
 interface Cards {
   sessionId: string
@@ -66,11 +147,7 @@ interface Cards {
 function EntryRow({ id, entry, marked, cards }: { id: string; entry: Entry; marked: boolean; cards: Cards }) {
   switch (entry.kind) {
     case 'user':
-      return (
-        <div className="msg user">
-          <p>{entry.text}</p>
-        </div>
-      )
+      return <UserMessage entry={entry} />
     case 'agent':
       return (
         <div className="msg">

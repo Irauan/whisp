@@ -16,7 +16,8 @@ const HASHES: Record<number, string> = {
   3: 'a283f8e1ea5bd771eae404bc687f4d0c7338d99a38eb812d70d66955d4101e15',
   4: '014b8186c16d97ad0d31d8aa5047d9cf103c800a757943f4f20aa0709fd9074b',
   5: '97e8f47d354d65f438441e5e66ddc96d502bb92bd52ecc667bdf02e48878d402',
-  6: '320db5eb55cc6f41a92d26293b557e98c3ce06ee635b9fb33e34bb077bd71492'
+  6: '320db5eb55cc6f41a92d26293b557e98c3ce06ee635b9fb33e34bb077bd71492',
+  7: 'f9706d72ccec08bdd9504f36ef85d66b604405f60b2bc22290e42d2616089546'
 }
 
 const hashOf = (sql: string) => createHash('sha256').update(sql.replaceAll('\r\n', '\n')).digest('hex')

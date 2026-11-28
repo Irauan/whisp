@@ -27,6 +27,7 @@ function setup() {
   const process: AgentProcess = {
     ready: Promise.resolve(ok({ agentSessionId: 'a1', resumed: false, resumeError: null })),
     prompt: () => new Promise(() => undefined),
+    capabilities: () => ({ images: false }),
     cancel: () => {
       cancelled.push('cancel')
       return Promise.resolve()

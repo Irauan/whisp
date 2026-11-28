@@ -7,6 +7,7 @@ import { setFolderCollapsed } from '../features/folders/set-collapsed/set-collap
 import { dismissNextStep } from '../features/sessions/dismiss-next-step/dismiss-next-step.contract'
 import { createSession } from '../features/sessions/create/create.contract'
 import { deleteSession } from '../features/sessions/delete/delete.contract'
+import { sessionImage } from '../features/sessions/image/image.contract'
 import { listSessions } from '../features/sessions/list/list.contract'
 import { SESSIONS_CHANGED } from '../features/sessions/entry'
 import { openSession } from '../features/sessions/open/open.contract'
@@ -39,6 +40,7 @@ export const contracts: readonly Contract[] = [
   listSessions,
   createSession,
   openSession,
+  sessionImage,
   sendMessage,
   stopSession,
   answerPermission,
