@@ -17,8 +17,10 @@ export interface AetherBridge {
   invoke(name: string, input: unknown): Promise<unknown>
   /** Calls back with the payload of each event of this name. Returns a function that stops it. */
   subscribe(name: string, callback: (payload: unknown) => void): () => void
-  /** Opens the folder picker. Null means that the user canceled. */
-  chooseFolder(): Promise<string | null>
+  /** Opens the folder picker, in `start` when it is given. Null means that the user canceled. */
+  chooseFolder(start?: string): Promise<string | null>
+  /** The Claude folder that Claude Code uses when Aether does not set `CLAUDE_CONFIG_DIR`. */
+  defaultClaudeFolder(): Promise<string>
   chooseFolders(): Promise<string[]>
   chooseFiles(): Promise<string[]>
   inspectFolder(folder: string): Promise<FolderInfo>

@@ -108,3 +108,4 @@ The advisor reads this file before each decision. It predicts from it if the use
 | 2026-11-28 | Auto-allow of Aether's own next_step tool | Allow this one tool (decision 0018) | One card per decision, like the desktop app |
 | 2026-11-28 | Place of the next-step card | After the closing message, at the turn end | Like the desktop box (pattern 10 over "where Claude asked") |
 | 2026-11-28 | Closed next-step cards | Stay, with the answer or the reason | A record of each answer (pattern 13) |
+| 2026-11-28 | Claude folder field in the profile dialog (m1b hand test) | "I would like to have the Claude dir config filled with the default value and I be able to change it"; then "Show default, fix now": the field shows `<home>\.claude`, saves null while it shows the default, "Use default" resets it; a fix PR in m1b | Clear default; an explicit `CLAUDE_CONFIG_DIR` can change where Claude Code reads its config (not verified) |

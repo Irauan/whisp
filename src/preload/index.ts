@@ -24,7 +24,8 @@ const bridge: AetherBridge = {
       ipcRenderer.removeListener(EVENT_CHANNEL, listener)
     }
   },
-  chooseFolder: () => ipcRenderer.invoke('folder:choose'),
+  chooseFolder: (start) => ipcRenderer.invoke('folder:choose', start),
+  defaultClaudeFolder: () => ipcRenderer.invoke('claude:default-folder'),
   chooseFolders: () => ipcRenderer.invoke('folders:choose'),
   chooseFiles: () => ipcRenderer.invoke('files:choose'),
   inspectFolder: (folder) => ipcRenderer.invoke('folder:inspect', folder),

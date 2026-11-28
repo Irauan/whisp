@@ -1,4 +1,6 @@
 import { stat } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { BrowserWindow, dialog, type OpenDialogOptions } from 'electron'
 import type { FolderInfo } from '../shared/bridge'
 import { git } from './repository'
@@ -11,12 +13,23 @@ async function choose(options: OpenDialogOptions): Promise<string[]> {
   return result.canceled ? [] : result.filePaths
 }
 
-export async function chooseFolder(): Promise<string | null> {
+/** The picker opens in `start` when it is given. */
+export async function chooseFolder(start?: string): Promise<string | null> {
   const [folder] = await choose({
     title: 'Choose a folder',
-    properties: ['openDirectory', 'createDirectory']
+    properties: ['openDirectory', 'createDirectory'],
+    ...(start ? { defaultPath: start } : {})
   })
   return folder ?? null
+}
+
+/**
+ * The folder that Claude Code uses when `CLAUDE_CONFIG_DIR` is not set: `.claude` in the home
+ * folder. Aether does not pass its own `CLAUDE_CONFIG_DIR` to an agent, so this is the default.
+ * `homedir()` reads `USERPROFILE` (Windows) or `HOME`, which the agent process gets too.
+ */
+export function defaultClaudeFolder(): string {
+  return join(homedir(), '.claude')
 }
 
 export function chooseFolders(): Promise<string[]> {
