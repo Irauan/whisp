@@ -25,6 +25,7 @@
 // simulated agent through `reach`, or on `expect.poll` with a message.
 import { spawnSync } from 'node:child_process'
 import type { Page } from '@playwright/test'
+import { expectPromptText } from '../../support/composer'
 import {
   expect,
   expectInTranscript,
@@ -107,7 +108,7 @@ export async function sendDraft(page: Page, prompt: string, check: string): Prom
   await expect(entry, `${check}: the sidebar does not list the draft "${prompt}".`).toBeVisible()
   await entry.click()
   await expect(entry, `${check}: the draft "${prompt}" does not open.`).toHaveAttribute('aria-current', 'page')
-  await expect(promptField(page), `${check}: the draft "${prompt}" does not hold its prompt.`).toHaveValue(prompt)
+  await expectPromptText(promptField(page), prompt, `${check}: the draft "${prompt}" does not hold its prompt.`)
   await expect(sendButton(page), `${check} (flow 6): "Send" is not enabled in the draft "${prompt}".`).toBeEnabled()
   await sendButton(page).click()
 }

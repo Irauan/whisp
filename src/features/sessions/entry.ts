@@ -21,7 +21,9 @@ export type AnswerOutcome = (typeof ANSWER_OUTCOMES)[number]
  * this JSON, and the main process validates it on every write and every read.
  */
 export const entrySchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('user'), text: z.string() }),
+  // `command` is the name of the command that the user picked from the slash menu (story S1 of
+  // m2-slash-menu). The text then holds `/<name> <rest>`. An old entry has no `command`.
+  z.strictObject({ kind: z.literal('user'), text: z.string(), command: z.string().min(1).optional() }),
   z.strictObject({ kind: z.literal('agent'), text: z.string() }),
   z.strictObject({ kind: z.literal('thought'), text: z.string() }),
   z.strictObject({

@@ -43,6 +43,13 @@ export type PlanStepStatus = 'pending' | 'in_progress' | 'completed'
 
 export type ToolStatus = 'pending' | 'in_progress' | 'completed' | 'failed'
 
+/** One command that the agent offers, for example a skill. `hint` is `""` when the agent gives none. */
+export interface AgentCommand {
+  name: string
+  description: string
+  hint: string
+}
+
 /** A change that the agent reports during a turn. Aether ignores the kinds that it does not show. */
 export type AgentUpdate =
   | { type: 'text'; text: string }
@@ -56,6 +63,11 @@ export type AgentUpdate =
   | { type: 'model'; model: string }
   /** The agent names the session. The title is as the agent wrote it: the caller cleans it. It names no protocol. */
   | { type: 'title'; title: string }
+  /**
+   * The commands that the agent offers now. It always holds the whole list, in the order of the agent.
+   * It can come with no prompt, right after the start. A later list replaces the earlier one.
+   */
+  | { type: 'commands'; commands: AgentCommand[] }
 
 export type PermissionOptionKind = 'allow-once' | 'allow-always' | 'refuse-once' | 'refuse-always'
 

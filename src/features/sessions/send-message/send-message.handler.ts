@@ -6,6 +6,8 @@ import type { GithubTokenPort } from '../../../building-blocks/github.port'
 import type { Ids } from '../../../building-blocks/ids'
 import { err, ok, type Result } from '../../../building-blocks/result'
 import type { AgentRequestEvent } from '../cards'
+import { pairKeyOf } from '../commands'
+import type { CommandsStore } from '../commands.store'
 import { noticeOfStop, type Entry } from '../entry'
 import type { Processes, Turn } from '../processes.store'
 import { MESSAGES, PROVIDER_KIND, textForAgent, unsupportedAttachment, type Session } from '../session'
@@ -26,6 +28,11 @@ export interface SendMessageDeps {
    * so the account that the agent run names always holds the settings that its process started with.
    */
   starting: AccountsInStart
+  /**
+   * The commands of the sessions (story S1 of m2-slash-menu). A start sets `loading` with its pair of
+   * account and folder. Without it, no state is kept.
+   */
+  commands?: CommandsStore
   /** Passes an update of the agent to the slice `record-agent-update`. The composition root connects them. */
   record(sessionId: string, update: AgentUpdate): void
   /** Passes a request of the agent (a permission request or a form) to the slice `record-agent-update`. */
@@ -77,10 +84,13 @@ const refused = (error: SendMessageError, message: string): SendMessage => ({ re
  * at once. The rest runs as `finished`: it starts the agent process of the session when it has
  * none, sends the message and ends the turn.
  */
-export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; text: string }): SendMessage {
+export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; text: string; command?: string }): SendMessage {
   const { store, transcript, processes } = deps
   const session = store.find(input.id)
   if (!session) return refused('unknown-session', MESSAGES.unknownSession)
+  // A command name has no space and no slash: the agent reads `/<name> <text>`, so such a name would change the text.
+  if (input.command !== undefined && /[\s/]/.test(input.command)) return refused('invalid-command', 'The command name is not valid.')
+  const text = textWithCommand(input.text, input.command)
   // A card that waits (also outside a turn) blocks the message: the user answers the card or presses Stop first.
   if (transcript.statusOf(session.id) !== 'idle' || transcript.openCardCount(session.id) > 0) return refused('turn-active', MESSAGES.turnActive)
   const running = processes.get(session.id)
@@ -92,11 +102,17 @@ export function sendMessageHandler(deps: SendMessageDeps, input: { id: string; t
 
   const turn = processes.beginTurn(session.id)
   transcript.setStatus(session.id, running ? 'working' : 'starting')
-  transcript.addEntry(session.id, { kind: 'user', text: input.text })
+  transcript.addEntry(session.id, input.command === undefined ? { kind: 'user', text } : { kind: 'user', text, command: input.command })
 
-  const finished = drive(deps, session, input.text, turn).catch((cause: unknown) => deps.log('A turn failed.', cause))
+  const finished = drive(deps, session, text, turn).catch((cause: unknown) => deps.log('A turn failed.', cause))
   processes.track(finished)
   return { result: ok({}), finished }
+}
+
+/** The text that the agent gets, and the entry saves: `/<command> <text>`, or `/<command>` with no text. */
+function textWithCommand(text: string, command: string | undefined): string {
+  if (command === undefined) return text
+  return text === '' ? `/${command}` : `/${command} ${text}`
 }
 
 const notice = (tone: 'info' | 'error', text: string, code: string): Entry => ({ kind: 'notice', tone, text, code })
@@ -223,10 +239,16 @@ async function startProcess(deps: SendMessageDeps, session: Session, turn: Turn,
     transcript.addEntry(id, notice('info', 'Stopped.', 'stopped'))
     return null
   }
+  // The menu of the window shows "loading" until the process sends its list. This comes before the
+  // start, because the list can come before `ready`, and a later `loading` would hide it (story S1).
+  deps.commands?.state({ sessionId: id }, 'loading', pairKeyOf(prepared.providerId, session.sourcePath))
   const agent: AgentProcess = deps.agents.start(prepared.input, {
     update: (update) => {
       // An update outside a turn means that the agent works, so the idle time starts again (spec S9, open choice 3, D).
       if (processes.turnOf(id) === undefined) processes.markIdle(id, deps.clock.now())
+      // A list of commands from a process that left (a release, a crash) must not make the owner `ready`: no
+      // process exists for it, or a newer one runs (story S1). Only the current process of the session counts.
+      if (update.type === 'commands' && processes.get(id) !== agent) return
       deps.record(id, update)
     },
     permission: (request) => deps.recordRequest?.(id, { type: 'permission', request }),

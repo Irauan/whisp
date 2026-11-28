@@ -1,0 +1,22 @@
+/* The command tag: one pill with a border, the icon of all commands and the name (story S1 of m2-slash-menu). */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  vertical-align: middle;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  user-select: none;
+}
+
+.tag svg {
+  flex: none;
+  color: var(--muted);
+}

@@ -13,6 +13,7 @@
 import type { Page } from '@playwright/test'
 import { DRAFT_IN_REPO_A, expect, expectInTranscript, promptField, sendButton, sessionEntry, startImported, startSession, stopButton, test, writeOldProfile } from './fixture'
 import { modelButton } from './frame'
+import { expectPromptText } from '../../support/composer'
 import { chooseModel, invoke, MODEL_IDS, settingsBeforeFirstPrompt, type Answer } from '../s7/fixture'
 
 const REPLY = 'Hello from the agent.'
@@ -49,7 +50,7 @@ test.describe('S8 model button', () => {
     await expect(entry, `${check}: the sidebar does not list the draft "${DRAFT_IN_REPO_A.prompt}".`).toBeVisible()
     await entry.click()
     await expect(entry, `${check}: the draft does not open.`).toHaveAttribute('aria-current', 'page')
-    await expect(promptField(page), `${check}: the composer of the draft does not hold its prompt.`).toHaveValue(DRAFT_IN_REPO_A.prompt)
+    await expectPromptText(promptField(page), DRAFT_IN_REPO_A.prompt, `${check}: the composer of the draft does not hold its prompt.`)
     await expect(modelButton(page), `${check}: the session window of the draft has no model button "Model".`).toBeVisible()
     await expect(modelButton(page), `${check}: the model button of a draft must be enabled until the first message.`).toBeEnabled()
     await expect(modelButton(page), `${check}: the model button must show the model of the draft, "Default".`).toHaveText('Default')

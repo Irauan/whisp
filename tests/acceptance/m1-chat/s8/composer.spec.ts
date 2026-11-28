@@ -2,19 +2,22 @@
 //
 // Spec, "The composer" (user decision, 2026-11-27): the composer follows the composer of the
 // GitHub app.
-// - It is one rounded box. The text area "Prompt" is at least 2 lines high, with the placeholder
+// - It is one rounded box. The text field "Prompt" is at least 2 lines high, with the placeholder
 //   "Reply to Claude". It grows with its content up to `COMPOSER_MAX_LINES` (8) lines, then it
 //   scrolls inside.
 // - A control row sits inside the box, at its bottom: at the left "Add context" (disabled, "Coming
 //   soon"), the Mode control and the model button, in this order; at the right "Send".
 // - No mic button: voice input is outside m1 (brief, Non-goals). No row below the box.
-// - "Prompt" stays a `<textarea>`.
+// - "Prompt" is an editable textbox named "Prompt". Story S1 of m2-slash-menu replaces the text area
+//   with the approved token editor (user decision 2026-11-28, "Adapt m1 tests"), so the test pins no
+//   tag. The helpers of `../../support/composer.ts` write and read it for both.
 //
 // The test measures the heights of "Prompt" and compares them. It does not assume a line height.
 // `frame.ts` describes the UI contract. No test sleeps.
 import type { Locator } from '@playwright/test'
 import { DRAFT_IN_REPO_A, expect, expectInTranscript, main, promptField, sendButton, startImported, startSession, stopButton, test, writeOldProfile } from './fixture'
 import { COMPOSER_MAX_LINES, fitsInside, heightOf, linesOf, modelButton } from './frame'
+import { expectPlaceholder, fillPrompt } from '../../support/composer'
 
 test.describe('S8 composer', () => {
   test('Composer: "Prompt" grows from 2 lines up to 8 lines and then scrolls inside, "Add context" is disabled, no mic, and the controls sit in a row inside the box', async ({
@@ -30,21 +33,20 @@ test.describe('S8 composer', () => {
 
     const prompt = promptField(page)
     await expect(prompt, `${check}: the session window has no text field "Prompt".`).toBeEditable()
-    expect(await prompt.evaluate((element) => (element as unknown as { tagName: string }).tagName), `${check}: "Prompt" must stay a <textarea>.`).toBe(
-      'TEXTAREA'
-    )
+    await expect(prompt, `${check}: "Prompt" must be a textbox.`).toHaveRole('textbox')
+    await expect(prompt, `${check}: the textbox must have the name "Prompt".`).toHaveAccessibleName('Prompt')
 
     // At least 2 lines: the empty field, 1 line and 2 lines have the same height. 3 lines grow it.
-    await prompt.fill('')
+    await fillPrompt(prompt, '')
     const empty = await heightOf(prompt, check)
-    await prompt.fill(linesOf(3, 'the message'))
+    await fillPrompt(prompt, linesOf(3, 'the message'))
     await expect
       .poll(() => heightOf(prompt, check), { message: `${check}: "Prompt" does not grow with its content: 3 lines must be taller than the empty field of 2 lines.` })
       .toBeGreaterThan(empty + 1)
     const three = await heightOf(prompt, check)
     const line = three - empty
     for (const count of [2, 1]) {
-      await prompt.fill(linesOf(count, 'the message'))
+      await fillPrompt(prompt, linesOf(count, 'the message'))
       await expect
         .poll(async () => Math.abs((await heightOf(prompt, check)) - empty), {
           message: `${check}: "Prompt" must be at least 2 lines high: with ${count} line(s), it must keep the height of the empty field (${empty}px).`
@@ -54,7 +56,7 @@ test.describe('S8 composer', () => {
     }
 
     // It grows one line at a time up to 8 lines.
-    await prompt.fill(linesOf(COMPOSER_MAX_LINES, 'the message'))
+    await fillPrompt(prompt, linesOf(COMPOSER_MAX_LINES, 'the message'))
     const expected = empty + (COMPOSER_MAX_LINES - 2) * line
     await expect
       .poll(async () => Math.abs((await heightOf(prompt, check)) - expected), {
@@ -66,7 +68,7 @@ test.describe('S8 composer', () => {
 
     // Above 8 lines, it stops growing and scrolls inside.
     for (const count of [COMPOSER_MAX_LINES + 1, 20]) {
-      await prompt.fill(linesOf(count, 'the message'))
+      await fillPrompt(prompt, linesOf(count, 'the message'))
       await expect
         .poll(() => fitsInside(prompt), { message: `${check}: with ${count} lines, "Prompt" must scroll inside, above ${COMPOSER_MAX_LINES} lines.` })
         .toBe(false)
@@ -75,8 +77,8 @@ test.describe('S8 composer', () => {
         `${check}: with ${count} lines, "Prompt" must keep the height of ${COMPOSER_MAX_LINES} lines (${highest}px).`
       ).toBeLessThanOrEqual(1)
     }
-    await prompt.fill('')
-    await expect(prompt, `${check}: the empty "Prompt" must show the placeholder "Reply to Claude".`).toHaveAttribute('placeholder', 'Reply to Claude')
+    await fillPrompt(prompt, '')
+    await expectPlaceholder(prompt, main(page), 'Reply to Claude', `${check}: the empty "Prompt" must show the placeholder "Reply to Claude".`)
 
     // "Add context" is disabled, and it says "Coming soon".
     const add = main(page).getByRole('button', { name: 'Add context', exact: true })

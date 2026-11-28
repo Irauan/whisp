@@ -1,7 +1,8 @@
 import { Check, CircleDashed, Info, Loader, X } from 'lucide-react'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
-import { isAtBottom, markedPlanIds, splitFailedTurn, type SessionSnapshot } from '../session-view'
+import { isAtBottom, markedPlanIds, splitFailedTurn, textAfterCommand, type SessionSnapshot } from '../session-view'
 import { ElicitationCard, AnsweredQuestion } from './ElicitationCard'
+import { CommandTag } from './CommandTag'
 import { AnsweredDecision, PermissionCard } from './PermissionCard'
 
 type EntryView = SessionSnapshot['entries'][number]
@@ -58,12 +59,19 @@ interface Cards {
   elicitations: SessionSnapshot['elicitations']
 }
 
+/** The text after the tag of a user entry, with the space that separates it from the tag. */
+const withSpace = (rest: string) => (rest === '' ? '' : ' ' + rest)
+
 function EntryRow({ id, entry, marked, cards }: { id: string; entry: Entry; marked: boolean; cards: Cards }) {
   switch (entry.kind) {
     case 'user':
       return (
         <div className="msg user">
-          <p>{entry.text}</p>
+          {/* A picked command shows as the same tag as in the composer, then the text after it (story S1). */}
+          <p>
+            {entry.command !== undefined && <CommandTag name={entry.command} description="" />}
+            {entry.command === undefined ? entry.text : withSpace(textAfterCommand(entry.text, entry.command))}
+          </p>
         </div>
       )
     case 'agent':

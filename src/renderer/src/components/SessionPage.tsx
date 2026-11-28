@@ -11,7 +11,7 @@ import type { Mode } from '../useProfiles'
 import { AttachmentIcon } from './AttachmentIcon'
 import { Dock } from './Dock'
 import { PlanWidget } from './PlanWidget'
-import { ReplyComposer } from './ReplyComposer'
+import { ReplyComposer, type ComposerValue, type ReplyComposerHandle } from './ReplyComposer'
 import { SessionTitle } from './SessionTitle'
 import { Transcript, type TranscriptHandle } from './Transcript'
 
@@ -43,8 +43,10 @@ export function SessionPage({
   const { session, status, draft } = view
   // The cards that wait for the user (story S5). They show in the transcript, never in the dock.
   const openCards = view.permissions.length + view.elicitations.length
-  // View state: the text of the composer. A draft starts with its prompt (flow 6).
-  const [text, setText] = useState(draft ? session.prompt : '')
+  // View state: the content of the composer: the command tag and the text. A draft starts with its prompt (flow 6).
+  const startText = draft ? session.prompt : ''
+  const [value, setValue] = useState<ComposerValue>({ command: null, text: startText })
+  const composer = useRef<ReplyComposerHandle>(null)
   // View state: the mode and the model that the user chose in a draft, until the snapshot shows them.
   const [chosenMode, setChosenMode] = useState<Mode | null>(null)
   const [chosenModel, setChosenModel] = useState<string | null>(null)
@@ -61,16 +63,18 @@ export function SessionPage({
 
   // A card also keeps the session busy outside a turn: Stop shows, and the status line says that Claude waits.
   const running = status !== 'idle' || openCards > 0
-  const ready = !running && !sending && text.trim() !== ''
+  // A tag with no text is a message too: the agent gets `/<name>`.
+  const ready = !running && !sending && (value.text.trim() !== '' || value.command !== null)
   const steps = latestPlan(view.entries)
 
   const send = () => {
     if (!ready) return
     setSending(true)
     setProblem(null)
-    void invokeContract(sendMessage, { id: session.id, text }).then((result) => {
+    const command = value.command?.name
+    void invokeContract(sendMessage, { id: session.id, text: value.text, ...(command === undefined ? {} : { command }) }).then((result) => {
       setSending(false)
-      if (result.ok) setText('')
+      if (result.ok) composer.current?.clear()
       else setProblem(result.error.message)
     })
   }
@@ -185,7 +189,9 @@ export function SessionPage({
           </p>
         )}
         <ReplyComposer
-          text={text}
+          ref={composer}
+          sessionId={session.id}
+          initialText={startText}
           // The mode that the agent reports (the live mode) beats the choice of the draft.
           mode={shownMode(view.liveMode, chosenMode, session.mode)}
           // The chosen model stays after Send: the snapshot of this window holds the model of its load.
@@ -193,7 +199,7 @@ export function SessionPage({
           draft={draft}
           running={running}
           ready={ready}
-          onText={setText}
+          onValue={setValue}
           onMode={changeMode}
           onModel={changeModel}
           onSend={send}

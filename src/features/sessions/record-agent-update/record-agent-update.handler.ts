@@ -1,5 +1,6 @@
 import type { AgentUpdate } from '../../../building-blocks/agent.port'
 import { closedWithout, type AgentRequestEvent } from '../cards'
+import type { CommandsStore } from '../commands.store'
 import { noticeOfModeChange } from '../entry'
 import { titleOf } from '../session'
 import type { SessionStore } from '../session.store'
@@ -9,6 +10,8 @@ export interface RecordAgentUpdateDeps {
   transcript: Transcript
   /** The saved sessions. The row holds the mode that Aether asked for. */
   store: SessionStore
+  /** The commands of each session (story S1 of m2-slash-menu). Without it, a list of commands is dropped. */
+  commands?: CommandsStore
 }
 
 /**
@@ -17,9 +20,15 @@ export interface RecordAgentUpdateDeps {
  * the renderer, so it has no contract and no controller. The composition root connects the agent
  * process of each session to it.
  */
-export function recordAgentUpdateHandler({ transcript, store }: RecordAgentUpdateDeps, input: { sessionId: string; update: AgentUpdate }): void {
+export function recordAgentUpdateHandler({ transcript, store, commands }: RecordAgentUpdateDeps, input: { sessionId: string; update: AgentUpdate }): void {
   const { sessionId, update } = input
   switch (update.type) {
+    case 'commands': {
+      // The whole list replaces the earlier one. The start of the process gave the pair key with `loading`.
+      const owner = { sessionId }
+      commands?.set(owner, commands.pairKeyOf(owner) ?? `session:${sessionId}`, update.commands)
+      return
+    }
     case 'text':
       transcript.addText(sessionId, 'agent', update.text)
       return

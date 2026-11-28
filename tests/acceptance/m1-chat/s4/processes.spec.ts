@@ -28,6 +28,7 @@ import {
   type Draft
 } from './fixture'
 import type { Page } from '@playwright/test'
+import { expectPromptText } from '../../support/composer'
 
 const DRAFTS: Draft[] = [
   { prompt: 'Fix the login page', folder: 'repo-a', createdAt: '2026-01-01T00:00:00.000Z' },
@@ -40,7 +41,7 @@ async function sendDraft(page: Page, draft: Draft): Promise<void> {
   await expect(entry, `A7: the sidebar does not list the draft "${draft.prompt}".`).toBeVisible()
   await entry.click()
   await expect(entry).toHaveAttribute('aria-current', 'page')
-  await expect(promptField(page), `A7: the draft "${draft.prompt}" does not hold its prompt.`).toHaveValue(draft.prompt)
+  await expectPromptText(promptField(page), draft.prompt, `A7: the draft "${draft.prompt}" does not hold its prompt.`)
   await expect(sendButton(page), `A7 (flow 6): "Send" is not enabled in the draft "${draft.prompt}".`).toBeEnabled()
   await sendButton(page).click()
 }

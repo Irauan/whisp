@@ -152,6 +152,17 @@ export const shownModel = (chosen: string | null, saved: string): string => chos
  */
 export const shownMode = <Mode extends string>(live: Mode | null, chosen: Mode | null, saved: Mode): Mode => live ?? chosen ?? saved
 
+/**
+ * The text of a user entry that holds a command, without the tag: the entry text is `/<command> <rest>`
+ * or `/<command>`. An entry whose text does not start that way gives its whole text, so a damaged
+ * entry still shows what the user sent.
+ */
+export function textAfterCommand(text: string, command: string): string {
+  const head = `/${command}`
+  if (text === head) return ''
+  return text.startsWith(head + ' ') ? text.slice(head.length + 1) : text
+}
+
 /** The oldest open card of the view, by the order of its entry among the entries, or null. */
 export function oldestOpenCard(view: Pick<SessionSnapshot, 'entries' | 'permissions' | 'elicitations'>): string | null {
   const open = new Set([...view.permissions.map((item) => item.entryId), ...view.elicitations.map((item) => item.entryId)])

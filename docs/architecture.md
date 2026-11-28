@@ -119,6 +119,7 @@ Rules from the template that do not apply: a container for dependency injection,
 - The renderer does not use `localStorage` for data that must last.
 - A query returns a snapshot. Events then carry only the change and a revision number.
 - When the renderer sees a gap in the revisions, it loads a new snapshot.
+- The event `sessions.commands-changed` carries the whole state of its owner (state and list) and a revision, so a gap needs no new snapshot: the window takes the next event.
 - The event `sessions.changed` carries one change of one session and its revision. The revision counts from 1 in memory, and it starts again after a restart.
 - The main process holds the viewed session and the focus flag (`viewing.store.ts`). The renderer sends the viewed session with `sessions.set-viewing`. The entry point sets the focus flag from the window events `focus` and `blur` through `Composition.windowFocus`, and clears both at `closed` through `Composition.windowClosed`. A port is not needed for them. At a turn end, `send-message` reads them for the unread mark (`sessions.unread`): the session gets the mark unless the user looks at it with the focus on the window. A stop by the user and a quit do not set it. A session that becomes seen loses the mark.
 - `sessions.list` returns the folders of the profile and, for each session, the unread mark and the live state: the status, the IDs of the open cards and the revision. The sidebar keeps a map of these by session ID. It applies the changes of `sessions.changed` for every session in the order of the revision, and loads the list again at a gap.
@@ -262,6 +263,22 @@ The main process asks these questions, and stores the answers. The renderer cann
 - `sessions.title_source` (migration 005) says where the title comes from: `prompt`, `agent` or `user`. The store validates it in code. A title of the agent never replaces a title with the source `user`. `sessions.rename` sets the source `user`, and it refuses a draft.
 - The store saves the title first. The event `title` of `sessions.changed` goes out only after a successful save. The window applies it. The sidebar loads a new snapshot of the sessions when a `title` event comes, for any session.
 - The title and the menu "Session options" are in the title strip of the shell. A draft shows "New session" and the item "Discard draft".
+
+### Commands of the agent
+
+Story S1 of milestone m2-slash-menu records this part.
+
+- The agent port has the update `commands`: the whole list of `{ name, description, hint }`, in the order of the agent. `providers/acp` turns `available_commands_update` into it. It drops a blank name, `remote-control` (user decision, 2026-11-28), a name with a space or a `/`, and an entry whose `type` is not `command`. The agent can send the list before the response to `session/new`: the provider keeps the last such list until it knows the session ID.
+- `commands.store.ts` (feature `sessions`) keeps the commands in memory only, for each owner (a session ID, later a draft ID) and for each pair of provider account and folder. An owner is `ready` (its process sent a list), `loading` (its process starts and sent none) or `no-agent`. The query returns the list of a `ready` owner. In the other states it returns the last list of the pair, or an empty list. A session that did not start in this run takes its pair from its saved agent run.
+- The query `sessions.list-commands` returns `{ state, commands, revision }`. The event `sessions.commands-changed` carries the owner, the state, the whole list and the revision of that owner (decision 0002). A new list of a pair also goes to the other owners of the pair that are `loading` or `no-agent`. The window drops an event that is not newer than its revision (an equal one too), and an answer that is older.
+- The start path sets `loading` with the pair key before the process starts. The callback `gone` of `Processes` sets `no-agent` for every end of a process. A list from a process that is no longer the current one of its session is dropped.
+- `sessions.send-message` takes an optional `command`. The agent gets `/<command> <text>`, and the `user` entry saves the text and the command name. Aether runs no command itself.
+
+### Composer editor
+
+- The text field of the reply composer is an editor with inline tokens, built on Lexical (MIT, pinned to one version). It keeps the role `textbox` and the name "Prompt", and it is the scroll area of the composer.
+- A command tag is a decorator node at the start of the text. It is atomic, and one Backspace after it removes it. The functions that read and change the content are in `src/renderer/src/editor-state.ts`, without React and DOM, and a unit test runs them with a headless editor.
+- The menu (`CommandMenu.tsx`) is generic: rows with a label, a hint and a description. The file menu of story S4 reuses it.
 
 ## Skills and MCP servers
 

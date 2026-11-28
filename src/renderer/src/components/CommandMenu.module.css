@@ -1,0 +1,67 @@
+/*
+ * The menu above the composer box (story S1 of m2-slash-menu, mockup states 1 to 6). The listbox is
+ * the scroll area itself: at most 300px high, so 9 rows of 32px show with their padding.
+ */
+
+.menu {
+  box-sizing: border-box;
+  max-height: 300px;
+  padding: 6px;
+  overflow-y: auto;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  scrollbar-color: var(--line) transparent;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 10px;
+  white-space: nowrap;
+  cursor: default;
+  border-left: 2px solid transparent;
+  border-radius: 8px;
+}
+
+.row[aria-selected='true'] {
+  background: var(--selected);
+  border-left-color: var(--accent);
+}
+
+.label {
+  flex: none;
+  font-weight: 600;
+}
+
+.hint,
+.description {
+  color: var(--muted);
+}
+
+.hint {
+  flex: none;
+}
+
+.description {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* "Loading commands…", "No command matches /x.", and the other texts with no row. */
+.state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  color: var(--muted);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+}

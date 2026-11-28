@@ -65,6 +65,7 @@ import { join, resolve } from 'node:path'
 import type { Page } from '@playwright/test'
 import { answerDirectoryDialog, DIRECTORY_DIALOG } from '../s2/fixture'
 import { test as chatTest, expect, expectInTranscript, main, promptField, sendButton, sessionEntry, type ChatApp } from '../s4/fixture'
+import { expectPromptText } from '../../support/composer'
 
 export { expect, type ChatApp }
 export { expectInTranscript, main, openNewSession, sessionEntry, setClaudeFolder, startSession } from '../s4/fixture'
@@ -261,7 +262,7 @@ export async function sendDraft(page: Page, prompt: string, check: string): Prom
   await expect(entry, `${check}: the sidebar does not list the draft "${prompt}".`).toBeVisible()
   await entry.click()
   await expect(entry, `${check}: the draft "${prompt}" does not open.`).toHaveAttribute('aria-current', 'page')
-  await expect(promptField(page), `${check}: the draft "${prompt}" does not hold its prompt.`).toHaveValue(prompt)
+  await expectPromptText(promptField(page), prompt, `${check}: the draft "${prompt}" does not hold its prompt.`)
   await expect(sendButton(page), `${check} (flow 6): "Send" is not enabled in the draft "${prompt}".`).toBeEnabled()
   await sendButton(page).click()
 }
