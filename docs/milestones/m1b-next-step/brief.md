@@ -6,6 +6,8 @@ Placement: the user said "I want it now ... It should land before the M2" (2026-
 
 ## Outcome
 
+S3 (added 2026-11-28, user: "Put it in m1b"): the tool calls in a row fold into one line, like the Claude desktop app. Spec: `stories/s3-tool-groups.md`. Draft for its design review.
+
 S2 (added 2026-11-28): the user can paste an image into a composer, like in the Claude desktop app. It goes to Claude with the message and shows in the transcript. Spec: `stories/s2-image-paste.md`.
 
 
@@ -112,4 +114,4 @@ None yet. The design review lists them.
 
 ## Budget
 
-10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used: 8 (S1: design review 2, test author 1, builder 1, reviewer 1; fix #64: reviewer 2; S2: design review 1). Raised to 15 by the user (2026-11-28, S2 approval). Left after the raise: S2 design review 1, S2 test author 1, S2 reviewer 2, validator 1, M2-sync test author 1, rework 1. The coordinator builds S2 itself. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
+10 agent runs: design review 2, test author 1, reviewer 2, validator 1, rework 3, and 1 test-author run for the M2 sync of the locked simulated agent. Used: 8 (S1: design review 2, test author 1, builder 1, reviewer 1; fix #64: reviewer 2; S2: design review 1). Raised to 15 by the user (2026-11-28, S2 approval). Used: 11 (S2 test author and fix #66 reviewer added). Proposed for S3 (user approval): raise to 20, for S3 design review 2, test author 1, reviewer 2. Left after the raise: S2 design review 1, S2 test author 1, S2 reviewer 2, validator 1, M2-sync test author 1, rework 1. The coordinator builds S2 itself. The coordinator builds the story itself (user, 2026-11-28: "you can implement it yourself").
