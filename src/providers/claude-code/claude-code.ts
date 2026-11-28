@@ -64,9 +64,16 @@ function parseSettings(settings: Readonly<Record<string, unknown>>): Result<Clau
   return parsed.success ? ok(parsed.data) : err('invalid-settings', 'The Claude settings of this session are not valid.')
 }
 
+/**
+ * Claude Code gives Claude its task-list tools (`TaskCreate`, `TaskUpdate`, `TaskList`) over ACP only
+ * with this variable. The adapter turns the task list into `plan` updates, which feed the plan widget
+ * (m1). Probe of m1b (2026-11-28), Claude Code 2.1.331: without it, Claude has no task-list tool.
+ */
+const TASK_LIST_ENVIRONMENT = { CLAUDE_CODE_ENABLE_TODO_TOOLS: '1' } as const
+
 /** The variables that the Claude settings give. */
 function claudeEnvironment({ configFolder }: ClaudeSettings): Record<string, string> {
-  return configFolder === undefined ? {} : { CLAUDE_CONFIG_DIR: configFolder }
+  return { ...TASK_LIST_ENVIRONMENT, ...(configFolder === undefined ? {} : { CLAUDE_CONFIG_DIR: configFolder }) }
 }
 
 /** The sign-in steps for the Claude settings of a session. */
