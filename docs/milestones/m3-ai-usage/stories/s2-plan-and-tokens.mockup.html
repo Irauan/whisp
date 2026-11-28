@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2 Plan and tokens mockup</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --canvas: #070709; --raised: #0d0d0f; --selected: #212126; --hover: #18181b;
+    --line: #2d2d33; --text: #eeeef1; --muted: #9d9ea6; --accent: #ac99ff; --fill: #6030f0; --danger: #e5786d;
+    font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; color: var(--text); background: #000;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; display: grid; grid-template-columns: repeat(2, 400px); gap: 32px; align-items: start; }
+  section { display: grid; gap: 6px; }
+  h2 { margin: 0; font-size: 15px; }
+  .note { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+  .change { outline: 1px dashed var(--accent); outline-offset: 4px; }
+
+  .menu { width: 360px; padding: 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 14px; }
+  .title { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  .title .aside { margin-left: auto; }
+  .hr { height: 1px; background: var(--line); }
+  .row { display: grid; grid-template-columns: 1fr 110px 64px; gap: 10px; align-items: center; }
+  .row .lbl { font-size: 13px; }
+  .row .rs { display: block; color: var(--muted); font-size: 12px; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--fill); }
+  .bar.warn i { background: var(--danger); }
+  .pct { color: var(--muted); font-size: 12px; text-align: right; }
+  .tokens { display: flex; gap: 16px; font-size: 13px; }
+  .tokens .muted, .muted { color: var(--muted); }
+  .ctx { display: grid; grid-template-columns: 1fr; gap: 4px; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; }
+  .meta span:last-child { color: var(--muted); }
+  .msg { font-size: 13px; color: var(--muted); }
+  .err { font-size: 12px; color: var(--danger); }
+  .spin { width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<section>
+  <h2>1. Filled</h2>
+  <p class="note">New: Plan and Tokens (dashed). Rows in Claude's order, like the reference image 3. Context from S1. Check C5.</p>
+  <div class="menu">
+    <div class="change" style="display:grid;gap:10px">
+      <div class="title">Plan</div>
+      <div class="row"><span class="lbl">Current session<span class="rs">Resets at 03:50</span></span><div class="bar"><i style="width:38%"></i></div><span class="pct">38% used</span></div>
+      <div class="row"><span class="lbl">This week<span class="rs">Resets Monday, 18:00</span></span><div class="bar"><i style="width:40%"></i></div><span class="pct">40% used</span></div>
+      <div class="row"><span class="lbl">Fable<span class="rs">Resets Monday, 18:00</span></span><div class="bar"><i style="width:0%"></i></div><span class="pct">0% used</span></div>
+    </div>
+    <div class="hr"></div>
+    <div class="change" style="display:grid;gap:6px">
+      <div class="title">Tokens</div>
+      <div class="tokens"><span>↑ 177.1K <span class="muted">(133.1K cached)</span></span><span>↓ 728</span></div>
+    </div>
+    <div class="hr"></div>
+    <div class="ctx"><div class="title">Context</div><div class="bar"><i style="width:17%"></i></div><div class="meta"><span>17%</span><span>1M</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Refresh runs</h2>
+  <p class="note">The last values stay. A spinner beside "Plan".</p>
+  <div class="menu">
+    <div style="display:grid;gap:10px">
+      <div class="title">Plan <span class="spin"></span></div>
+      <div class="row"><span class="lbl">Current session<span class="rs">Resets at 03:50</span></span><div class="bar"><i style="width:38%"></i></div><span class="pct">38% used</span></div>
+      <div class="row"><span class="lbl">This week<span class="rs">Resets Monday, 18:00</span></span><div class="bar"><i style="width:40%"></i></div><span class="pct">40% used</span></div>
+      <div class="row"><span class="lbl">Fable<span class="rs">Resets Monday, 18:00</span></span><div class="bar"><i style="width:0%"></i></div><span class="pct">0% used</span></div>
+    </div>
+    <div class="hr"></div>
+    <div style="display:grid;gap:6px"><div class="title">Tokens</div><div class="tokens"><span>↑ 177.1K <span class="muted">(133.1K cached)</span></span><span>↓ 728</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Agent busy at open, one limit near</h2>
+  <p class="note">No hidden prompt during a turn. Check C7. "warning" from Claude makes the bar <code>--danger</code> (open choice 2).</p>
+  <div class="menu">
+    <div style="display:grid;gap:10px">
+      <div class="title">Plan <span class="aside">Updated 14:05</span></div>
+      <div class="row"><span class="lbl">Current session<span class="rs">Resets at 03:50</span></span><div class="bar warn"><i style="width:86%"></i></div><span class="pct">86% used</span></div>
+      <div class="row"><span class="lbl">This week<span class="rs">Resets Monday, 18:00</span></span><div class="bar"><i style="width:44%"></i></div><span class="pct">44% used</span></div>
+      <div class="row"><span class="lbl">Fable<span class="rs">Resets Monday, 18:00</span></span><div class="bar"><i style="width:0%"></i></div><span class="pct">0% used</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4. No plan data</h2>
+  <p class="note"><code>rate_limits</code> is null. Tokens still show. Check C10.</p>
+  <div class="menu">
+    <div style="display:grid;gap:6px"><div class="title">Plan</div><div class="msg">Plan usage is not available for this account.</div></div>
+    <div class="hr"></div>
+    <div style="display:grid;gap:6px"><div class="title">Tokens</div><div class="tokens"><span>↑ 42K <span class="muted">(0 cached)</span></span><span>↓ 18</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>5. Failed</h2>
+  <p class="note">No twin in 10 seconds, or zod refused it. Check C15.</p>
+  <div class="menu">
+    <div style="display:grid;gap:10px">
+      <div class="title">Plan <span class="aside">Updated 14:05</span></div>
+      <div class="row"><span class="lbl">Current session<span class="rs">Resets at 03:50</span></span><div class="bar"><i style="width:38%"></i></div><span class="pct">38% used</span></div>
+      <div class="err">Could not update. Claude did not answer.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>6. No values, no agent</h2>
+  <p class="note">For example after a restart, before the agent starts.</p>
+  <div class="menu">
+    <div style="display:grid;gap:6px"><div class="title">Plan</div><div class="msg">Shows when Claude Code runs.</div></div>
+  </div>
+</section>
+
+</body>
+</html>

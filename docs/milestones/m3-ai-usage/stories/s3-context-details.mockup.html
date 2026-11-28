@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 Context details mockup</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --canvas: #070709; --raised: #0d0d0f; --selected: #212126; --hover: #18181b;
+    --line: #2d2d33; --text: #eeeef1; --muted: #9d9ea6; --accent: #ac99ff; --fill: #6030f0; --project: #c05a94; --danger: #e5786d;
+    font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; color: var(--text); background: #000;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; display: grid; grid-template-columns: repeat(2, 400px); gap: 32px; align-items: start; }
+  section { display: grid; gap: 6px; }
+  h2 { margin: 0; font-size: 15px; }
+  .note { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+  .change { outline: 1px dashed var(--accent); outline-offset: 4px; }
+  svg.i { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .menu { width: 360px; padding: 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 10px; }
+  .title { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  .title .aside { margin-left: auto; display: flex; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--fill); }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; }
+  .meta span:last-child { color: var(--muted); }
+  .head { display: flex; justify-content: space-between; font-size: 13px; }
+  .head b { font-weight: 600; }
+  .head span { color: var(--muted); }
+  .seg { display: flex; gap: 1px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .seg i { display: block; height: 100%; }
+  .cat { display: grid; grid-template-columns: 12px 1fr 64px 44px; gap: 8px; align-items: center; height: 26px; font-size: 13px; }
+  .cat .n, .cat .p { text-align: right; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 2px; }
+  .dot.free { border: 1px solid var(--muted); }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .cat.def { color: var(--muted); }
+  .fold { display: flex; align-items: center; gap: 6px; height: 26px; font-size: 13px; color: var(--muted); }
+  .fold .c { margin-left: auto; }
+  .item { display: flex; justify-content: space-between; padding-left: 20px; height: 24px; font-size: 12px; color: var(--muted); }
+  .msg { font-size: 13px; color: var(--muted); }
+  .spin { width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<svg style="display:none"><defs>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<section>
+  <h2>1. Context row, folded</h2>
+  <p class="note">New: a chevron. Click or Enter expands. Plan and Tokens above it are not shown here.</p>
+  <div class="menu">
+    <div class="title">Context <span class="aside change"><svg class="i"><use href="#right"/></svg></span></div>
+    <div class="bar"><i style="width:17%"></i></div>
+    <div class="meta"><span>17%</span><span>1M</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Expanded, filled</h2>
+  <p class="note">Like the reference image 4. Rows in Claude's order. Deferred rows apart. Fake data. Check C11.</p>
+  <div class="menu change">
+    <div class="title">Context <span class="aside"><svg class="i"><use href="#down"/></svg></span></div>
+    <div class="head"><b>17% used</b><span>166.4K / 1M</span></div>
+    <div class="seg"><i style="width:10.2%;background:var(--fill)"></i><i style="width:2.6%;background:var(--project)"></i><i style="width:1.9%;background:var(--accent)"></i><i style="width:1%;background:#6f7080"></i><i style="width:0.7%;background:#55566a"></i><i style="width:0.4%;background:#45465a"></i><i style="width:3.3%;background:#3a3a44"></i></div>
+    <div>
+      <div class="cat"><span class="dot" style="background:var(--fill)"></span>Messages<span class="n">101.7K</span><span class="p">10.2%</span></div>
+      <div class="cat"><span class="dot" style="background:var(--project)"></span>System tools<span class="n">26.1K</span><span class="p">2.6%</span></div>
+      <div class="cat"><span class="dot" style="background:var(--accent)"></span>MCP tools<span class="n">18.6K</span><span class="p">1.9%</span></div>
+      <div class="cat"><span class="dot" style="background:#6f7080"></span>System prompt<span class="n">10K</span><span class="p">1.0%</span></div>
+      <div class="cat"><span class="dot" style="background:#55566a"></span>Skills<span class="n">6.8K</span><span class="p">0.7%</span></div>
+      <div class="cat"><span class="dot" style="background:#45465a"></span>Memory files<span class="n">1.2K</span><span class="p">0.1%</span></div>
+      <div class="cat"><span class="dot" style="background:#3a3a44"></span>Autocompact buffer<span class="n">33K</span><span class="p">3.3%</span></div>
+      <div class="cat"><span class="dot free"></span>Free space<span class="n">800.6K</span><span class="p">80.1%</span></div>
+      <div class="sub">Deferred, not in context</div>
+      <div class="cat def"><span></span>MCP tools (deferred)<span class="n">199.4K</span><span class="p">—</span></div>
+      <div class="cat def"><span></span>System tools (deferred)<span class="n">28.1K</span><span class="p">—</span></div>
+    </div>
+    <div>
+      <div class="fold"><svg class="i"><use href="#right"/></svg>MCP tools<span class="c">270</span></div>
+      <div class="fold"><svg class="i"><use href="#right"/></svg>Memory files<span class="c">2</span></div>
+      <div class="fold"><svg class="i"><use href="#right"/></svg>Custom agents<span class="c">4</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. A fold open</h2>
+  <p class="note">Each item: name or path, and its tokens. Fake names.</p>
+  <div class="menu">
+    <div class="fold" style="color:var(--text)"><svg class="i"><use href="#down"/></svg>MCP tools<span class="c">3</span></div>
+    <div class="item"><span>mcp__example__search</span><span>1.7K</span></div>
+    <div class="item"><span>mcp__example__fetch</span><span>425</span></div>
+    <div class="item"><span>mcp__notes__create-page</span><span>1.1K</span></div>
+    <div class="fold"><svg class="i"><use href="#right"/></svg>Memory files<span class="c">2</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Refresh runs</h2>
+  <p class="note">The last details stay, with a spinner.</p>
+  <div class="menu">
+    <div class="title">Context <span class="spin"></span><span class="aside"><svg class="i"><use href="#down"/></svg></span></div>
+    <div class="head"><b>17% used</b><span>166.4K / 1M</span></div>
+    <div class="seg"><i style="width:10.2%;background:var(--fill)"></i><i style="width:2.6%;background:var(--project)"></i><i style="width:1.9%;background:var(--accent)"></i><i style="width:3.3%;background:#3a3a44"></i></div>
+  </div>
+</section>
+
+<section>
+  <h2>5. No details yet, agent busy</h2>
+  <div class="menu">
+    <div class="title">Context <span class="aside"><svg class="i"><use href="#down"/></svg></span></div>
+    <div class="bar"><i style="width:17%"></i></div>
+    <div class="meta"><span>17%</span><span>1M</span></div>
+    <div class="msg">Details show when Claude is idle.</div>
+  </div>
+</section>
+
+</body>
+</html>
