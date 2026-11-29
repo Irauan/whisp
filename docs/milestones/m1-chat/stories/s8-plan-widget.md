@@ -14,12 +14,12 @@ Status: Approved by the user in the design review on 2026-11-27 (PR #31). The te
 
 1. The agent sends a `plan` update with all its steps.
 2. `record-agent-update` passes it to `Transcript.addPlan`.
-3. `addPlan` compares the step texts with the latest plan entry of the session.
+3. `addPlan` compares the step texts with the latest plan entry of the turn that runs (changed by the m1b fix plan-hide; before, the latest plan entry of the session).
    - Same texts, in the same order: this is progress. `addPlan` replaces the latest plan entry in place and sends `entry-replaced`.
-   - Other texts, another number of steps, or no plan entry yet: this is a new plan. `addPlan` adds a new plan entry and sends `entry-added`.
+   - Other texts, another number of steps, or no plan entry in this turn: `addPlan` adds a new plan entry and sends `entry-added`. The progress of a plan of an earlier turn also adds an entry, so the turn of the latest plan entry is the turn of the last update.
    - In both cases, `addPlan` first closes the open text of the agent, as `updateTool` does. The locked Progress test sends text, a plan update, then text. Without this rule, the two texts join in one entry.
 4. The renderer reads the latest plan entry of the snapshot. The plan widget shows it.
-5. The transcript shows "Updated the plan" at each plan entry except the first one of the session.
+5. The transcript shows "Updated the plan" at each plan entry except the first one of the session, and except an entry with the same step texts as the plan entry before it (m1b fix plan-hide).
 
 ### Rules
 
@@ -31,7 +31,11 @@ Status: Approved by the user in the design review on 2026-11-27 (PR #31). The te
 - Each step also has its state as text: "Pending", "In progress" or "Completed". The text is visually hidden. The locked tests read it.
 - The header shows "Plan N of M". N counts the completed steps. M counts all steps. Example: "Plan 1 of 3" for one completed step of three.
 - The user can fold the widget. Folded, it shows the header with the count and hides the list.
-- The widget stays after the turn ends. It stays until a new plan replaces it.
+- The widget stays after the turn ends. It stays until a new plan replaces it. Changed by the m1b fix plan-hide (hand test finding 4, user approved):
+  - When the turn ends and every step is completed, the widget hides.
+  - When a turn ends in which the agent did not update the plan, the widget hides (the agent left the plan).
+  - The user closes the plan with "Close the plan". The widget hides until the plan changes.
+  - A plan that the widget hid does not show again until it changes.
 - A plan with no steps clears the plan. The widget does not show. This holds after a restart.
 - The plan is a saved entry, so the widget shows the same plan after a restart.
 - The widget sits in the bottom dock, below the transcript and above the composer. It is not inside the log "Transcript". Later entries come above it. The user decided this (open choice 3, option B).

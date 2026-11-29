@@ -4,7 +4,9 @@ import {
   applyChange,
   emptyWindowState,
   isAtBottom,
+  idleHiddenPlan,
   latestPlan,
+  planKey,
   markedPlanIds,
   oldestOpenCard,
   planCount,
@@ -174,11 +176,65 @@ const step = (text: string, status: 'pending' | 'in_progress' | 'completed') => 
 const plan = (id: string, ...steps: ReturnType<typeof step>[]) => ({ id, entry: { kind: 'plan' as const, steps } })
 
 describe('latestPlan and planCount', () => {
+  const shown = (item: ReturnType<typeof plan>) => ({ id: item.id, steps: item.entry.steps })
+  const say = (id: string) => ({ id, entry: { kind: 'agent' as const, text: id } })
+  const ask = (id: string) => ({ id, entry: { kind: 'user' as const, text: id } })
+
   it('finds the latest plan entry, and no plan when the session has none or the latest has no steps', () => {
-    expect(latestPlan([user])).toBeNull()
-    expect(latestPlan([plan('a', step('One', 'pending')), user, plan('b', step('Two', 'pending'))])).toEqual([step('Two', 'pending')])
+    expect(latestPlan([user], false)).toBeNull()
+    const b = plan('b', step('Two', 'pending'))
+    expect(latestPlan([plan('a', step('One', 'pending')), user, b], false)).toEqual(shown(b))
     // A plan with no steps clears the plan: the widget does not show.
-    expect(latestPlan([plan('a', step('One', 'pending')), plan('b')])).toBeNull()
+    expect(latestPlan([plan('a', step('One', 'pending')), plan('b')], false)).toBeNull()
+    expect(latestPlan([plan('a', step('One', 'pending')), plan('b')], true)).toBeNull()
+  })
+
+  it('hides a done plan when the turn ends, and shows it while the turn runs', () => {
+    const done = plan('p', step('One', 'completed'), step('Two', 'completed'))
+    expect(latestPlan([ask('u1'), done], true)).toEqual(shown(done))
+    expect(latestPlan([ask('u1'), done, say('a1')], false)).toBeNull()
+  })
+
+  it('keeps a plan that the agent updated in the last turn', () => {
+    const open = plan('p', step('One', 'completed'), step('Two', 'in_progress'))
+    expect(latestPlan([ask('u1'), open, say('a1')], false)).toEqual(shown(open))
+  })
+
+  it('hides a plan that the agent did not update in the last turn, when that turn ends', () => {
+    const open = plan('p', step('One', 'completed'), step('Two', 'pending'))
+    const entries = [ask('u1'), open, say('a1'), ask('u2')]
+    // While the next turn runs, the plan still shows: the agent can update it.
+    expect(latestPlan(entries, true)).toEqual(shown(open))
+    expect(latestPlan([...entries, say('a2')], false)).toBeNull()
+    // Two turns later, the plan does not come back, also while a turn runs.
+    expect(latestPlan([...entries, say('a2'), ask('u3')], true)).toBeNull()
+  })
+
+  it('does not show a done plan of the turn before while the next turn runs', () => {
+    const done = plan('p', step('One', 'completed'))
+    expect(latestPlan([ask('u1'), done, say('a1'), ask('u2')], true)).toBeNull()
+  })
+
+  it('shows a plan of a session with no user entry (a first plan before the first entry of the user)', () => {
+    const open = plan('p', step('One', 'pending'))
+    expect(latestPlan([open], false)).toEqual(shown(open))
+  })
+
+  it('gives the key of a plan that the rules hide while no turn runs, and null for a plan that shows', () => {
+    const done = plan('p', step('One', 'completed'))
+    expect(idleHiddenPlan([ask('u1'), done, say('a1')])).toBe(planKey(shown(done)))
+    const open = plan('q', step('One', 'pending'))
+    expect(idleHiddenPlan([ask('u1'), open, say('a1'), ask('u2'), say('a2')])).toBe(planKey(shown(open)))
+    expect(idleHiddenPlan([ask('u1'), open, say('a1')])).toBeNull()
+    expect(idleHiddenPlan([ask('u1'), plan('e'), say('a1')])).toBeNull()
+    expect(idleHiddenPlan([ask('u1')])).toBeNull()
+  })
+
+  it('gives a key that changes when the steps of the plan change', () => {
+    const before = shown(plan('p', step('One', 'pending')))
+    const after = shown(plan('p', step('One', 'completed')))
+    expect(planKey(before)).toBe(planKey(shown(plan('p', step('One', 'pending')))))
+    expect(planKey(before)).not.toBe(planKey(after))
   })
 
   it('counts the completed steps and all steps for the header "Plan N of M"', () => {
@@ -199,6 +255,11 @@ describe('markedPlanIds', () => {
   it('marks nothing for one plan entry, or for a session with no plan', () => {
     expect(markedPlanIds([text, plan('a', step('One', 'pending'))]).size).toBe(0)
     expect(markedPlanIds([text]).size).toBe(0)
+  })
+
+  it('does not mark a plan entry with the same step texts as the plan entry before it (progress in a later turn)', () => {
+    const entries = [plan('a', step('One', 'pending')), user, plan('b', step('One', 'completed')), plan('c', step('Two', 'pending'))]
+    expect([...markedPlanIds(entries)]).toEqual(['c'])
   })
 
   it('marks an empty plan that follows the first plan, and does not mark an empty first plan', () => {

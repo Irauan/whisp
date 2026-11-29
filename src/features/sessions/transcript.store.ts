@@ -313,15 +313,17 @@ export class Transcript {
   }
 
   /**
-   * A plan of the agent, with all its steps. The same step texts in the same order are progress:
-   * the latest plan entry of the session changes in place, with its ID and its position. Any other
-   * plan is a new plan, and it adds an entry. Both close the open text first, as `updateTool` does.
+   * A plan of the agent, with all its steps. The same step texts in the same order as the latest plan
+   * entry of the turn that runs are progress: that entry changes in place, with its ID and its
+   * position. Any other plan adds an entry: a new plan, or the progress of a plan of an earlier turn.
+   * So the turn of the latest plan entry is the turn of the last update, and the plan widget hides a
+   * plan that the agent left (fix m1b plan-hide). Both close the open text first, as `updateTool` does.
    */
   addPlan(sessionId: string, update: Extract<AgentUpdate, { type: 'plan' }>): void {
     if (this.gone.has(sessionId)) return
     this.flush(sessionId)
     const next = planEntry(update)
-    const latest = this.store.latestPlan(sessionId)
+    const latest = this.store.latestPlanOfTurn(sessionId)
     if (latest?.entry.kind === 'plan' && isSamePlan(latest.entry, next)) {
       this.replace(sessionId, { id: latest.id, entry: next })
       return

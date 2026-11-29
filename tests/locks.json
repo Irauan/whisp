@@ -216,7 +216,7 @@
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/plan-widget.spec.ts": {
-    "sha256": "ff6a18dbdb77f8942f2fc9c6f6f3212b2907ed97aec8a48032977fe9715d97af",
+    "sha256": "5c667cf9b82f5336280c4ead7e2c00406c931c82f4dec0d936e994847a8c2af9",
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s9/child-process.spec.ts": {
