@@ -137,7 +137,7 @@ Steps for each milestone:
 
 ## Version 2.8
 
-- No milestone has a prototype yet. Until ADR 0019 is accepted and its app work lands, milestones use mockups.
+- No milestone has a prototype yet. Until the app work of ADR 0019 lands, milestones use mockups.
 - `prototype/<milestone>` replaces `spike/<milestone>`. No such branch exists.
 
 ## Version 2.7

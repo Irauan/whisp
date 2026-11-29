@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Decided by: the user, during the review of process 2.8.
-Status: proposed
+Status: accepted
 Kind: architecture
 
 ## Context
@@ -27,7 +27,7 @@ Process 2.7 always made static mockups, and a prototype only updated them. A sta
 
 ## Not built
 
-The dev-only route, the fake store, the scenario runner, `proto:snapshot`, `proto:compare` and the dependency-cruiser rule for item 6. They are app code and wait for the approval of this record. Until then, a milestone uses mockups.
+The dev-only route, the fake store, the scenario runner, `proto:snapshot`, `proto:compare` and the dependency-cruiser rule for item 6. They are app code for a later change. Until they land, a milestone uses mockups.
 
 ## Rejected
 

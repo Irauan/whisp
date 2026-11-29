@@ -165,7 +165,7 @@
         "Reviewed 2026-11-29: instead of the mockup, in the real app, on a branch that never merges. The test author writes the scenarios; the snapshots are the record."
       ],
       "open": [
-        "ADR 0019 waits for your approval. Its dev route, fake store, proto:snapshot and proto:compare are not built."
+        "ADR 0019 is accepted. Its dev route, fake store, proto:snapshot and proto:compare are not built."
       ]
     },
     "story-review": {

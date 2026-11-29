@@ -511,7 +511,7 @@
           "script": "ci"
         },
         {
-          "text": "Production code never imports src/prototypes/ (the dependency-cruiser rule waits for ADR 0019)",
+          "text": "Production code never imports src/prototypes/ (the dependency-cruiser rule of ADR 0019 is not built yet)",
           "kind": "script",
           "script": "architecture"
         }
