@@ -1,6 +1,6 @@
 # <story>: spec
 
-`spec:lint` checks the sections below. A section that does not apply says why. The checks, areas and needs of the story live in `stories.json`; its terms in the glossary of `design.md`.
+`spec:lint` checks the sections below. A section that does not apply says why. The checks, areas and needs of the story live in `stories.json`; its terms in the glossary of `feature.spec.md`.
 
 ## Behavior
 

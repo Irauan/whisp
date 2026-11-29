@@ -36,7 +36,7 @@ import { lintBrief } from '../../scripts/process/brief-lint.mjs'
 // @ts-expect-error
 import { lintSpecs } from '../../scripts/process/spec-lint.mjs'
 // @ts-expect-error
-import { buildOrder, lintDesign, readStories, summary } from '../../scripts/process/design-lint.mjs'
+import { buildOrder, lintDesign, readStories, storyId, summary } from '../../scripts/process/design-lint.mjs'
 // @ts-expect-error
 import { lintValidation } from '../../scripts/process/validation-lint.mjs'
 // @ts-expect-error
@@ -167,20 +167,20 @@ describe('process:milestones', () => {
       { id: 'c2', from: 'x', text: 'no state' },
       { id: 'd', from: 'x', text: 'State: closing' }
     ]
-    expect(evaluate(plans, graph.milestones).errors).toEqual(['c: plan.md has no State line', 'c2: design.md has no State line', 'd: unknown state closing'])
+    expect(evaluate(plans, graph.milestones).errors).toEqual(['c: plan.md has no State line', 'c2: feature.spec.md has no State line', 'd: unknown state closing'])
     const limited = { ...graph.milestones, limits: { ...graph.milestones.limits, building: 1 } }
     const over = evaluate([plans[0], plans[1], { id: 'e', from: 'x', text: 'State: building' }], limited)
     expect(over.errors).toEqual(['2 milestones are building, over the limit of 1: a, e'])
     expect(evaluate([plans[0], { id: 'e', from: 'x', text: 'State: building' }], graph.milestones).errors).toEqual([])
   })
 
-  it('reads design.md, and plan.md only for a milestone without one', () => {
+  it('reads feature.spec.md, and plan.md only for a milestone without one', () => {
     const root = mkdtempSync(join(tmpdir(), 'ms-'))
-    for (const [id, file, state] of [['n1', 'design.md', 'ready'], ['n1', 'plan.md', 'done'], ['o1', 'plan.md', 'building']]) {
+    for (const [id, file, state] of [['n1', 'feature.spec.md', 'ready'], ['n1', 'plan.md', 'done'], ['o1', 'plan.md', 'building']]) {
       mkdirSync(join(root, 'docs/milestones', id), { recursive: true })
       writeFileSync(join(root, 'docs/milestones', id, file), `# x\n\nState: ${state}\n`)
     }
-    expect(collect(root, false).map((p: { id: string; file: string }) => `${p.id}:${p.file}`).sort()).toEqual(['n1:design.md', 'o1:plan.md'])
+    expect(collect(root, false).map((p: { id: string; file: string }) => `${p.id}:${p.file}`).sort()).toEqual(['n1:feature.spec.md', 'o1:plan.md'])
   })
 
   it('lets a milestone branch win over main for its own plan', () => {
@@ -274,20 +274,20 @@ describe('brief:lint', () => {
 })
 
 describe('spec:lint', () => {
-  const filled = () => template('spec.md').replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
+  const filled = () => template('story.spec.md').replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
   // A spec from before 2.4: its checks, areas and needs live in the spec.
   const spec = (checks: string, extra = '') =>
     `${filled()}\n## Checks\n\n${checks}\n\n## Areas and needs\n\n| Areas it touches | Stories it needs |\n|---|---|\n| src/features/x | none |\n${extra}`
 
   it('passes when the specs cover every check', () => {
-    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.md', text: spec('A1, A2') }], template: template('spec.md'), mockups: new Set() })).toEqual([])
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.md', text: spec('A1, A2') }], template: template('story.spec.md'), mockups: new Set() })).toEqual([])
   })
 
   it('reports an uncovered check, an unknown check, a missing mockup and a renamed term', () => {
     const errors = lintSpecs({
       brief: goodBrief(),
       specs: [{ name: 's1.md', text: spec('A1, Z9', '\nSee s1.mockup.html. The Workspace list.') }],
-      template: template('spec.md'),
+      template: template('story.spec.md'),
       mockups: new Set(),
       renamed: [['Workspace', 'Profile']]
     })
@@ -303,11 +303,12 @@ describe('spec:lint', () => {
     const stories = JSON.stringify({ stories: [{ id: 's1', title: 'One', checks: ['A1', 'A2'], areas: ['src/a'], needs: [], priority: 1 }] })
     const design = '## Glossary\n\n| Term | Means |\n|---|---|\n| New session | starts a session |\n'
     const ok = `${filled()}\nClick "New session". Code: \`"Not A Term"\`.\n`
-    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.md', text: ok }], template: template('spec.md'), mockups: new Set(), stories, design })).toEqual([])
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.story.spec.md', text: ok }], template: template('story.spec.md'), mockups: new Set(), stories, design })).toEqual([])
     const bad = `${filled()}\nClick "Delete session".\n`
-    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's2.md', text: bad }], template: template('spec.md'), mockups: new Set(), stories, design })).toEqual([
-      's2.md: is not a story in stories.json',
-      's2.md: "Delete session" is not in the glossary of design.md'
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's2.story.spec.md', text: bad }, { name: 's1.md', text: ok }], template: template('story.spec.md'), mockups: new Set(), stories, design })).toEqual([
+      's2.story.spec.md: is not a story in stories.json',
+      's2.story.spec.md: "Delete session" is not in the glossary of feature.spec.md',
+      's1.md: name it <story>.story.spec.md'
     ])
   })
 })
@@ -335,9 +336,14 @@ describe('design:lint', () => {
       's2: needs unknown story s7',
       'brief check A2 maps to no story',
       'needs form a cycle: s1 -> s2 -> s1',
-      'design.md has no "Glossary" table with a term',
+      'feature.spec.md has no "Glossary" table with a term',
       'ADR 0099 does not exist in docs/adr/'
     ])
+  })
+
+  it('reads a story id from either spec name', () => {
+    expect(storyId('docs/milestones/m4/stories/s1-a.story.spec.md')).toBe('s1-a')
+    expect(storyId(['docs', 'milestones', 'm2', 'stories', 's2-b.md'].join('\\'))).toBe('s2-b')
   })
 
   it('summarizes the stories in build order: needs first, then priority', () => {

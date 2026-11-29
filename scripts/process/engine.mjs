@@ -6,9 +6,9 @@
 // The lowest priority number wins; the lower id breaks a tie. At most engine.slots stories build
 // or wait for review at once. Exit 0 with the story id, 3 when nothing can start, and why.
 import { existsSync, readFileSync } from 'node:fs'
-import { basename, dirname, join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { readBacklog } from './backlog.mjs'
-import { readStories } from './design-lint.mjs'
+import { readStories, storyId } from './design-lint.mjs'
 import { loadProcess, repoRoot } from './lib.mjs'
 import { isMain, options, sections, table } from './md.mjs'
 
@@ -26,14 +26,14 @@ const overlaps = (a, b) => a.some((x) => b.some((y) => x === y || x.startsWith(`
 export function next(stories, slots, specOf) {
   const active = stories.filter((s) => s.kind === 'story' && ['building', 'review'].includes(s.status))
   if (active.length >= slots) return { pick: null, why: `all ${slots} slots are in use` }
-  const finished = new Set(stories.filter((s) => ['done', 'released'].includes(s.status)).flatMap((s) => [s.id, (s.spec ?? '').split('/').pop().replace(/\.md$/, '')]))
+  const finished = new Set(stories.filter((s) => ['done', 'released'].includes(s.status)).flatMap((s) => [s.id, storyId(s.spec ?? '')]))
   const busy = active.flatMap((s) => specOf(s).areas)
   const ready = stories.filter((s) => s.kind === 'story' && s.status === 'ready')
     .sort((a, b) => a.priority - b.priority || Number(a.id.slice(2)) - Number(b.id.slice(2)))
   const skipped = []
   for (const s of ready) {
     const { areas, needs } = specOf(s)
-    const waiting = needs.filter((n) => !finished.has(n.replace(/\.md$/, '')))
+    const waiting = needs.filter((n) => !finished.has(storyId(n)))
     if (waiting.length) skipped.push(`${s.id} waits for ${waiting.join(', ')}`)
     else if (overlaps(areas, busy)) skipped.push(`${s.id} shares an area with a building story`)
     else return { pick: s, why: skipped.length ? `skipped: ${skipped.join('; ')}` : '' }
@@ -50,7 +50,7 @@ export function main(argv) {
     const f = join(root, s.spec ?? '')
     if (!s.spec || !existsSync(f)) return { areas: [], needs: [] }
     const sj = join(dirname(dirname(f)), 'stories.json')
-    const row = existsSync(sj) ? readStories(readFileSync(sj, 'utf8')).find((r) => r.id === basename(f, '.md')) : null
+    const row = existsSync(sj) ? readStories(readFileSync(sj, 'utf8')).find((r) => r.id === storyId(f)) : null
     return row ? { areas: row.areas, needs: row.needs } : areasAndNeeds(readFileSync(f, 'utf8'))
   }
   const { pick, why } = next(readBacklog(root), slots, specOf)

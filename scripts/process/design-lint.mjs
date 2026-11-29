@@ -2,11 +2,11 @@
 //
 //   design:lint <milestone folder> [--summary] [--root <folder>]
 //
-// stories.json is for scripts; design.md is for the user. It checks:
+// stories.json is for scripts; feature.spec.md is for the user. It checks:
 // - stories.json matches its schema: id, title, checks, areas, needs, priority per story.
 // - Every brief check maps to a story, and every check of a story is in the brief.
 // - Needs name a story of the file or `<milestone>/<story>`, and form no cycle.
-// - design.md has a "Glossary" table with a term, and each `docs/adr/NNNN` link exists.
+// - feature.spec.md has a "Glossary" table with a term, and each `docs/adr/NNNN` link exists.
 // --summary prints one line per story in build order: the view the user approves (FD-4).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,7 +15,7 @@ import { repoRoot } from './lib.mjs'
 import { isMain, options, sections, table } from './md.mjs'
 
 const Story = z.object({
-  id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'is the spec file name without .md'),
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'is the story spec file name without .story.spec.md'),
   title: z.string().min(1),
   checks: z.array(z.string()),
   areas: z.array(z.string()).min(1, 'lists no area'),
@@ -35,7 +35,10 @@ export function readStories(text) {
   }
 }
 
-/** The terms of the "Glossary" table of design.md. */
+/** The id of a story from its spec path: stories/<id>.story.spec.md, or <id>.md before 2.5. */
+export const storyId = (path) => path.split(/[\\/]/).pop().replace(/(\.story\.spec)?\.md$/, '')
+
+/** The terms of the "Glossary" table of feature.spec.md. */
 export const glossary = (design) => table(sections(design).get('Glossary') ?? '').map((r) => (r.Term ?? '').replace(/^`|`$/g, '').trim()).filter(Boolean)
 
 /** Stories in build order: needs first, then priority, then id. */
@@ -88,7 +91,7 @@ export function lintDesign({ stories: text, design, brief, adrs = new Set() }) {
     state.set(s, 'done')
   }
   for (const s of names) visit(s, [])
-  if (glossary(design).length === 0) errors.push('design.md has no "Glossary" table with a term')
+  if (glossary(design).length === 0) errors.push('feature.spec.md has no "Glossary" table with a term')
   for (const m of design.matchAll(/docs\/adr\/(\d{4})/g)) if (!adrs.has(m[1])) errors.push(`ADR ${m[1]} does not exist in docs/adr/`)
   return { errors, stories }
 }
@@ -101,7 +104,7 @@ export function main(argv) {
   const o = options(argv)
   const root = typeof o.root === 'string' ? o.root : repoRoot()
   const dir = o._[0]
-  const files = ['brief.md', 'design.md', 'stories.json']
+  const files = ['brief.md', 'feature.spec.md', 'stories.json']
   if (!dir || files.some((f) => !existsSync(join(dir, f)))) {
     console.error(`design:lint: a milestone folder with ${files.join(', ')} is required`)
     return 1
@@ -109,7 +112,7 @@ export function main(argv) {
   const adrDir = join(root, 'docs/adr')
   const adrs = new Set(existsSync(adrDir) ? readdirSync(adrDir).map((f) => f.slice(0, 4)) : [])
   const read = (f) => readFileSync(join(dir, f), 'utf8')
-  const { errors, stories } = lintDesign({ stories: read('stories.json'), design: read('design.md'), brief: read('brief.md'), adrs })
+  const { errors, stories } = lintDesign({ stories: read('stories.json'), design: read('feature.spec.md'), brief: read('brief.md'), adrs })
   if (errors.length) {
     for (const e of errors) console.error(`design:lint: ${e}`)
     return 1

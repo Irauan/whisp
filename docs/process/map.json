@@ -145,7 +145,7 @@
     "story-design": {
       "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: one spec per story; checks, areas and needs live in stories.json, for scripts; design.md is prose for you."
+        "Reviewed 2026-11-29: one spec per story; checks, areas and needs live in stories.json, for scripts; feature.spec.md is prose for you."
       ]
     },
     "prototype": {

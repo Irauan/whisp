@@ -1,5 +1,5 @@
 {
-  "version": "2.5.0",
+  "version": "2.6.0",
   "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -223,13 +223,13 @@
       ],
       "outputs": [
         "stories.json: id, title, checks, areas, needs and priority of each story, for scripts",
-        "design.md: the feature, how the stories split it, shared data and interfaces, glossary, ADRs, open choices",
+        "feature.spec.md: the feature, how the stories split it, shared data and interfaces, glossary, ADRs, open choices",
         "proposed ADRs in docs/adr/",
         "forecast from process:estimate"
       ],
       "guards": [
         {
-          "text": "stories.json matches its schema; each brief check maps to a story; needs form no cycle; design.md has a glossary",
+          "text": "stories.json matches its schema; each brief check maps to a story; needs form no cycle; feature.spec.md has a glossary",
           "kind": "script",
           "script": "design:lint"
         },
@@ -248,13 +248,13 @@
       "runs": 1,
       "lane": "design",
       "inputs": [
-        "design.md",
+        "feature.spec.md",
         "stories.json",
         "brief.md",
         "docs/adr/"
       ],
       "outputs": [
-        "stories/<story>.md",
+        "stories/<story>.story.spec.md",
         "stories/<story>.mockup.html, for an obvious flow"
       ],
       "guards": [
@@ -275,7 +275,7 @@
       "when": "the spec asks for a prototype",
       "inputs": [
         "story spec",
-        "design.md glossary"
+        "feature.spec.md glossary"
       ],
       "outputs": [
         "spike/<milestone> branch with working screens on fake data"
@@ -304,7 +304,7 @@
       "inputs": [
         "spec",
         "visual",
-        "design.md",
+        "feature.spec.md",
         "code",
         "docs/adr/"
       ],
@@ -441,7 +441,7 @@
       "inputs": [
         "locked tests",
         "story spec",
-        "design.md",
+        "feature.spec.md",
         "docs/architecture.md"
       ],
       "outputs": [
@@ -1131,7 +1131,7 @@
     {
       "name": "process:milestones",
       "state": "built",
-      "does": "Read the State line of each design.md (plan.md before 2.5); fail when more milestones are building than the limit allows.",
+      "does": "Read the State line of each feature.spec.md (plan.md before 2.5); fail when more milestones are building than the limit allows.",
       "file": "scripts/process/milestones.mjs"
     },
     {
@@ -1269,7 +1269,7 @@
       "name": "design:lint",
       "state": "built",
       "file": "scripts/process/design-lint.mjs",
-      "does": "stories.json schema, coverage of the brief checks, need cycles, design.md glossary and ADR links; --summary prints the stories in build order."
+      "does": "stories.json schema, coverage of the brief checks, need cycles, feature.spec.md glossary and ADR links; --summary prints the stories in build order."
     }
   ],
   "milestones": {

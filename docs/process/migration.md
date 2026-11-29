@@ -126,6 +126,11 @@ Steps for each milestone:
 
 ## Version 2.5
 
-- New milestones get `design.md` and `stories.json` at the breakdown. m4 is the first.
+- New milestones get `feature.spec.md` and `stories.json` at the breakdown. m4 is the first.
 - m0 to m3 keep their `plan.md`. Records cite it by name and line. `process:milestones` reads its State line.
 - m2 and m3 keep checks, areas and needs in their specs until they get a `stories.json`.
+
+## Version 2.6
+
+- New milestones name specs by level: `feature.spec.md` and `stories/<story>.story.spec.md`.
+- m0 to m3 keep `plan.md` and `stories/<story>.md`. The scripts read both names.

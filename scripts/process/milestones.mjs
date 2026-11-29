@@ -1,10 +1,10 @@
 // process:milestones reads the state of each milestone and enforces the limits of
-// docs/process/process.json (milestones.limits). The state is the line `State: <state>` in design.md,
+// docs/process/process.json (milestones.limits). The state is the line `State: <state>` in feature.spec.md,
 // or in plan.md for milestones designed before 2.5.
 //
 //   process:milestones [--no-remote] [--root <folder>]
 //
-// It reads design.md or plan.md from the working tree, from origin/main and from each origin/release/<id>.
+// It reads feature.spec.md or plan.md from the working tree, from origin/main and from each origin/release/<id>.
 // A release branch wins for its own milestone. Exit 0 within the limits, 2 over a limit.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -24,7 +24,7 @@ export function evaluate(plans, milestones) {
   const rows = [...byId.values()].map((p) => ({ id: p.id, from: p.from, file: p.file, state: stateOf(p.text) }))
   const errors = []
   for (const r of rows) {
-    if (!r.state) errors.push(`${r.id}: ${r.file ?? 'design.md'} has no State line`)
+    if (!r.state) errors.push(`${r.id}: ${r.file ?? 'feature.spec.md'} has no State line`)
     else if (!milestones.states.includes(r.state)) errors.push(`${r.id}: unknown state ${r.state}`)
   }
   const counts = {}
@@ -40,9 +40,9 @@ export function evaluate(plans, milestones) {
 function plansFromRef(root, ref, only) {
   const ls = git(['ls-tree', '-r', '--name-only', ref, 'docs/milestones'], root)
   if (ls.status !== 0) return []
-  const all = ls.stdout.split(/\r?\n/).filter((f) => /^docs\/milestones\/[^/]+\/(design|plan)\.md$/.test(f))
-  // design.md wins over plan.md in the same milestone.
-  const files = all.filter((f) => f.endsWith('design.md') || !all.includes(f.replace(/plan\.md$/, 'design.md')))
+  const all = ls.stdout.split(/\r?\n/).filter((f) => /^docs\/milestones\/[^/]+\/(feature\.spec|plan)\.md$/.test(f))
+  // feature.spec.md wins over plan.md in the same milestone.
+  const files = all.filter((f) => f.endsWith('feature.spec.md') || !all.includes(f.replace(/plan\.md$/, 'feature.spec.md')))
   return files.map((f) => ({ id: f.split('/')[2], file: f.split('/')[3] }))
     .filter((x) => !only || x.id === only)
     .map((x) => ({ id: x.id, from: ref, file: x.file, text: git(['show', `${ref}:docs/milestones/${x.id}/${x.file}`], root).stdout }))
@@ -58,7 +58,7 @@ export function collect(root, remote = true) {
   const dir = join(root, 'docs/milestones')
   if (existsSync(dir)) {
     for (const id of readdirSync(dir)) {
-      const file = ['design.md', 'plan.md'].find((n) => existsSync(join(dir, id, n)))
+      const file = ['feature.spec.md', 'plan.md'].find((n) => existsSync(join(dir, id, n)))
       if (file) plans.push({ id, from: 'working tree', file, text: readFileSync(join(dir, id, file), 'utf8') })
     }
   }

@@ -2,6 +2,12 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.6.0 (2026-11-29)
+
+- Each design writes the spec of its level: the feature design writes `feature.spec.md` (was design.md); the story design writes `stories/<story>.story.spec.md`.
+- Templates: `templates/feature.spec.md` and `templates/story.spec.md`. `spec:lint` asks for the suffix in milestones with stories.json.
+- Approved by the user on 2026-11-29.
+
 ## 2.5.0 (2026-11-29)
 
 - Data for scripts lives in JSON; documents are prose for the user. The breakdown writes `stories.json` (id, title, checks, areas, needs, priority) and `design.md`, the feature spec. They replace plan.md.

@@ -1,10 +1,10 @@
-// spec:lint checks the story specs of a milestone against docs/process/templates/spec.md.
+// spec:lint checks the story specs of a milestone against docs/process/templates/story.spec.md.
 //
 //   spec:lint <milestone folder> [--renamed old=new,old2=new2] [--root <folder>]
 //
 // - Every spec has every template section, none empty.
-// - With stories.json (feature design): every spec is a story there, and each quoted UI text
-//   ("Like This") is a term of the design.md glossary (SD-2). Check coverage is design:lint's job.
+// - With stories.json (feature design): every spec is stories/<story>.story.spec.md for a story there, and each quoted UI text
+//   ("Like This") is a term of the feature.spec.md glossary (SD-2). Check coverage is design:lint's job.
 // - Without it (milestones specified before 2.4): every brief check is in a spec's "Checks"
 //   section, and every spec lists the areas it touches.
 // - Every mockup that a spec names exists.
@@ -13,7 +13,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { repoRoot } from './lib.mjs'
 import { lintBrief } from './brief-lint.mjs'
-import { glossary, readStories } from './design-lint.mjs'
+import { glossary, readStories, storyId } from './design-lint.mjs'
 import { headings, isEmpty, isMain, options, sections, table } from './md.mjs'
 
 /** Quoted UI text of a spec, outside code: "Like This". */
@@ -31,8 +31,9 @@ export function lintSpecs({ brief, specs, template, mockups, renamed = [], stori
         if (!s.has(h)) errors.push(`${name}: missing section "${h}"`)
         else if (isEmpty(s.get(h))) errors.push(`${name}: section "${h}" is empty; say why it does not apply`)
       }
-      if (!stories.has(name.replace(/\.md$/, ''))) errors.push(`${name}: is not a story in stories.json`)
-      for (const t of new Set(quotedTerms(text))) if (!terms.has(t)) errors.push(`${name}: "${t}" is not in the glossary of design.md`)
+      if (!name.endsWith('.story.spec.md')) errors.push(`${name}: name it <story>.story.spec.md`)
+      else if (!stories.has(storyId(name))) errors.push(`${name}: is not a story in stories.json`)
+      for (const t of new Set(quotedTerms(text))) if (!terms.has(t)) errors.push(`${name}: "${t}" is not in the glossary of feature.spec.md`)
       for (const m of text.match(/[\w.-]+\.mockup\.html/g) ?? []) if (!mockups.has(m)) errors.push(`${name}: mockup ${m} is missing`)
       for (const [old] of renamed) if (new RegExp(`\\b${old}\\b`, 'i').test(text)) errors.push(`${name}: still uses the renamed term "${old}"`)
     }
@@ -75,7 +76,7 @@ export function main(argv) {
   const opt = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '')
   const errors = [
     ...lintBrief(brief, readFileSync(join(root, 'docs/process/templates/brief.md'), 'utf8')).errors.map((e) => `brief.md: ${e}`),
-    ...lintSpecs({ brief, specs, template: readFileSync(join(root, 'docs/process/templates/spec.md'), 'utf8'), mockups: new Set(files.filter((f) => f.endsWith('.mockup.html'))), renamed, stories: opt('stories.json'), design: opt('design.md') })
+    ...lintSpecs({ brief, specs, template: readFileSync(join(root, 'docs/process/templates/story.spec.md'), 'utf8'), mockups: new Set(files.filter((f) => f.endsWith('.mockup.html'))), renamed, stories: opt('stories.json'), design: opt('feature.spec.md') })
   ]
   if (errors.length) {
     for (const e of errors) console.error(`spec:lint: ${e}`)
