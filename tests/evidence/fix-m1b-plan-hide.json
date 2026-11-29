@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "fingerprint": "6fd214c5a73dea5f0d80044b62192df998623998886414092d43eda599ae39e6",
+  "commit": "b74c8e99744f7f4fb80551f8d9312e2d3684fe3d",
+  "branch": "fix/m1b-plan-hide",
+  "scope": {
+    "all": false,
+    "folders": [
+      "tests/acceptance/m1-chat/s8"
+    ]
+  },
+  "startedAt": "2026-11-29T00:01:48.194Z",
+  "endedAt": "2026-11-29T00:02:35.758Z",
+  "node": "v24.22.3",
+  "playwright": "1.65.1",
+  "os": "win32 x64",
+  "tests": [
+    {
+      "id": "m1-chat/s8/composer.spec.ts › S8 composer › Composer: \"Prompt\" grows from 2 lines up to 8 lines and then scrolls inside, \"Add context\" is disabled, no mic, and the controls sit in a row inside the box",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3024
+    },
+    {
+      "id": "m1-chat/s8/failed-turn.spec.ts › S8 failed turn › S8-8: the agent exits with exit code 7 and a log line: a muted line with an info icon shows \"exit code 7\", and the log line is in the fold-out \"Show log\"",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 1617
+    },
+    {
+      "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): the log \"Transcript\" is the scroll element, no wrapper and no page scrolls, and the header and the composer stay in view",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2781
+    },
+    {
+      "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): the transcript follows new entries only at the bottom, and keeps the position when the user scrolled up",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3310
+    },
+    {
+      "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): with a tall dock, the list of the plan scrolls inside, the log keeps a height above zero, and the composer stays in view",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3053
+    },
+    {
+      "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame, header: the title strip holds only the title and \"Session options\", with no facts row",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2727
+    },
+    {
+      "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-6: in a draft, the user picks Opus 5.5 with the model button, and the first start sends that model to the agent",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2677
+    },
+    {
+      "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-7: after the first message, sessions.set-model answers session-started, and the saved model stays",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2734
+    },
+    {
+      "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-7: after the first message, the model button shows the model of the session and is disabled",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 2656
+    },
+    {
+      "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-3: a new plan replaces the old one in the widget, and the transcript shows one \"Updated the plan\" at that point",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3100
+    },
+    {
+      "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-4: a change of the step states only adds no \"Updated the plan\", also after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3616
+    },
+    {
+      "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-5: a plan with no steps clears the widget and shows \"Updated the plan\", also after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3553
+    },
+    {
+      "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › A11: the widget shows \"Plan 1 of 3\" with a completed step, a step in progress and a pending step, and the same plan after a restart",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 4170
+    },
+    {
+      "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › S8-1: the widget is in the dock, outside the transcript, below it and above the composer, and later replies come above it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3137
+    },
+    {
+      "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › S8-2: the widget stays after the turn ends, and the user can fold and unfold it",
+      "outcome": "expected",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 3284
+    }
+  ]
+}

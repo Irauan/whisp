@@ -4,6 +4,7 @@
 // The widget shows "Plan 1 of 3" with the three states. After a restart, the widget shows the
 // same plan.
 // S8-1: the widget is outside the transcript, below it, above the composer. A later reply comes above it.
+// A turn in which the agent does not update the plan hides the widget at its end (fix m1b plan-hide).
 // S8-2: the widget stays after the turn. The user folds and unfolds it.
 // Brief, Plan widget: the widget shows the latest plan as a todo list, pinned above the composer.
 // Each step shows pending (empty circle), in progress (spinner) or completed (check). The header
@@ -90,12 +91,22 @@ test.describe('A11 and the plan widget', () => {
     await expectPinned(page, 'S8-1')
 
     // A later turn adds entries to the transcript. They come above the widget, which stays above the composer.
-    await chat.control.scenario('text', { chunks: ['The second ', 'reply is here.'] })
+    // The agent updates the plan in that turn, so the plan stays (fix m1b plan-hide).
+    await chat.control.scenario('steps', {
+      prompt: [{ do: 'say', text: 'The second reply is here.' }, planUpdate(A11_PROGRESS)]
+    })
     await send(page, 'Go on', 'S8-1')
     await expectInTranscript(page, 'The second reply is here.', 'S8-1: the reply of the second turn does not show.')
     await expectReady(page, 'S8-1 (second turn)')
     await expectPlan(page, 'Plan 1 of 3', A11_PROGRESS, 'S8-1 (second turn)')
     await expectPinned(page, 'S8-1 (second turn)')
+
+    // A third turn with no update of the plan: the agent left the plan, so the widget hides when the turn ends.
+    await chat.control.scenario('text', { chunks: ['The third ', 'reply is here.'] })
+    await send(page, 'Do something else', 'S8-1')
+    await expectInTranscript(page, 'The third reply is here.', 'S8-1: the reply of the third turn does not show.')
+    await expectReady(page, 'S8-1 (third turn)')
+    await expect(planWidget(page), 'S8-1: the agent did not update the plan in the third turn, but the plan widget still shows.').toHaveCount(0)
   })
 
   test('S8-2: the widget stays after the turn ends, and the user can fold and unfold it', async ({ chat }) => {

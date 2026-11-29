@@ -59,6 +59,7 @@ Brief: `brief.md` in this folder.
 - [ ] S3 acceptance tests locked (test author)
 - [ ] S3 build and PR
 - [ ] S3 review PASS, squash merge
+- [ ] Finding 4 (2026-11-28, hand test of fix #66): a done plan stays on screen, and Claude has no tool to clear it. The user: "do all three". Fix PR `fix/m1b-plan-hide`: the widget hides when the turn ends and every step is completed; it hides when a turn ends in which the agent did not update the plan (the agent left it); the user closes it with "Close the plan" until the plan changes. Claude Code `TaskUpdate` with the status `deleted` removes a task (adapter `tools.js`), so a list with every task deleted is an empty plan, which already hides the widget (S8-5). Locked change of S8-1 (user approved).
 - [ ] Hand test run 2 (S2, S3, plan widget)
 - [ ] Step 7 validation, live check with Claude
 - [ ] Milestone PR to `main`
