@@ -13,7 +13,7 @@ A milestone budget over all work failed: the cap rose seven times in m0, m1 and 
 
 ## Ledger
 
-One file per story: `docs/milestones/<id>/ledger/<story>.jsonl`. It rides in the story PR. `docs/**` is outside the evidence fingerprint, so the ledger keeps the evidence valid.
+One file per milestone: `docs/milestones/<id>/ledger.jsonl`. The coordinator writes it with `process:ledger`. `docs/**` is outside the evidence fingerprint, so the ledger never breaks evidence. Who commits it is README open point 5.
 
 One line per run:
 

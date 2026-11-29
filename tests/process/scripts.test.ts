@@ -1,0 +1,341 @@
+// Tests of the process scripts beyond check, ledger and estimate. Each test runs the pure core of
+// a script, or its main() with a fake git, gh or process runner, so no test touches GitHub.
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterEach, describe, expect, it } from 'vitest'
+// @ts-expect-error: plain ES modules without types
+import { loadProcess } from '../../scripts/process/lib.mjs'
+// @ts-expect-error
+import { findVerdict, makeVerdict } from '../../scripts/process/verdict.mjs'
+// @ts-expect-error
+import { main as mergeGuard, refusals } from '../../scripts/process/merge-guard.mjs'
+// @ts-expect-error
+import { main as prepush, steps } from '../../scripts/process/prepush.mjs'
+// @ts-expect-error
+import { holder, parseWorktrees } from '../../scripts/process/worktree.mjs'
+// @ts-expect-error
+import { evaluate, stateOf } from '../../scripts/process/milestones.mjs'
+// @ts-expect-error
+import { carried } from '../../scripts/process/intake.mjs'
+// @ts-expect-error
+import { lintBrief } from '../../scripts/process/brief-lint.mjs'
+// @ts-expect-error
+import { lintSpecs } from '../../scripts/process/spec-lint.mjs'
+// @ts-expect-error
+import { lintValidation } from '../../scripts/process/validation-lint.mjs'
+// @ts-expect-error
+import { main as syncCheck } from '../../scripts/process/sync-check.mjs'
+// @ts-expect-error
+import { advisorSection, collectDecisions } from '../../scripts/process/decisions-collect.mjs'
+// @ts-expect-error
+import { buildPacket } from '../../scripts/process/packet.mjs'
+// @ts-expect-error
+import { specIds, testTitles, untagged } from '../../scripts/process/tests-lint.mjs'
+// @ts-expect-error
+import { judge, results } from '../../scripts/process/tests-red.mjs'
+// @ts-expect-error
+import { checkDecisions } from '../../scripts/process/decisions-check.mjs'
+// @ts-expect-error
+import { countCitations } from '../../scripts/process/rules-usage.mjs'
+// @ts-expect-error
+import { stale, withContract } from '../../scripts/process/render.mjs'
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url))
+const template = (name: string) => readFileSync(join(ROOT, 'docs/process/templates', name), 'utf8')
+const graph = loadProcess(ROOT)
+const SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678'
+
+const temps: string[] = []
+afterEach(() => {
+  for (const t of temps.splice(0)) rmSync(t, { recursive: true, force: true })
+})
+const tempDir = () => {
+  const d = mkdtempSync(join(tmpdir(), 'aether-scripts-'))
+  temps.push(d)
+  return d
+}
+const ok = (stdout = '') => ({ status: 0, stdout, stderr: '' })
+
+describe('process:verdict', () => {
+  it('needs findings for a FAIL and a commit id', () => {
+    expect(makeVerdict({ milestone: 'm9', story: 's1', sha: 'xyz', verdict: 'FAIL' }).errors).toEqual([
+      '--sha must be a commit id',
+      'a FAIL verdict needs --findings'
+    ])
+  })
+
+  it('finds a verdict by a short or a long commit id', () => {
+    const dir = tempDir()
+    const { verdict } = makeVerdict({ milestone: 'm9', story: 's1', sha: SHA.slice(0, 12), verdict: 'PASS', checks: 'A1=pass' })
+    writeFileSync(join(dir, 's1.json'), JSON.stringify(verdict))
+    expect(findVerdict(dir, SHA)?.verdict).toBe('PASS')
+    expect(findVerdict(dir, 'ffffffffffff')).toBeNull()
+  })
+})
+
+describe('merge:guard', () => {
+  const pr = { number: 7, state: 'OPEN', isDraft: false, baseRefName: 'milestone/m9', headRefOid: SHA, statusCheckRollup: [{ name: 'unit', conclusion: 'SUCCESS' }] }
+  const pass = { verdict: 'PASS', sha: SHA }
+
+  it('allows a green PR with a PASS verdict', () => {
+    expect(refusals(pr, 'm9', pass)).toEqual([])
+  })
+
+  it('refuses a wrong base, a draft, a red check, and a missing or failing verdict', () => {
+    expect(refusals({ ...pr, baseRefName: 'main' }, 'm9', pass)).toEqual(['base is main, not milestone/m9'])
+    expect(refusals({ ...pr, isDraft: true }, 'm9', pass)).toEqual(['the PR is a draft'])
+    expect(refusals({ ...pr, statusCheckRollup: [{ name: 'lock', conclusion: 'FAILURE' }] }, 'm9', pass)).toEqual(['check lock is FAILURE'])
+    expect(refusals({ ...pr, statusCheckRollup: [{ name: 'unit', conclusion: '' , state: '' }] }, 'm9', pass)).toEqual(['check unit is pending'])
+    expect(refusals(pr, 'm9', null)).toEqual([`no review verdict for head ${SHA.slice(0, 12)}`])
+    expect(refusals(pr, 'm9', { verdict: 'FAIL' })).toEqual([`the review verdict for head ${SHA.slice(0, 12)} is FAIL`])
+  })
+
+  it('squashes with the head commit pinned, and never merges without a verdict', () => {
+    const root = tempDir()
+    const calls: string[][] = []
+    const fakeGh = (args: string[]) => {
+      calls.push(args)
+      return args[1] === 'view' ? ok(JSON.stringify(pr)) : ok()
+    }
+    expect(mergeGuard(['--pr', '7', '--milestone', 'm9', '--root', root], fakeGh)).toBe(2)
+    expect(calls.some((c) => c[1] === 'merge')).toBe(false)
+    const dir = join(root, 'docs/milestones/m9/reviews')
+    require('node:fs').mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 's1.json'), JSON.stringify({ story: 's1', sha: SHA, verdict: 'PASS' }))
+    expect(mergeGuard(['--pr', '7', '--milestone', 'm9', '--root', root], fakeGh)).toBe(0)
+    expect(calls.at(-1)).toEqual(['pr', 'merge', '7', '--squash', '--match-head-commit', SHA])
+  })
+})
+
+describe('process:prepush', () => {
+  it('adds the lock check only with a base', () => {
+    expect(steps(null).some(([, a]: [string, string[]]) => a.includes('lock'))).toBe(false)
+    expect(steps('origin/milestone/m9').at(-1)[1]).toContain('origin/milestone/m9')
+  })
+
+  it('stops at the first failing step', () => {
+    const ran: string[] = []
+    const runner = (_c: string, a: string[]) => {
+      ran.push(a.join(' '))
+      return { status: a.includes('lint') ? 1 : 0, stdout: '', stderr: '' }
+    }
+    expect(prepush([], runner)).toBe(1)
+    expect(ran).toEqual(['run -s typecheck', 'run -s lint'])
+  })
+})
+
+describe('worktree:check', () => {
+  const list = 'worktree I:/w/main\nHEAD 1\nbranch refs/heads/main\n\nworktree I:/w/a\nHEAD 2\nbranch refs/heads/story/x\n\nworktree I:/w/b\nHEAD 3\ndetached\n'
+  it('finds the worktree that holds a branch, but not the current one', () => {
+    const w = parseWorktrees(list)
+    expect(w).toEqual([{ path: 'I:/w/main', branch: 'main' }, { path: 'I:/w/a', branch: 'story/x' }, { path: 'I:/w/b', branch: null }])
+    expect(holder(w, 'story/x', 'I:/w/main')?.path).toBe('I:/w/a')
+    expect(holder(w, 'story/x', 'I:/w/a')).toBeNull()
+    expect(holder(w, 'story/y', 'I:/w/main')).toBeNull()
+  })
+})
+
+describe('process:milestones', () => {
+  it('reads the State line and enforces the building limit of process.json', () => {
+    expect(stateOf('# M\n\nState: ready\n')).toBe('ready')
+    const plans = [
+      { id: 'a', from: 'x', text: 'State: building' },
+      { id: 'b', from: 'x', text: 'State: specifying' },
+      { id: 'c', from: 'x', text: 'no state' }
+    ]
+    const r = evaluate(plans, graph.milestones)
+    expect(r.errors).toEqual(['c: plan.md has no State line'])
+    const over = evaluate([...plans.slice(0, 2), { id: 'd', from: 'x', text: 'State: building' }], graph.milestones)
+    expect(over.errors).toEqual([`2 milestones are building, over the limit of ${graph.milestones.limits.building}: a, d`])
+  })
+
+  it('lets a milestone branch win over main for its own plan', () => {
+    const r = evaluate([{ id: 'a', from: 'origin/main', text: 'State: ready' }, { id: 'a', from: 'origin/milestone/a', text: 'State: building' }], graph.milestones)
+    expect(r.rows).toEqual([{ id: 'a', from: 'origin/milestone/a', state: 'building' }])
+  })
+
+  it('lets done on main win over a stale milestone branch', () => {
+    const r = evaluate([{ id: 'a', from: 'origin/main', text: 'State: done' }, { id: 'a', from: 'origin/milestone/a', text: 'State: building' }], graph.milestones)
+    expect(r.rows).toEqual([{ id: 'a', from: 'origin/main', state: 'done' }])
+  })
+})
+
+describe('process:intake', () => {
+  it('carries the follow-ups and open items of a retrospective', () => {
+    expect(carried('# R\n\n## Lessons\n\n- not this\n\n## Follow-ups\n\n- F1: a\n- F2: b\n\n## Open questions\n\n1. q\n')).toEqual(['F1: a', 'F2: b', 'q'])
+  })
+})
+
+const goodBrief = (extra = '') => {
+  const t = template('brief.md')
+  return t
+    .replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
+    .replace('| ID | Given | When | Then |\n|---|---|---|---|', '| ID | Given | When | Then |\n|---|---|---|---|\n| A1 | g | w | t |\n| A2 | g | w | t |')
+    .replace('| Item | Source | Decision | Reason |\n|---|---|---|---|', `| Item | Source | Decision | Reason |\n|---|---|---|---|\n${extra}`)
+}
+
+describe('brief:lint', () => {
+  it('passes a filled brief', () => {
+    expect(lintBrief(goodBrief('| F1 | retro | next milestone | |'), template('brief.md'))).toEqual({ errors: [], ids: ['A1', 'A2'] })
+  })
+
+  it('reports a missing section, a bad decision and a dropped item without a reason', () => {
+    const brief = goodBrief('| F1 | retro | maybe | |\n| F2 | retro | dropped | |').replace(/## Non-goals\n\nText.\n/, '')
+    expect(lintBrief(brief, template('brief.md')).errors).toEqual([
+      'missing section "Non-goals"',
+      'carried over "F1": decision must be in scope, next milestone or dropped',
+      'carried over "F2": a dropped item needs the user\'s reason'
+    ])
+  })
+
+  it('reports a duplicate check id and a probe without a result', () => {
+    const brief = goodBrief().replace('| A2 |', '| A1 |').replace('| Assumption | Probe | Result |\n|---|---|---|', '| Assumption | Probe | Result |\n|---|---|---|\n| swc parses | run it | |')
+    expect(lintBrief(brief, template('brief.md')).errors).toEqual(['check id A1 is used twice', 'tool probe "swc parses" has no result'])
+  })
+})
+
+describe('spec:lint', () => {
+  const spec = (checks: string, extra = '') =>
+    template('spec.md')
+      .replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
+      .replace('## Checks\n\nText.', `## Checks\n\n${checks}`)
+      .replace('| Areas it touches | Stories it needs |\n|---|---|', '| Areas it touches | Stories it needs |\n|---|---|\n| src/features/x | none |') + extra
+
+  it('passes when the specs cover every check', () => {
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.md', text: spec('A1, A2') }], template: template('spec.md'), mockups: new Set() })).toEqual([])
+  })
+
+  it('reports an uncovered check, an unknown check, a missing mockup and a renamed term', () => {
+    const errors = lintSpecs({
+      brief: goodBrief(),
+      specs: [{ name: 's1.md', text: spec('A1, Z9', '\nSee s1.mockup.html. The Workspace list.') }],
+      template: template('spec.md'),
+      mockups: new Set(),
+      renamed: [['Workspace', 'Profile']]
+    })
+    expect(errors).toEqual([
+      's1.md: check Z9 is not in the brief',
+      's1.md: mockup s1.mockup.html is missing',
+      's1.md: still uses the renamed term "Workspace"',
+      'brief check A2 is in no spec'
+    ])
+  })
+})
+
+describe('validation:lint', () => {
+  const validation = (rows: string) =>
+    template('validation.md').replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nNone.\n`).replace('| Check | Verdict | Evidence |\n|---|---|---|', `| Check | Verdict | Evidence |\n|---|---|---|\n${rows}`)
+
+  it('passes when every check has a verdict and evidence', () => {
+    const r = lintValidation(validation('| A1 | Pass | run 1 |\n| A2 | Partial | run 2 |'), goodBrief(), template('validation.md'))
+    expect(r).toEqual({ errors: [], counts: { pass: 1, partial: 1, fail: 0 } })
+  })
+
+  it('reports a missing row, a bad verdict, missing evidence and an unknown check', () => {
+    expect(lintValidation(validation('| A1 | Maybe | x |\n| A9 | Pass | y |'), goodBrief(), template('validation.md')).errors).toEqual([
+      'check A1: verdict must be Pass, Partial or Fail',
+      'check A2 has no row',
+      'check A9 is not in the brief'
+    ])
+    expect(lintValidation(validation('| A1 | Pass | |\n| A2 | Pass | y |'), goodBrief(), template('validation.md')).errors).toEqual(['check A1: no evidence'])
+  })
+})
+
+describe('sync:check', () => {
+  it('passes on an empty diff and fails when files differ', () => {
+    expect(syncCheck(['--source', 'origin/main'], () => ok(''))).toBe(0)
+    expect(syncCheck(['--source', 'origin/main'], () => ok('a.ts\nb.ts\n'))).toBe(2)
+    expect(syncCheck([], () => ok(''))).toBe(1)
+  })
+})
+
+describe('decisions:collect', () => {
+  it('reads the Advisor decisions section at any level', () => {
+    expect(advisorSection('## Summary\nx\n### Advisor decisions\n1. A\n2. B\n### Tests\ny')).toBe('1. A\n2. B')
+    expect(advisorSection('## Advisor decisions\nNone\n')).toBe('None')
+    expect(advisorSection('no section')).toBeNull()
+  })
+
+  it('lists PRs without the section, except ignored ones', () => {
+    const prs = [
+      { number: 3, title: 'S2', body: '## Advisor decisions\n1. Use X' },
+      { number: 2, title: 'S1', body: 'nothing' },
+      { number: 4, title: 'Sync', body: 'nothing' }
+    ]
+    const r = collectDecisions('m9', prs, new Set(['4']))
+    expect(r.missing).toEqual([2])
+    expect(r.text).toContain('## #3 S2\n\n1. Use X')
+  })
+})
+
+describe('acceptance:packet', () => {
+  it('summarises checks, loops and decisions', () => {
+    const validation = '## Checks\n\n| Check | Verdict | Evidence |\n|---|---|---|\n| A1 | Pass | r |\n| A2 | Partial | only on Windows |\n\n## Regressions\n\nNone.\n\n## Deviations\n\nD1\n\n## Open for the user\n\nNone.\n'
+    const ledger = [{ run: 1, node: 'review', story: 's1', loop: 'C', verdict: 'FAIL', findings: ['F1'] }]
+    const text = buildPacket({ id: 'm9', validation, decisions: '## #3 S2\n', ledger, graph })
+    expect(text).toContain('- Checks: 1 pass, 1 partial, 0 fail, of 2.')
+    expect(text).toContain('- A2: Partial. only on Windows')
+    expect(text).toContain('- Loop C, story s1: 1 of 3')
+    expect(text).toContain('- Advisor decisions to review: 1.')
+  })
+})
+
+describe('tests:lint', () => {
+  it('finds test titles in the syntax tree and flags titles without a check id', () => {
+    const src = "test('A1: shows hello', async () => {})\ntest.describe('group', () => { test(`A2 works`, () => {}) })\ntest('no id', () => {})\nconst s = 'test(\"A9 fake\")'\n"
+    const titles = testTitles(src)
+    expect(titles).toEqual(['A1: shows hello', 'A2 works', 'no id'])
+    expect(untagged(titles, ['A1', 'A2'])).toEqual(['no id'])
+    expect(untagged(['A12: x'], ['A1'])).toEqual(['A12: x'])
+  })
+
+  it('accepts the rule ids that the story specs define', () => {
+    const dir = tempDir()
+    writeFileSync(join(dir, 's8.md'), '# S8\n\n- S8-1: The widget sits in the dock.\n| S8-2 | folds |\n\nSee S8-9 in prose.\n')
+    expect(specIds(dir).sort()).toEqual(['S8-1', 'S8-2'])
+  })
+})
+
+describe('tests:red', () => {
+  it('fails when a new test passes or does not run', () => {
+    const report = { suites: [{ title: 'f.spec.ts', specs: [{ title: 'A1', tests: [{ results: [{ status: 'failed' }] }] }, { title: 'A2', tests: [{ results: [{ status: 'passed' }] }] }] }] }
+    const r = judge(results(report))
+    expect(r.ok).toBe(false)
+    expect(r.passed.map((t: { title: string }) => t.title)).toEqual(['f.spec.ts > A2'])
+    expect(judge([{ title: 'x', status: 'failed' }]).ok).toBe(true)
+    expect(judge([]).ok).toBe(false)
+  })
+})
+
+describe('decisions:check', () => {
+  it('reports duplicates and missing lines, and notes gaps and open decisions', () => {
+    const r = checkDecisions([
+      { name: '0001-a.md', text: 'Date: 2026-01-01\nStatus: accepted' },
+      { name: '0001-b.md', text: 'Date: 2026-01-01\nStatus: accepted' },
+      { name: '0003-c.md', text: 'Status: open. The user decides.' }
+    ])
+    expect(r.errors).toEqual(['0001-b.md: number 0001 is also used by 0001-a.md', '0003-c.md: no "Date: YYYY-MM-DD" line'])
+    expect(r.warnings).toEqual(['0003-c.md: open, the user decides', 'number 0002 is missing here'])
+  })
+})
+
+describe('rules:usage', () => {
+  it('counts exact rule ids only', () => {
+    expect(countCitations(['BUILD-1', 'BUILD-3'], ['BUILD-1 and BUILD-12 and xBUILD-3', 'BUILD-3.'])).toEqual({ 'BUILD-1': 1, 'BUILD-3': 1 })
+  })
+})
+
+describe('process:render', () => {
+  it('places the contract before the first rule, and is stable', () => {
+    const node = { inputs: ['a'], outputs: ['b'], guards: [{ text: 'g', kind: 'script', script: 'lock' }] }
+    const once = withContract('# N\n\nIntro.\n\n- N-1: Rule.\n', node)
+    expect(once).toContain('In: a.\n\nOut: b.\n\nGuards:\n\n- g (script: `lock`)\n<!-- /contract -->\n\n- N-1: Rule.')
+    expect(withContract(once, node)).toBe(once)
+  })
+
+  it('finds no stale node file in the repository', () => {
+    expect(stale(ROOT)).toEqual([])
+  })
+})

@@ -12,7 +12,7 @@ The limits live in one place: `milestones.limits` in `process.json`. Change a li
 | closing | hand test, fix, validation, acceptance, retrospective | `limits.closing` |
 | done | merged to `main` | — |
 
-- MS-1: The state of a milestone is the first line of its `plan.md`: `State: <state>`.
+- MS-1: The state of a milestone is the line `State: <state>` under the title of its `plan.md`. `process:milestones` reads it.
 - MS-2: A milestone enters `building` only while fewer milestones build than `limits.building` allows.
 - MS-3: A milestone leaves `building` when its last story merges. The next `ready` milestone may then start.
 - MS-4: A milestone in `ready` cuts its branch from `main` when it starts building, never earlier.

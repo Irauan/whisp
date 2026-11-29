@@ -12,8 +12,8 @@ Aether is a desktop workspace for agent sessions. It uses Electron, React and Ty
 ## Environment
 
 - Windows 11. Node 24.15 or later.
-- Before each commit, run `npm run typecheck`, `npm run lint`, `npm run architecture`, `npm test` and `npm run process:check`.
-- Before you push a story branch, run `npm run lock -- --base origin/milestone/<id>`.
+- Before each commit, run `npm run process:prepush`. Before you push a story branch, add `-- --base origin/milestone/<id>`.
+- Before you check out a branch, run `npm run worktree:check -- <branch>`.
 - Never write into the real Aether data folder (`%APPDATA%\aether`). Use a fake profile for probes.
 
 ## Git

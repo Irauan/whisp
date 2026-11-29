@@ -965,18 +965,21 @@
     },
     {
       "name": "process:render",
-      "state": "planned",
-      "does": "Copy the inputs, outputs and guards of each node from process.json into its node file."
+      "state": "built",
+      "does": "Copy the inputs, outputs and guards of each node from process.json into its node file.",
+      "file": "scripts/process/render.mjs"
     },
     {
       "name": "process:milestones",
-      "state": "planned",
-      "does": "Read the State line of each plan.md; fail when more milestones are building than the limit allows."
+      "state": "built",
+      "does": "Read the State line of each plan.md; fail when more milestones are building than the limit allows.",
+      "file": "scripts/process/milestones.mjs"
     },
     {
       "name": "process:intake",
-      "state": "planned",
-      "does": "Fetch; compare heads; list open milestones and their areas; extract open items from the last retrospective and validation; print the forecast."
+      "state": "built",
+      "does": "Fetch; compare heads; list open milestones and their areas; extract open items from the last retrospective and validation; print the forecast.",
+      "file": "scripts/process/intake.mjs"
     },
     {
       "name": "process:estimate",
@@ -992,73 +995,87 @@
     },
     {
       "name": "process:verdict",
-      "state": "planned",
-      "does": "Write the reviewer verdict file for a head SHA, with finding ids."
+      "state": "built",
+      "does": "Write the reviewer verdict file for a head SHA, with finding ids.",
+      "file": "scripts/process/verdict.mjs"
     },
     {
       "name": "process:prepush",
-      "state": "planned",
-      "does": "Run typecheck, lint, architecture, unit and lock in one command."
+      "state": "built",
+      "does": "Run typecheck, lint, architecture, unit and lock in one command.",
+      "file": "scripts/process/prepush.mjs"
     },
     {
       "name": "brief:lint",
-      "state": "planned",
-      "does": "Check brief sections, check ids, carried-over decisions, tool probes."
+      "state": "built",
+      "does": "Check brief sections, check ids, carried-over decisions, tool probes.",
+      "file": "scripts/process/brief-lint.mjs"
     },
     {
       "name": "spec:lint",
-      "state": "planned",
-      "does": "Check spec sections, the coverage map, areas and needs, renamed terms."
+      "state": "built",
+      "does": "Check spec sections, the coverage map, areas and needs, renamed terms.",
+      "file": "scripts/process/spec-lint.mjs"
     },
     {
       "name": "tests:red",
-      "state": "planned",
-      "does": "Run the new tests of a story and confirm that each one fails."
+      "state": "built",
+      "does": "Run the new tests of a story and confirm that each one fails.",
+      "file": "scripts/process/tests-red.mjs"
     },
     {
       "name": "tests:lint",
-      "state": "planned",
-      "does": "Check that each acceptance test names a check id."
+      "state": "built",
+      "does": "Check that each acceptance test names a check id.",
+      "file": "scripts/process/tests-lint.mjs"
     },
     {
       "name": "merge:guard",
-      "state": "planned",
-      "does": "Refuse a merge without a PASS verdict for the head SHA, green CI and a milestone base; then squash."
+      "state": "built",
+      "does": "Refuse a merge without a PASS verdict for the head SHA, green CI and a milestone base; then squash.",
+      "file": "scripts/process/merge-guard.mjs"
     },
     {
       "name": "sync:check",
-      "state": "planned",
-      "does": "Check that a sync commit's tree equals the source for the synced paths."
+      "state": "built",
+      "does": "Check that a sync commit's tree equals the source for the synced paths.",
+      "file": "scripts/process/sync-check.mjs"
     },
     {
       "name": "validation:lint",
-      "state": "planned",
-      "does": "Check that each brief check has a verdict and evidence in validation.md."
+      "state": "built",
+      "does": "Check that each brief check has a verdict and evidence in validation.md.",
+      "file": "scripts/process/validation-lint.mjs"
     },
     {
       "name": "decisions:collect",
-      "state": "planned",
-      "does": "Collect 'Advisor decisions' from merged PRs into decisions-to-review.md; fail on a story without the section."
+      "state": "built",
+      "does": "Collect 'Advisor decisions' from merged PRs into decisions-to-review.md; fail on a story without the section.",
+      "file": "scripts/process/decisions-collect.mjs"
     },
     {
       "name": "decisions:check",
-      "state": "planned",
-      "does": "Check decision numbers and statuses."
+      "state": "built",
+      "does": "Check decision numbers and statuses.",
+      "file": "scripts/process/decisions-check.mjs"
     },
     {
       "name": "acceptance:packet",
-      "state": "planned",
-      "does": "Build one acceptance file: checks, deviations, advisor decisions, ledger totals."
+      "state": "built",
+      "does": "Build one acceptance file: checks, deviations, advisor decisions, ledger totals.",
+      "file": "scripts/process/packet.mjs"
     },
     {
       "name": "worktree:check",
-      "state": "planned",
-      "does": "Refuse a checkout of a branch that another worktree holds."
+      "state": "built",
+      "does": "Refuse a checkout of a branch that another worktree holds.",
+      "file": "scripts/process/worktree.mjs"
     },
     {
       "name": "rules:usage",
-      "state": "planned",
-      "does": "Count rule id citations in verdicts and PRs; list rules to remove."
+      "state": "built",
+      "does": "Count rule id citations in verdicts and PRs; list rules to remove.",
+      "file": "scripts/process/rules-usage.mjs"
     }
   ],
   "milestones": {

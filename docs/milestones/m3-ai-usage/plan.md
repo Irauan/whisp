@@ -1,5 +1,7 @@
 # Milestone m3-ai-usage: design and plan
 
+State: ready
+
 Status: approved by the user, 2026-11-28, after design review runs 1 to 5 (each FAIL, all findings fixed).
 
 Brief: `brief.md` in this folder.

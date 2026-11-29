@@ -12,7 +12,7 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 - A **loop** is a cycle of edges. It has a verifier, an iteration, a cap and an action at the cap.
 - A **guard** is one of three kinds: `script`, `judgment` or `human`.
 - A deterministic guard is a script. Prose covers only judgment and human guards.
-- A script marked `planned` in `process.json` is not built yet (`scripts.md`, SCR-1).
+- Every guard of kind `script` names a built script (`scripts.md`).
 
 ## Budgets
 
@@ -48,4 +48,4 @@ These are the user's to decide.
 4. A cost limit in tokens or money, next to the loop caps.
 5. Who writes the ledger. The reviewer cannot write files, the coordinator does not hold the story branch, and loops A, D and E are not per story.
 
-A node file holds only judgment rules. Its inputs, outputs and guards are in `process.json` until `process:render` copies them in.
+A node file shows its contract (inputs, outputs, guards) in a block that `process:render` copies from `process.json`. Edit the JSON, not the block.

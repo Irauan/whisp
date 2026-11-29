@@ -1,0 +1,62 @@
+// merge:guard merges a story PR only when the process allows it, then squashes it.
+//
+//   merge:guard --pr <n> --milestone <id> [--dry-run] [--root <folder>]
+//
+// It refuses when the base is not milestone/<id>, the PR is a draft, a check is not green, or no
+// PASS verdict (process:verdict) exists for the head commit. A timer never calls it.
+import { repoRoot } from './lib.mjs'
+import { gh, isMain, options } from './md.mjs'
+import { findVerdict, reviewsDir } from './verdict.mjs'
+
+const GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED'])
+
+/** The reasons to refuse a merge. Empty when the merge may go ahead. */
+export function refusals(pr, milestone, verdict) {
+  const out = []
+  if (pr.baseRefName !== `milestone/${milestone}`) out.push(`base is ${pr.baseRefName}, not milestone/${milestone}`)
+  if (pr.isDraft) out.push('the PR is a draft')
+  if (pr.state && pr.state !== 'OPEN') out.push(`the PR is ${pr.state}`)
+  const checks = pr.statusCheckRollup ?? []
+  if (checks.length === 0) out.push('no CI checks reported')
+  for (const c of checks) {
+    const result = c.conclusion || c.state
+    if (!GREEN.has(String(result).toUpperCase())) out.push(`check ${c.name ?? c.context} is ${result || 'pending'}`)
+  }
+  if (!verdict) out.push(`no review verdict for head ${pr.headRefOid.slice(0, 12)}`)
+  else if (verdict.verdict !== 'PASS') out.push(`the review verdict for head ${pr.headRefOid.slice(0, 12)} is ${verdict.verdict}`)
+  return out
+}
+
+export function main(argv, runGh = gh) {
+  const o = options(argv)
+  const root = typeof o.root === 'string' ? o.root : repoRoot()
+  if (!o.pr || !o.milestone) {
+    console.error('merge:guard: --pr <n> and --milestone <id> are required')
+    return 1
+  }
+  const view = runGh(['pr', 'view', String(o.pr), '--json', 'number,state,isDraft,baseRefName,headRefOid,statusCheckRollup'], root)
+  if (view.status !== 0) {
+    console.error(`merge:guard: gh pr view failed: ${view.stderr.trim()}`)
+    return 1
+  }
+  const pr = JSON.parse(view.stdout)
+  const verdict = findVerdict(reviewsDir(root, o.milestone), pr.headRefOid)
+  const no = refusals(pr, o.milestone, verdict)
+  if (no.length) {
+    for (const r of no) console.error(`merge:guard: refused: ${r}`)
+    return 2
+  }
+  if (o['dry-run']) {
+    console.log(`merge:guard: PR #${pr.number} may merge (dry run)`)
+    return 0
+  }
+  const merge = runGh(['pr', 'merge', String(o.pr), '--squash', '--match-head-commit', pr.headRefOid], root)
+  if (merge.status !== 0) {
+    console.error(`merge:guard: gh pr merge failed: ${merge.stderr.trim()}`)
+    return 1
+  }
+  console.log(`merge:guard: PR #${pr.number} squashed into milestone/${o.milestone}`)
+  return 0
+}
+
+if (isMain(import.meta.url)) process.exit(main(process.argv.slice(2)))

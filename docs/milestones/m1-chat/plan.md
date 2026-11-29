@@ -1,5 +1,7 @@
 # Milestone m1-chat: design and plan
 
+State: done
+
 Status: approved by the user on 2026-11-25.
 
 Brief: `brief.md` in this folder.

@@ -108,6 +108,8 @@ Steps for each milestone:
 4. Replace "Budget" with "Forecast". Old run caps no longer stop work. The loop caps do.
 5. Start `docs/milestones/<id>/ledger.jsonl` empty. Past runs stay in the plan. Loop caps count from the migration on.
 6. Map each open todo line of the plan to its node.
+7. Run `spec:lint` on specs not yet built. Add the sections "Checks" and "Areas and needs" where they are missing.
+8. Run `brief:lint`, `process:milestones` and `decisions:collect`. Fix what they report.
 
 | Milestone | State after migration | Notes |
 |---|---|---|

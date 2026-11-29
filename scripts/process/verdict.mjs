@@ -1,0 +1,55 @@
+// process:verdict writes the verdict of a review for one commit, so a script can check it later.
+//
+//   process:verdict --milestone <id> --story <id> --sha <commit> --verdict PASS|FAIL
+//                   [--findings S3-F1,S3-F2] [--checks A1=pass,A2=fail] [--root <folder>]
+//
+// The file is docs/milestones/<id>/reviews/<story>-<sha12>.json. The reviewer cannot write files,
+// so the coordinator runs this with the reviewer's report.
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { repoRoot } from './lib.mjs'
+import { isMain, options } from './md.mjs'
+
+export const reviewsDir = (root, milestone) => join(root, 'docs/milestones', milestone, 'reviews')
+
+export function makeVerdict(o) {
+  const errors = []
+  if (!o.milestone || o.milestone === true) errors.push('--milestone <id> is required')
+  if (!o.story || o.story === true) errors.push('--story <id> is required')
+  if (!/^[0-9a-f]{7,40}$/.test(String(o.sha))) errors.push('--sha must be a commit id')
+  if (!['PASS', 'FAIL'].includes(o.verdict)) errors.push('--verdict must be PASS or FAIL')
+  const list = (v) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()).filter(Boolean) : [])
+  const findings = list(o.findings)
+  if (o.verdict === 'FAIL' && findings.length === 0) errors.push('a FAIL verdict needs --findings')
+  const checks = Object.fromEntries(list(o.checks).map((c) => c.split('=').map((s) => s.trim())))
+  for (const [id, v] of Object.entries(checks)) if (!['pass', 'fail', 'partial'].includes(v)) errors.push(`check ${id}: ${v} is not pass, fail or partial`)
+  return { errors, verdict: { story: o.story, sha: String(o.sha), verdict: o.verdict, findings, checks } }
+}
+
+/** The verdict for a commit: the file whose sha matches the start of the commit id. */
+export function findVerdict(dir, sha) {
+  if (!existsSync(dir)) return null
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const v = JSON.parse(readFileSync(join(dir, f), 'utf8'))
+    if (v.sha && (sha.startsWith(v.sha) || v.sha.startsWith(sha))) return v
+  }
+  return null
+}
+
+export function main(argv) {
+  const o = options(argv)
+  const root = typeof o.root === 'string' ? o.root : repoRoot()
+  const { errors, verdict } = makeVerdict(o)
+  if (errors.length) {
+    for (const e of errors) console.error(`verdict: ${e}`)
+    return 1
+  }
+  const dir = reviewsDir(root, o.milestone)
+  mkdirSync(dir, { recursive: true })
+  const file = join(dir, `${verdict.story}-${verdict.sha.slice(0, 12)}.json`)
+  writeFileSync(file, `${JSON.stringify(verdict, null, 2)}\n`)
+  console.log(`verdict: ${verdict.verdict} for ${verdict.story} at ${verdict.sha.slice(0, 12)} -> ${file}`)
+  return 0
+}
+
+if (isMain(import.meta.url)) process.exit(main(process.argv.slice(2)))

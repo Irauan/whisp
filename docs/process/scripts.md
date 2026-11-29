@@ -1,34 +1,32 @@
 # Scripts
 
-A deterministic step runs as a script, not as prose. `process.json` lists each script and whether it is built.
+A deterministic step runs as a script, not as prose. `process.json` lists each script. Each one has tests in `tests/process/`, and the `unit` job runs them.
 
-## Built
+| Script | Node | What it enforces |
+|---|---|---|
+| `process:check` | all | Graph shape, contract blocks, instruction and learning budgets |
+| `process:render` | all | Copies each node's contract from `process.json` into its file |
+| `process:intake` | intake | Fresh checkout, milestone states, open items to carry over |
+| `process:milestones` | intake, merge | `State:` lines against `milestones.limits` |
+| `process:estimate` | intake | Forecast of runs |
+| `brief:lint` | brief | Template sections, check ids, carried-over decisions, tool probes |
+| `spec:lint` | design | Spec sections, check coverage, areas, mockups, renamed terms |
+| `tests:lint` | tests | Each acceptance test names a brief check |
+| `tests:red` | tests | Each new acceptance test fails |
+| `process:prepush` | build | Typecheck, lint, architecture, process check, unit, lock |
+| `process:verdict` | review | Writes the review verdict for one commit |
+| `merge:guard` | merge, fix | PASS verdict for the head, green CI, milestone base, then squash |
+| `worktree:check` | all | No checkout of a branch another worktree holds |
+| `process:ledger` | all loops | Run records; loop caps (exit 3 stop, exit 4 brief) |
+| `sync:check` | milestone sync | The sync tree equals the source |
+| `validation:lint` | validation | Each brief check has a verdict and evidence |
+| `decisions:collect` | acceptance | Advisor decisions of merged PRs, in one file |
+| `acceptance:packet` | acceptance | One file for the user's decision |
+| `decisions:check` | baseline | Decision names, dates and statuses |
+| `rules:usage` | retrospective | Citations per rule; rules to remove |
 
-| Script | Guard |
-|---|---|
-| `npm run typecheck`, `lint`, `architecture`, `test` | Code gates |
-| `npm run lock` | Locked tests unchanged |
-| `npm run acceptance:story` | Story evidence |
-| `npm run acceptance -- --sign` | Signed full evidence |
-| `npm run process:check` | Graph shape, instruction and learning budgets |
-| `npm run process:ledger -- add\|resume\|status --ledger <file>` | Loop caps; exit 3 means stop, exit 4 means back to the brief |
-| `npm run process:estimate -- --stories <n> [--ledger <file>]` | Forecast for the brief |
+The code gates stay as they were: `typecheck`, `lint`, `architecture`, `test`, `lock`, `acceptance:story`, `acceptance`.
 
-## Planned, in build order
-
-| # | Script | Replaces this prose today | Node |
-|---|---|---|---|
-| 3 | `merge:guard` | "Merge after a reviewer PASS" | merge |
-| 4 | `process:verdict` | Reviewer report in the conversation | review |
-| 5 | `process:prepush` | Four "run X before each commit" lines | build |
-| 6 | `process:intake` | "Read the files first", branch checks | intake |
-| 7 | `brief:lint`, `spec:lint` | "All sections filled", coverage map | brief, design |
-| 8 | `decisions:collect` | Copy advisor decisions by hand | acceptance |
-| 9 | `acceptance:packet` | Evidence, deviations and decisions in many files | acceptance |
-| 10 | `sync:check` | "git diff must be empty" | milestone sync |
-| 12 | `worktree:check` | "Never switch to a branch another worktree holds" | all |
-| 13 | `tests:lint`, `validation:lint`, `decisions:check`, `rules:usage` | Smaller checks | tests, validation, retrospective |
-
-- SCR-1: Until a script is built, the owner of its node runs the check by hand and says so in the PR.
-- SCR-2: Each script has a vitest test in `tests/process/`, and the `unit` job runs it.
+- SCR-1: Run the script, not a hand copy of it. When a script is wrong, fix the script.
+- SCR-2: A new deterministic rule becomes a script with a test, not a text rule.
 - SCR-3: A script change is a code PR. It needs a signed full acceptance run before it merges to `main`.
