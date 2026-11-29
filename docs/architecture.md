@@ -1,6 +1,6 @@
 # Aether architecture
 
-Status: baseline from step 0 of `docs/process.md`. The records in `docs/decisions/` give the reasons and the rejected alternatives.
+Status: baseline from step 0 of the process (`docs/process/nodes/baseline.md`). The records in `docs/decisions/` give the reasons and the rejected alternatives.
 
 ## Stack
 
@@ -91,7 +91,7 @@ Rules from the template that apply:
 - `AccountsInStart` is in `building-blocks`. It is shared in-memory state of two features: `sessions` starts an account, and `profiles` reads it when it edits an account. The composition root creates one instance and wires it to both.
 - A port exists only at a real boundary: agent, database, Git, GitHub and clock.
 
-Rules from the template that do not apply: a container for dependency injection, dispatchers, a unit of work, an outbox, and one file per type. `docs/process.md` replaces the template rules for approval and commits.
+Rules from the template that do not apply: a container for dependency injection, dispatchers, a unit of work, an outbox, and one file per type. `docs/process/` replaces the template rules for approval and commits.
 
 ### Example slice: `send-message`
 

@@ -10,13 +10,14 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 | `npm run lock` | Locked tests unchanged |
 | `npm run acceptance:story` | Story evidence |
 | `npm run acceptance -- --sign` | Signed full evidence |
+| `npm run process:check` | Graph shape, instruction and learning budgets |
+| `npm run process:ledger -- add\|resume\|status --ledger <file>` | Loop caps; exit 3 means stop, exit 4 means back to the brief |
+| `npm run process:estimate -- --stories <n> [--ledger <file>]` | Forecast for the brief |
 
 ## Planned, in build order
 
 | # | Script | Replaces this prose today | Node |
 |---|---|---|---|
-| 1 | `process:check` | "Keep files short", rule counts, read sets | all |
-| 2 | `process:ledger` | Run log by hand, stop rule counting | all loops |
 | 3 | `merge:guard` | "Merge after a reviewer PASS" | merge |
 | 4 | `process:verdict` | Reviewer report in the conversation | review |
 | 5 | `process:prepush` | Four "run X before each commit" lines | build |
@@ -25,7 +26,6 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 | 8 | `decisions:collect` | Copy advisor decisions by hand | acceptance |
 | 9 | `acceptance:packet` | Evidence, deviations and decisions in many files | acceptance |
 | 10 | `sync:check` | "git diff must be empty" | milestone sync |
-| 11 | `process:estimate` | Budget guesses | intake |
 | 12 | `worktree:check` | "Never switch to a branch another worktree holds" | all |
 | 13 | `tests:lint`, `validation:lint`, `decisions:check`, `rules:usage` | Smaller checks | tests, validation, retrospective |
 

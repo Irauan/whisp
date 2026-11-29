@@ -16,7 +16,10 @@
     "architecture": "node scripts/architecture-gate.mjs",
     "lock": "node scripts/check-lock.mjs",
     "acceptance": "node scripts/acceptance-scope.mjs --all",
-    "acceptance:story": "node scripts/acceptance-scope.mjs"
+    "acceptance:story": "node scripts/acceptance-scope.mjs",
+    "process:check": "node scripts/process/check.mjs",
+    "process:ledger": "node scripts/process/ledger.mjs",
+    "process:estimate": "node scripts/process/estimate.mjs"
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "^0.112.0",

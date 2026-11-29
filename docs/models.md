@@ -1,6 +1,6 @@
 # Models
 
-Status: set by the user on 2026-11-26. The section "Models" of `docs/process.md` binds this document.
+Status: set by the user on 2026-11-26. `docs/process/process.json` holds the model and effort of each role. This document keeps the reasons.
 
 ## Rules
 
@@ -32,7 +32,7 @@ Status: set by the user on 2026-11-26. The section "Models" of `docs/process.md`
 - A choice made through Remote Control applies only to that session.
 - `/advisor` in a running conversation keeps the old advisor model until `/clear` or `/compact`.
 - Subagents inherit the advisor from the coordinator.
-- Every agent asks the advisor first. "Escalation" in `docs/process.md` says what goes to the user.
+- Every agent asks the advisor first. `docs/process/decisions.md` says what goes to the user.
 
 ## Changing a row
 

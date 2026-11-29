@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-draft",
-  "status": "draft: not active. docs/process.md binds until the cutover. The user approves the cutover.",
+  "version": "2.0.0",
+  "status": "active from the merge of this version to main. Milestones open at that merge finish on docs/process.md as it is on their branch.",
   "kinds": {
     "guard": [
       "script",
@@ -956,8 +956,9 @@
     },
     {
       "name": "process:check",
-      "state": "planned",
-      "does": "Validate process.json with zod; files exist; rule ids unique; instruction and learning budgets hold."
+      "state": "built",
+      "does": "Validate process.json with zod; files exist; rule ids unique; instruction and learning budgets hold.",
+      "file": "scripts/process/check.mjs"
     },
     {
       "name": "process:render",
@@ -971,13 +972,15 @@
     },
     {
       "name": "process:estimate",
-      "state": "planned",
-      "does": "Forecast runs from plan.md and past ledgers."
+      "state": "built",
+      "does": "Forecast runs from plan.md and past ledgers.",
+      "file": "scripts/process/estimate.mjs"
     },
     {
       "name": "process:ledger",
-      "state": "planned",
-      "does": "Append one run record; count loop iterations; exit 3 when a cap is reached."
+      "state": "built",
+      "does": "Append one run record; count loop iterations; exit 3 when a cap is reached.",
+      "file": "scripts/process/ledger.mjs"
     },
     {
       "name": "process:verdict",

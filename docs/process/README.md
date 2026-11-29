@@ -1,6 +1,6 @@
 # Aether process
 
-Status: draft 2.0.0. Not active. `docs/process.md` binds until the user approves the cutover.
+Status: 2.0.0. Active from its merge to `main`. A milestone open at that merge finishes on `docs/process.md` as it is on its branch.
 
 Principle: automated evidence replaces the user's attention. The user owns the start and the end of each milestone.
 
@@ -40,14 +40,13 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 
 ## Open points
 
-These are the user's to decide. The draft does not settle them.
+These are the user's to decide.
 
 1. Commit path: `gh` with GitHub signing, or 1Password for each commit.
 2. When the coordinator may build a story, and which roles stay separate then.
 3. The builder guard hook: prove it once, or remove it.
 4. How many milestones may be open at once, and their merge order.
 5. A cost limit in tokens or money, next to the loop caps.
-6. The cutover: which milestone starts on this process.
-7. Who writes the ledger. The reviewer cannot write files, the coordinator does not hold the story branch, and loops A, D and E are not per story.
+6. Who writes the ledger. The reviewer cannot write files, the coordinator does not hold the story branch, and loops A, D and E are not per story.
 
 A node file holds only judgment rules. Its inputs, outputs and guards are in `process.json` until `process:render` copies them in.

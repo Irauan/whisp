@@ -1,0 +1,202 @@
+// Shared code of the process scripts. The process is a graph in docs/process/process.json.
+// Each function takes the repository root, so the tests can run it on a copy.
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, posix } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { z } from 'zod'
+
+export const PROCESS_DIR = 'docs/process'
+
+const Guard = z.object({
+  text: z.string().min(1),
+  kind: z.enum(['script', 'judgment', 'human']),
+  script: z.string().optional()
+})
+
+const Node = z.object({
+  id: z.string().regex(/^[a-z-]+$/),
+  file: z.string(),
+  owner: z.string(),
+  kind: z.enum(['linear', 'per-story', 'per-finding', 'lane', 'interrupt', 'breaker']),
+  runs: z.number().int().min(0),
+  inputs: z.array(z.string()).min(1),
+  outputs: z.array(z.string()).min(1),
+  guards: z.array(Guard).min(1)
+}).passthrough()
+
+const Loop = z.object({
+  id: z.string().regex(/^[A-Z]$/),
+  name: z.string(),
+  verifier: z.string().min(1),
+  iteration: z.string().min(1),
+  cap: z.number().int().min(1),
+  same_item_cap: z.number().int().min(1).optional(),
+  on_cap: z.string().min(1)
+}).passthrough()
+
+const Script = z.object({
+  name: z.string(),
+  state: z.enum(['built', 'planned']),
+  file: z.string().optional(),
+  does: z.string().optional()
+})
+
+export const ProcessSchema = z.object({
+  version: z.string(),
+  roles: z.record(z.string(), z.object({ model: z.string(), effort: z.string(), reads: z.array(z.string()).min(1) })),
+  nodes: z.array(Node).min(1),
+  edges: z.array(z.tuple([z.string(), z.string(), z.string()]).rest(z.string())),
+  loops: z.array(Loop),
+  budgets: z.object({
+    instructions: z.object({
+      files: z.record(z.string(), z.number().int().positive()),
+      read_set: z.record(z.string(), z.number().int().positive())
+    }).passthrough(),
+    learnings: z.object({
+      rules_per_node: z.number().int().positive(),
+      rules_total: z.number().int().positive(),
+      new_rules_per_milestone: z.number().int().positive(),
+      preference_patterns: z.number().int().positive()
+    }).passthrough()
+  }).passthrough(),
+  scripts: z.array(Script)
+}).passthrough()
+
+/** Reads and validates the graph. Throws with the zod issues when it is not valid. */
+export function loadProcess(root) {
+  const raw = JSON.parse(readFileSync(join(root, PROCESS_DIR, 'process.json'), 'utf8'))
+  const parsed = ProcessSchema.safeParse(raw)
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)
+    throw new Error(`process.json is not valid:\n  ${issues.join('\n  ')}`)
+  }
+  return parsed.data
+}
+
+/** Words, as a script counts them: runs of non-space characters. */
+export const words = (text) => text.split(/\s+/).filter(Boolean).length
+
+/** The rule ids of a file: lines that start with "- ID-n:". */
+export const ruleIds = (text) => [...text.matchAll(/^- ([A-Z]+-\d+):/gm)].map((m) => m[1])
+
+/** A path from process.json, relative to docs/process, as a repository path. */
+export const repoPath = (p) => posix.normalize(posix.join(PROCESS_DIR, p))
+
+/** Repository paths that match a pattern with at most one `*` in the file name. */
+export function expand(root, pattern) {
+  const path = repoPath(pattern)
+  if (!path.includes('*')) return existsSync(join(root, path)) ? [path] : []
+  const dir = posix.dirname(path)
+  const re = new RegExp(`^${posix.basename(path).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace('*', '.*')}$`)
+  if (!existsSync(join(root, dir))) return []
+  return readdirSync(join(root, dir)).filter((f) => re.test(f)).map((f) => `${dir}/${f}`).sort()
+}
+
+const read = (root, path) => readFileSync(join(root, path), 'utf8')
+
+/** Every check of the graph and its budgets. Returns errors and a report; never throws on content. */
+export function checkProcess(root) {
+  const errors = []
+  const report = []
+  let p
+  try {
+    p = loadProcess(root)
+  } catch (e) {
+    return { errors: [e.message], report }
+  }
+
+  const nodeIds = new Set(p.nodes.map((n) => n.id))
+  const loopIds = new Set(p.loops.map((l) => l.id))
+  const scripts = new Map(p.scripts.map((s) => [s.name, s]))
+
+  // Graph shape
+  const seen = new Set()
+  for (const n of p.nodes) {
+    if (seen.has(n.id)) errors.push(`node ${n.id}: the id is used twice`)
+    seen.add(n.id)
+    if (!existsSync(join(root, repoPath(n.file)))) errors.push(`node ${n.id}: file ${repoPath(n.file)} is missing`)
+    for (const g of n.guards) {
+      if (g.kind === 'script' && !g.script) errors.push(`node ${n.id}: script guard "${g.text}" names no script`)
+      if (g.script && !scripts.has(g.script)) errors.push(`node ${n.id}: guard names unknown script ${g.script}`)
+    }
+  }
+  const usedLoops = new Set()
+  for (const [from, to, , loop] of p.edges) {
+    for (const end of [from, to]) if (end !== '*' && !nodeIds.has(end)) errors.push(`edge ${from} -> ${to}: unknown node ${end}`)
+    if (loop) {
+      if (!loopIds.has(loop)) errors.push(`edge ${from} -> ${to}: unknown loop ${loop}`)
+      usedLoops.add(loop)
+    }
+  }
+  for (const l of p.loops) if (!usedLoops.has(l.id)) errors.push(`loop ${l.id}: no edge belongs to it`)
+  for (const s of p.scripts) {
+    if (s.state === 'built' && (!s.file || !existsSync(join(root, s.file)))) errors.push(`script ${s.name}: built, but its file is missing`)
+  }
+
+  // Instruction budget: files
+  const { files, read_set } = p.budgets.instructions
+  const capOf = new Map()
+  for (const [pattern, cap] of Object.entries(files)) {
+    for (const path of expand(root, pattern)) {
+      capOf.set(path, cap)
+      const n = words(read(root, path))
+      if (n > cap) errors.push(`instructions: ${path} has ${n} words, over its cap of ${cap}`)
+    }
+  }
+
+  // Instruction budget: read sets
+  for (const [role, def] of Object.entries(p.roles)) {
+    let total = 0
+    for (const f of def.reads) {
+      const path = repoPath(f)
+      if (!existsSync(join(root, path))) {
+        errors.push(`role ${role}: reads missing file ${path}`)
+        continue
+      }
+      total += words(read(root, path))
+    }
+    const cap = read_set[role] ?? read_set.default
+    report.push(`read set ${role}: ${total} of ${cap} words`)
+    if (total > cap) errors.push(`instructions: role ${role} reads ${total} words, over its cap of ${cap}`)
+  }
+
+  // Learning budget: rule ids
+  const learn = p.budgets.learnings
+  const ruleFiles = [...new Set([...expand(root, 'nodes/*.md'), ...expand(root, '*.md')])]
+  const owner = new Map()
+  let total = 0
+  for (const path of ruleFiles) {
+    const ids = ruleIds(read(root, path))
+    total += ids.length
+    if (path.startsWith(`${PROCESS_DIR}/nodes/`) && ids.length > learn.rules_per_node) {
+      errors.push(`learnings: ${path} has ${ids.length} rules, over ${learn.rules_per_node}`)
+    }
+    for (const id of ids) {
+      if (owner.has(id)) errors.push(`learnings: rule ${id} is in ${owner.get(id)} and ${path}`)
+      owner.set(id, path)
+    }
+  }
+  report.push(`rules: ${total} of ${learn.rules_total}`)
+  if (total > learn.rules_total) errors.push(`learnings: ${total} rules, over ${learn.rules_total}`)
+
+  // Preference patterns
+  const prefs = 'docs/user-preferences.md'
+  if (existsSync(join(root, prefs))) {
+    const patterns = [...read(root, prefs).matchAll(/^\d+\. /gm)].length
+    report.push(`preference patterns: ${patterns} of ${learn.preference_patterns}`)
+    if (patterns > learn.preference_patterns) errors.push(`learnings: ${patterns} preference patterns, over ${learn.preference_patterns}`)
+  }
+
+  // Changelog
+  const log = `${PROCESS_DIR}/CHANGELOG.md`
+  if (!existsSync(join(root, log)) || !read(root, log).includes(`## ${p.version}`)) {
+    errors.push(`CHANGELOG.md has no entry for version ${p.version}`)
+  }
+
+  const built = p.scripts.filter((s) => s.state === 'built').length
+  report.push(`scripts: ${built} built, ${p.scripts.length - built} planned`)
+  return { errors, report }
+}
+
+/** The repository root: two folders above this file. */
+export const repoRoot = () => join(dirname(fileURLToPath(import.meta.url)), '..', '..')

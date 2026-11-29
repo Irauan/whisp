@@ -1,0 +1,65 @@
+{"date":"2026-11-26","question":"Builder model","answer":"Sonnet 5.5, checks on Opus 5.5","reason":"Cost, with an advisor for the builder"}
+{"date":"2026-11-26","question":"Known violations in a listed file","answer":"Add a count","reason":"A new violation must not pass"}
+{"date":"2026-11-26","question":"Lock check can edit itself","answer":"Run the base copy, guard the paths","reason":"Close the gap"}
+{"date":"2026-11-26","question":"Strict check policy","answer":"Keep strict","reason":"Safe merges"}
+{"date":"2026-11-27","question":"Database check on the provider kind","answer":"Drop it, validate in code","reason":"No table rebuild for a new provider"}
+{"date":"2026-11-27","question":"Claude settings edit for a used account","answer":"Snapshot at the first start, lock the folder once used","reason":"A resume must not fail"}
+{"date":"2026-11-27","question":"Proxy variables in the agent environment","answer":"Keep them","reason":"Claude needs the proxy"}
+{"date":"2026-11-27","question":"Transcript storage","answer":"SQLite entries","reason":"One store"}
+{"date":"2026-11-27","question":"Decision 0011","answer":"Subscription only","reason":"Personal use"}
+{"date":"2026-11-27","question":"Trust for a plain folder with hooks or MCP servers","answer":"Ask","reason":"Security"}
+{"date":"2026-11-27","question":"Scope of trust answers","answer":"Per profile","reason":"Profiles separate identities"}
+{"date":"2026-11-27","question":"Story specs","answer":"A spec and mockups per story, reviewed at the start of the milestone","reason":"Less attention during the execution"}
+{"date":"2026-11-27","question":"Hard-to-revert choices","answer":"Always go to the user","reason":"They shape the architecture"}
+{"date":"2026-11-27","question":"Process for S5, S8 and S9","answer":"Specs, mockups and design review for these three. S6 and S7 finish on the old path","reason":"The specs came late in the milestone"}
+{"date":"2026-11-27","question":"Trust for `.claude/settings*.json` and `.mcp.json`","answer":"Ask for any of them","reason":"Security"}
+{"date":"2026-11-27","question":"Workspace directory of two profiles","answer":"The most specific directory wins","reason":"Separate identities"}
+{"date":"2026-11-27","question":"Session header","answer":"Title and \"Delete session\" only. An editable title comes later","reason":"A clean frame"}
+{"date":"2026-11-27","question":"Composer","answer":"Like the GitHub app: 2 to 8 lines, controls inside the box, \"+\" disabled, no mic","reason":"Slim, familiar"}
+{"date":"2026-11-27","question":"Model button","answer":"Works in a draft, disabled after the first message","reason":"The agent fixes the model at the start"}
+{"date":"2026-11-27","question":"Transcript scroll","answer":"Follow new entries only at the bottom","reason":"Keep the reading position"}
+{"date":"2026-11-27","question":"Failed turn","answer":"One muted line with a \"Show log\" fold-out","reason":"A clean transcript"}
+{"date":"2026-11-27","question":"Place of cards","answer":"Inline in the transcript, where Claude asked. Not in the dock","reason":"Like Claude Code"}
+{"date":"2026-11-27","question":"Recommended option","answer":"First and primary. On a safety ask, the refuse group is recommended","reason":"Safe default"}
+{"date":"2026-11-27","question":"Decision cards","answer":"Context secondary, question primary. Split buttons group options of one meaning","reason":"Few buttons"}
+{"date":"2026-11-27","question":"Button size","answer":"Content width on one line, else full width stacked","reason":"Clean layout"}
+{"date":"2026-11-27","question":"AskUserQuestion","answer":"Radio rows for one choice, check rows for many, each with an explanation. Nothing preselected","reason":"Like Claude desktop"}
+{"date":"2026-11-27","question":"Closed cards","answer":"Stay in the transcript: question secondary, answer or reason primary. No disabled buttons","reason":"A record of each answer"}
+{"date":"2026-11-27","question":"Saved entry `answers`","answer":"`card` and `outcome` (submitted, skipped, stopped, withdrawn, exited, quit, open, interrupted). Saved at open, replaced at close","reason":"A crash leaves a true record"}
+{"date":"2026-11-27","question":"\"Always\" options","answer":"Show them, with the labels of Claude","reason":"Follow Claude"}
+{"date":"2026-11-27","question":"MCP form answers","answer":"Save \"Answered\", not the typed text","reason":"Privacy"}
+{"date":"2026-11-27","question":"Plan exit and live mode","answer":"Show and save the new mode. Never save \"Approve all\"","reason":"The saved mode stays true"}
+{"date":"2026-11-27","question":"Refusal fallback","answer":"\"Keep the refusal\" is primary. A retry saves the new model","reason":"Safe default"}
+{"date":"2026-11-27","question":"Auto fallback","answer":"Keep Auto saved","reason":"The user chose Auto"}
+{"date":"2026-11-27","question":"Trust dialog","answer":"Show the repository root path, warn when it holds the workspace directory. Modal in m1","reason":"Security"}
+{"date":"2026-11-27","question":"S9 choices","answer":"`started_by` in migration 004, constant times, background shells not counted, A21 as a slice test, the child-process fix","reason":"The recommendations"}
+{"date":"2026-11-27","question":"Run cap of m1","answer":"62, then 75","reason":"The specs added work"}
+{"date":"2026-11-28","question":"S10 and S11 after the hand test","answer":"\"add it to M1 as S10\"; \"Add S11 to M1 and raise the cap to 80\"; \"Raise to 86\"","reason":"The user adds UI work found in a hand test to the open milestone, and raises the cap for it"}
+{"date":"2026-11-27","question":"Commits when 1Password cannot approve","answer":"Commit through `gh` with the Irauan account; GitHub signs","reason":"Work continues away from the PC"}
+{"date":"2026-11-27","question":"Line above the dock","answer":"No line between the transcript and the composer area; the header line stays","reason":"A clean frame"}
+{"date":"2026-11-27","question":"Cost of ending child processes (S9)","answer":"Accept about 0.9 s per close for m1; a faster design later","reason":"Correct first"}
+{"date":"2026-11-27","question":"Failed list of child processes","answer":"Force-kill the agent tree instead of a normal close","reason":"Close the security gap"}
+{"date":"2026-11-27","question":"Merge of main into the milestone","answer":"The coordinator merges the sync PR","reason":"Keep the milestone current"}
+{"date":"2026-11-27","question":"Acceptance runs of a story","answer":"Only the scenarios it touches; the full suite at milestone validation","reason":"Faster stories"}
+{"date":"2026-11-27","question":"Acceptance test windows","answer":"Hide them","reason":"No flashing, no stolen focus"}
+{"date":"2026-11-28","question":"M2 source of the command list","answer":"The agent over ACP only","reason":"One source of truth"}
+{"date":"2026-11-28","question":"When the agent starts","answer":"When a session opens, not on `/`","reason":"The agent is ready for the first message too"}
+{"date":"2026-11-28","question":"Draft agent on the New session page","answer":"On intent, never at launch","reason":"No process or trust dialog at each launch"}
+{"date":"2026-11-28","question":"A failed start on open","answer":"A notice in the transcript","reason":"Say why (pattern 13)"}
+{"date":"2026-11-28","question":"`/remote-control` in the menu","answer":"Hide it","reason":"Security"}
+{"date":"2026-11-28","question":"`#` menu","answer":"None until issues and pull requests are a feature","reason":"Only `/` and `@` menus now"}
+{"date":"2026-11-28","question":"M2 start","answer":"Now, from `milestone/m1-chat`","reason":"Speed"}
+{"date":"2026-11-28","question":"A file picked with `@`","answer":"An inline link in the text, like the Copilot app, not a chip","reason":"Follow the Copilot app (pattern 10)"}
+{"date":"2026-11-28","question":"A command picked with `/`","answer":"A tag at the start of the text; the message text follows it","reason":"Follow the Copilot app (pattern 10)"}
+{"date":"2026-11-28","question":"M3 scope of the usage menu","answer":"Context use, plan rows, tokens, context details that expand, and Compact conversation","reason":"Like Copilot and Claude"}
+{"date":"2026-11-28","question":"M3 start","answer":"After M2 S1 merges, from `milestone/m2-slash-menu`","reason":"M3 builds on the new editor"}
+{"date":"2026-11-28","question":"Effort menu","answer":"In M3, like Claude Code. \"Medium\" tagged \"Recommended\" for every model","reason":"Claude recommends Medium for all"}
+{"date":"2026-11-28","question":"Model and effort in a running session","answer":"Change at any time; replaces \"disabled after the first message\"","reason":"Claude can change them any time"}
+{"date":"2026-11-28","question":"Model \"Default\"","answer":"Remove it. An old `default` session saves the model Claude reports at its next start","reason":"It is not a real model"}
+{"date":"2026-11-28","question":"Ultracode and Fast mode","answer":"Not now","reason":"Keep M3 small"}
+{"date":"2026-11-28","question":"Dock spinner","answer":"The `thinking-orbs` orb, following the agent activity","reason":"A livelier status"}
+{"date":"2026-11-28","question":"Composer focus","answer":"A `border-beam` around the composer, colorful set, one lap per focus","reason":"No custom color; a calm effect"}
+{"date":"2026-11-28","question":"Hidden usage and context reports","answer":"Aether sends each title back to Claude (`session/set_title`), so a report never renames a session","reason":"The only sure lock"}
+{"date":"2026-11-28","question":"Locked m1 tests for M3 S5","answer":"Approved, as listed in the S5 spec","reason":"The model can change at any time"}
+{"date":"2026-11-28","question":"Design review runs of M3","answer":"5 runs; budget 47 agent runs","reason":"Stop rule 1 hits on the title item"}
+{"date":"2026-11-28","question":"M3 open choices","answer":"The recommended options; accepted gap 11b (a raw first prompt stays as the title)","reason":"The recommendations"}
