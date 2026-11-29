@@ -1,8 +1,8 @@
 // process:ledger records agent runs and enforces the loop caps of docs/process/process.json.
 //
-//   add    --ledger <file> --node <id> [--story <id>] [--loop <X> --verdict PASS|FAIL]
+//   add    --ledger <file> --node <id> [--story <id>] [--loop <X> --verdict PASS|FAIL] [--tokens <n>]
 //          [--findings a,b] [--model m] [--effort e] [--reason text]
-//   resume --ledger <file> --loop <X> [--story <id>] --cap <n> --reason <text>
+//   resume --ledger <file> --loop <X> [--story <id>] --cap <n> [--token-cap <n>] --reason <text>
 //   status --ledger <file>
 //
 // An iteration is one FAIL verdict in a loop, counted per story ('-' when the loop is not
@@ -26,7 +26,7 @@ export function loopStatus(graph, entries) {
     const k = key(loop, story)
     if (!state.has(k)) {
       const l = loops.get(loop)
-      state.set(k, { loop, story: story ?? '-', iterations: 0, cap: l.cap, sameCap: l.same_item_cap ?? Infinity, resumes: 0, findings: new Map() })
+      state.set(k, { loop, story: story ?? '-', iterations: 0, cap: l.cap, tokens: 0, tokenCap: l.token_cap ?? null, sameCap: l.same_item_cap ?? Infinity, resumes: 0, findings: new Map() })
     }
     return state.get(k)
   }
@@ -36,9 +36,11 @@ export function loopStatus(graph, entries) {
     if (e.kind === 'resume') {
       s.resumes += 1
       s.cap = e.cap
+      if (e.token_cap) s.tokenCap = e.token_cap
       s.findings.clear()
       continue
     }
+    s.tokens += Number(e.tokens) || 0
     if (e.verdict !== 'FAIL') continue
     s.iterations += 1
     for (const f of e.findings ?? []) s.findings.set(f, (s.findings.get(f) ?? 0) + 1)
@@ -46,7 +48,8 @@ export function loopStatus(graph, entries) {
   const out = [...state.values()].map((s) => {
     const repeated = [...s.findings].filter(([, n]) => n >= s.sameCap).map(([f]) => f)
     const atCap = s.iterations >= s.cap
-    return { ...s, findings: Object.fromEntries(s.findings), repeated, atCap, stop: atCap || repeated.length > 0 }
+    const overTokens = s.tokenCap !== null && s.tokens >= s.tokenCap
+    return { ...s, findings: Object.fromEntries(s.findings), repeated, atCap, overTokens, stop: atCap || overTokens || repeated.length > 0 }
   })
   return out
 }
@@ -66,8 +69,8 @@ const fail = (msg) => {
 
 function print(rows) {
   for (const r of rows) {
-    const flag = r.stop ? (r.atCap ? '  STOP: cap reached' : `  STOP: repeated ${r.repeated.join(', ')}`) : ''
-    console.log(`loop ${r.loop} story ${r.story}: ${r.iterations} of ${r.cap}${r.resumes ? `, ${r.resumes} resume` : ''}${flag}`)
+    const flag = r.stop ? (r.atCap ? '  STOP: cap reached' : r.overTokens ? '  STOP: token cap reached' : `  STOP: repeated ${r.repeated.join(', ')}`) : ''
+    console.log(`loop ${r.loop} story ${r.story}: ${r.iterations} of ${r.cap}, ${r.tokens} tokens${r.tokenCap !== null ? ` of ${r.tokenCap}` : ''}${r.resumes ? `, ${r.resumes} resume` : ''}${flag}`)
   }
 }
 
@@ -97,6 +100,7 @@ export function main(argv, root = repoRoot()) {
       ...(o.story ? { story: o.story } : {}),
       ...(o.loop ? { loop: o.loop, verdict: o.verdict } : {}),
       ...(o.findings ? { findings: String(o.findings).split(',').map((s) => s.trim()).filter(Boolean) } : {}),
+      ...(o.tokens !== undefined && o.tokens !== true ? { tokens: Number(o.tokens) } : {}),
       ...(o.model ? { model: o.model } : {}),
       ...(o.effort ? { effort: o.effort } : {}),
       ...(o.reason ? { reason: o.reason } : {})
@@ -116,13 +120,15 @@ export function main(argv, root = repoRoot()) {
     if (!o.reason || o.reason === true) fail('--reason <text> is required')
     const row = loopStatus(graph, entries).find((r) => r.loop === o.loop && r.story === (o.story ?? '-'))
     if (!row?.stop) fail(`loop ${o.loop} story ${o.story ?? '-'} is not stopped`)
-    if (cap <= row.iterations) fail(`the new cap must be above ${row.iterations}`)
+    if (cap <= row.iterations && !row.overTokens) fail(`the new cap must be above ${row.iterations}`)
     const breaker = graph.loops.find((l) => l.id === 'H')?.cap ?? 1
     if (row.resumes >= breaker) {
       console.error(`ledger: loop ${o.loop} story ${row.story} was resumed ${row.resumes} time(s). Return to the brief`)
       return 4
     }
-    const entry = { kind: 'resume', node: 'stopped', loop: o.loop, ...(o.story ? { story: o.story } : {}), cap, reason: o.reason }
+    const tokenCap = o['token-cap'] !== undefined ? Number(o['token-cap']) : null
+    if (row.overTokens && !(tokenCap > row.tokens)) fail(`the new --token-cap must be above ${row.tokens}`)
+    const entry = { kind: 'resume', node: 'stopped', loop: o.loop, ...(o.story ? { story: o.story } : {}), cap, ...(tokenCap ? { token_cap: tokenCap } : {}), reason: o.reason }
     appendFileSync(o.ledger, `${JSON.stringify(entry)}\n`)
     console.log(`ledger: loop ${o.loop} story ${row.story} resumed with cap ${cap}`)
     return 0

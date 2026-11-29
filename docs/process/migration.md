@@ -36,7 +36,7 @@ Each rule of the old process, and where it lives now. "Changed" and "dropped" ro
 | Locked tests | TEST-4 to TEST-6, BUILD-2 | Kept |
 | Stop rule 1: three failures of one item | BUD-5, loop `same_item_cap` | Changed: per loop |
 | Stop rule 2: three worse rounds | — | Dropped: no metric in m0 or m1. Loop caps replace it |
-| Stop rule 3: milestone budget | `budgets.md`, loop caps | Changed: loops only |
+| Stop rule 3: milestone budget | `budgets.md`, loop caps | Changed: loops only, with a token cap |
 | Late finds | REV-3 | Changed: finding ids track them |
 | Models section | `process.json` roles | Changed: models move into roles; `docs/models.md` keeps the reasons |
 | Gates list, CI fast and deterministic | `scripts.md` | Kept |
@@ -59,7 +59,7 @@ Each rule of the old process, and where it lives now. "Changed" and "dropped" ro
 
 | Old rule | New place | Status |
 |---|---|---|
-| builder.md: guard hook on locked paths | README open point 3 | Open |
+| builder.md: guard hook on locked paths | — | Dropped by the user on 2026-11-29: it never ran; CI and REV-5 cover it |
 | builder.md, reviewer.md, test-author.md: "Before S6", "S2 and S3" known violations | — | Dropped: m0 only |
 | builder.md: acceptance story scope, evidence last, no hand-written evidence | BUILD-4 | Kept |
 | builder.md: dispute path with trailer | BUILD-2, TEST-5 | Kept |
@@ -104,8 +104,8 @@ Steps for each milestone:
 
 1. Sync `main` into the milestone branch (`milestone-sync`). This brings `docs/process/`, the scripts and the role files.
 2. Add the first line `State: <state>` to `plan.md`.
-3. Add the brief sections "Carried over", "Tool probes" and "Forecast". A section with nothing to say states that the milestone started before 2.0.
-4. Replace "Budget" with "Forecast". Old run caps no longer stop work. The loop caps do.
+3. Add the brief sections "Carried over" and "Tool probes". Take the backlog items the milestone handles. A section with nothing to say states that the milestone started before 2.0.
+4. Remove "Budget". Old run caps no longer stop work; the loop caps do. A milestone not yet past its design review gets the forecast there.
 5. Start `docs/milestones/<id>/ledger.jsonl` empty. Past runs stay in the plan. Loop caps count from the migration on.
 6. Map each open todo line of the plan to its node.
 7. Run `spec:lint` on specs not yet built. Add the sections "Checks" and "Areas and needs" where they are missing.

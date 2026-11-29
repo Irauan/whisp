@@ -8,8 +8,10 @@ Status: draft. `brief:lint` checks the sections below. A section that does not a
 
 ## Carried over
 
-| Item | Source | Decision | Reason |
-|---|---|---|---|
+Backlog items this milestone took (`npm run backlog -- take`), by id.
+
+| Item | What this milestone does with it |
+|---|---|
 
 ## User experience
 
@@ -47,6 +49,3 @@ Direction and rejected alternatives.
 
 Each with the user's reason.
 
-## Forecast
-
-The output of `process:estimate`. It informs; loop caps in `process.json` limit the work.

@@ -4,16 +4,15 @@
 //
 // - Every section of the template is present and not empty.
 // - Each acceptance check has a unique id.
-// - Each carried-over item has a decision: in scope, next milestone, or dropped with a reason.
+// - Each carried-over item is a backlog item taken by this milestone, and each item it took is listed.
 // - Each tool probe has a result.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { repoRoot } from './lib.mjs'
+import { readBacklog } from './backlog.mjs'
 import { headings, isEmpty, isMain, options, sections, table } from './md.mjs'
 
-const DECISIONS = /^(in scope|next milestone|dropped)/i
-
-export function lintBrief(text, template) {
+export function lintBrief(text, template, { backlog = null, milestone = null } = {}) {
   const errors = []
   const s = sections(text)
   for (const h of headings(template)) {
@@ -24,10 +23,21 @@ export function lintBrief(text, template) {
   const ids = checks.map((r) => r.ID).filter(Boolean)
   if (s.has('Acceptance checks') && ids.length === 0) errors.push('"Acceptance checks" has no check with an ID')
   for (const id of ids.filter((x, i) => ids.indexOf(x) !== i)) errors.push(`check id ${id} is used twice`)
-  for (const r of table(s.get('Carried over') ?? '')) {
-    const item = r.Item || '(no item)'
-    if (!DECISIONS.test(r.Decision ?? '')) errors.push(`carried over "${item}": decision must be in scope, next milestone or dropped`)
-    else if (/^dropped/i.test(r.Decision) && !r.Reason) errors.push(`carried over "${item}": a dropped item needs the user's reason`)
+  const carried = table(s.get('Carried over') ?? '').map((r) => r.Item).filter(Boolean)
+  for (const item of carried) {
+    if (!/^B-\d+$/.test(item)) errors.push(`carried over "${item}": name a backlog id such as B-3`)
+    else if (backlog) {
+      const b = backlog.find((x) => x.id === item)
+      if (!b) errors.push(`carried over ${item}: not in the backlog`)
+      else if (b.status !== 'taken' || (milestone && b.milestone !== milestone)) {
+        errors.push(`carried over ${item}: take it first (npm run backlog -- take ${item} --milestone ${milestone ?? '<id>'})`)
+      }
+    }
+  }
+  if (backlog && milestone) {
+    for (const b of backlog.filter((x) => x.status === 'taken' && x.milestone === milestone)) {
+      if (!carried.includes(b.id)) errors.push(`backlog ${b.id} is taken by ${milestone} but not in "Carried over"`)
+    }
   }
   for (const r of table(s.get('Tool probes') ?? '')) {
     if (!r.Result) errors.push(`tool probe "${r.Assumption || '?'}" has no result`)
@@ -44,7 +54,8 @@ export function main(argv) {
     return 1
   }
   const template = readFileSync(join(root, 'docs/process/templates/brief.md'), 'utf8')
-  const { errors, ids } = lintBrief(readFileSync(file, 'utf8'), template)
+  const milestone = file.replaceAll('\\', '/').split('/').slice(-2, -1)[0] ?? null
+  const { errors, ids } = lintBrief(readFileSync(file, 'utf8'), template, { backlog: readBacklog(root), milestone })
   if (errors.length) {
     for (const e of errors) console.error(`brief:lint: ${e}`)
     return 1

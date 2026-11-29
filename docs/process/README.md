@@ -43,9 +43,10 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 These are the user's to decide.
 
 1. A GitHub account for the agents, and with it the commit path (decision 0018).
-2. When the coordinator may build a story, and which roles stay separate then.
-3. The builder guard hook: prove it once, or remove it.
-4. A cost limit in tokens or money, next to the loop caps.
-5. Who writes the ledger. The reviewer cannot write files, the coordinator does not hold the story branch, and loops A, D and E are not per story.
+2. The token cap of each loop. It needs a probe: does a run report its tokens?
+3. Where the ledger lives until the milestone closes.
+4. Whether the coordinator session stays. Today it dispatches, merges and writes the ledger.
+
+Decided on 2026-11-29: the coordinator never builds; the builder guard hook is removed; the loop caps hold.
 
 A node file shows its contract (inputs, outputs, guards) in a block that `process:render` copies from `process.json`. Edit the JSON, not the block.

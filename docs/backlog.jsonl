@@ -1,0 +1,9 @@
+{"id":"B-1","status":"open","text":"The migrations unit test can time out on a loaded CI runner (5 s limit).","source":"m1-chat retrospective F1"}
+{"id":"B-2","status":"open","text":"Copy the advisor decisions of S1 to S4, S6, S7, S10, S11 and PR #53 into decisions-to-review.md.","source":"m1-chat retrospective F2"}
+{"id":"B-3","status":"open","text":"An acceptance test that starts a session from the + of a group, from start to end.","source":"m1-chat retrospective F4"}
+{"id":"B-4","status":"open","text":"Folder rows whose paths differ only in letter case stay two groups. A migration can join them.","source":"m1-chat retrospective N3"}
+{"id":"B-5","status":"open","text":"Every sessions.changed event renders App again, also for streamed text.","source":"m1-chat retrospective S11 L3"}
+{"id":"B-6","status":"open","text":"Parallel shell asks come one after another live; the Auto fallback notice cannot show live with today's models.","source":"m1-chat validation G-L1, N1"}
+{"id":"B-7","status":"open","text":"isExistingFolder calls statSync on a UNC path before the gate.","source":"m1-chat late finds"}
+{"id":"B-8","status":"open","text":"A trailing dot or space in a folder segment is not handled.","source":"m1-chat late finds"}
+{"id":"B-9","status":"open","text":"S4 saves streamed text only at the end of a turn.","source":"m1-chat late finds"}

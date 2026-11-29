@@ -121,22 +121,23 @@
       "runs": 0,
       "inputs": [
         "origin/main",
-        "last retrospective.md and validation",
-        "ledgers of past milestones",
+        "docs/backlog.jsonl",
+        "open decisions",
+        "milestone ledgers",
         "open milestone branches"
       ],
       "outputs": [
-        "brief.md sections 'carried over' and 'tool probes'",
-        "budget forecast"
+        "brief.md sections \"Carried over\" and \"Tool probes\"",
+        "backlog items taken by this milestone"
       ],
       "guards": [
         {
-          "text": "Working branch head equals its origin head",
+          "text": "The branch contains the latest origin/main",
           "kind": "script",
           "script": "process:intake"
         },
         {
-          "text": "Each carried-over item has a decision",
+          "text": "Each carried-over item is a backlog item taken by this milestone",
           "kind": "script",
           "script": "brief:lint"
         },
@@ -144,6 +145,11 @@
           "text": "Each tool assumption has a probe result",
           "kind": "script",
           "script": "brief:lint"
+        },
+        {
+          "text": "The backlog is valid",
+          "kind": "script",
+          "script": "backlog"
         }
       ]
     },
@@ -245,7 +251,8 @@
       ],
       "outputs": [
         "review verdict file",
-        "hot items for the user"
+        "hot items for the user",
+        "forecast from process:estimate"
       ],
       "guards": [
         {
@@ -453,7 +460,8 @@
         "acceptance packet"
       ],
       "outputs": [
-        "accept, accept with deviations, or reject"
+        "accept, accept with deviations, or reject",
+        "accepted deviations as backlog items"
       ],
       "guards": [
         {
@@ -476,7 +484,7 @@
       "outputs": [
         "retrospective.md",
         "proposed rules",
-        "follow-ups for the next intake"
+        "follow-ups as backlog items"
       ],
       "guards": [
         {
@@ -781,7 +789,8 @@
       "cap": 2,
       "same_item_cap": 2,
       "on_cap": "stopped",
-      "data": "m3: 5 FAIL runs. m1b: 1 FAIL."
+      "data": "m3: 5 FAIL runs. m1b: 1 FAIL.",
+      "token_cap": null
     },
     {
       "id": "B",
@@ -791,7 +800,8 @@
       "cap": 1,
       "same_item_cap": 1,
       "on_cap": "waiting",
-      "data": "0 disputes in m0 and m1."
+      "data": "0 disputes in m0 and m1.",
+      "token_cap": null
     },
     {
       "id": "C",
@@ -801,7 +811,8 @@
       "cap": 3,
       "same_item_cap": 2,
       "on_cap": "stopped",
-      "data": "m0: 9 FAIL over 8 stories, max 3 (S5). m1: max 3 (S4, S9)."
+      "data": "m0: 9 FAIL over 8 stories, max 3 (S5). m1: max 3 (S4, S9).",
+      "token_cap": null
     },
     {
       "id": "D",
@@ -810,7 +821,8 @@
       "iteration": "one hand-test session",
       "cap": 1,
       "on_cap": "validation",
-      "data": "m1: 4 changes, 2 new stories added to the milestone."
+      "data": "m1: 4 changes, 2 new stories added to the milestone.",
+      "token_cap": null
     },
     {
       "id": "E",
@@ -820,7 +832,8 @@
       "cap": 2,
       "same_item_cap": 2,
       "on_cap": "stopped",
-      "data": "m1: 2 validation rounds."
+      "data": "m1: 2 validation rounds.",
+      "token_cap": null
     },
     {
       "id": "F",
@@ -829,7 +842,8 @@
       "iteration": "one rejection",
       "cap": 2,
       "on_cap": "brief",
-      "data": "0 rejections."
+      "data": "0 rejections.",
+      "token_cap": null
     },
     {
       "id": "G",
@@ -839,7 +853,8 @@
       "cap": 3,
       "unit": "new text rules per milestone",
       "on_cap": "next milestone",
-      "data": "m0 proposed 4 rules; several rules came from one case."
+      "data": "m0 proposed 4 rules; several rules came from one case.",
+      "token_cap": null
     },
     {
       "id": "H",
@@ -849,7 +864,8 @@
       "cap": 1,
       "unit": "resumes per loop per story",
       "on_cap": "brief",
-      "data": "7 budget raises in m0, m1 and m1b."
+      "data": "7 budget raises in m0, m1 and m1b.",
+      "token_cap": null
     },
     {
       "id": "I",
@@ -859,7 +875,8 @@
       "cap": 3,
       "unit": "stories building at once",
       "on_cap": "wait for a merge",
-      "data": "m1: 6 rebuilds from stacked branches."
+      "data": "m1: 6 rebuilds from stacked branches.",
+      "token_cap": null
     },
     {
       "id": "W",
@@ -869,12 +886,13 @@
       "cap": 1,
       "unit": "questions per batch: all open questions go together",
       "on_cap": "park the story",
-      "data": "Prompts moved to gh to avoid waits."
+      "data": "Prompts moved to gh to avoid waits.",
+      "token_cap": null
     }
   ],
   "budgets": {
-    "loops": "Each loop has a cap in 'loops'. Linear and per-story nodes have fixed runs and no budget.",
-    "forecast": "process:estimate gives runs = sum of node runs per story + design review + validation + the mean loop iterations of past ledgers. It informs; it does not stop.",
+    "loops": "Each loop has an iteration cap and a token cap in \"loops\". Linear and per-story nodes have fixed runs and no budget. A token cap of null is not set yet.",
+    "forecast": "process:estimate runs at the design review, when the stories are known. It informs; it does not stop.",
     "instructions": {
       "unit": "words",
       "files": {
@@ -976,6 +994,12 @@
       "file": "scripts/process/milestones.mjs"
     },
     {
+      "name": "backlog",
+      "state": "built",
+      "file": "scripts/process/backlog.mjs",
+      "does": "List, add, take, drop and close backlog items; check their fields."
+    },
+    {
       "name": "process:intake",
       "state": "built",
       "does": "Fetch; compare heads; list open milestones and their areas; extract open items from the last retrospective and validation; print the forecast.",
@@ -984,7 +1008,7 @@
     {
       "name": "process:estimate",
       "state": "built",
-      "does": "Forecast runs from plan.md and past ledgers.",
+      "does": "Forecast runs from the stories of plan.md and past ledgers. Runs at the design review.",
       "file": "scripts/process/estimate.mjs"
     },
     {

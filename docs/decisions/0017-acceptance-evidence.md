@@ -23,6 +23,7 @@ CI ran the acceptance tests on every push of a story PR. A run took 6 to 13 minu
 7. The job runs the base copies of the checker, the reporter, the scope script and the signers. So a PR cannot weaken the check that judges it. When the base has no checker, the job runs the tests of the PR, as before.
 8. A push and a manual run check no evidence. The PR checked the same code before the merge.
 9. The builder guard blocks `Edit` and `Write` on the evidence and on the files that write and check it.
+   - Replaced by the user on 2026-11-29: the guard hook never ran, so it is removed. The CI job and the reviewer (REV-5) protect these files.
 
 ## Consequences
 

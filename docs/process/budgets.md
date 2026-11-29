@@ -4,10 +4,10 @@
 
 A milestone budget over all work failed: the cap rose seven times in m0, m1 and m1b. Linear work costs a known number of runs. Only loops vary, so only loops get budgets.
 
-- BUD-1: Each loop in `process.json` has a verifier, an iteration and a cap.
+- BUD-1: Each loop in `process.json` has a verifier, an iteration, a cap, and a token cap.
 - BUD-2: An iteration is one failing verdict of the loop's verifier, as `process.json` defines it.
-- BUD-3: `process:ledger` records each run and counts the iterations per loop and per story.
-- BUD-4: At the cap, the story goes to `stopped`. The user resumes it with a new cap and a reason, or stops it.
+- BUD-3: `process:ledger` records each run with its tokens (`--tokens`). It sums iterations and tokens per loop and per story.
+- BUD-4: At either cap, the story goes to `stopped`. The user resumes it with a new cap and a reason, or stops it.
 - BUD-5: A finding id that fails twice in one loop goes to the advisor, then to `stopped` (`same_item_cap`).
 - BUD-6: The forecast from `process:estimate` informs the user at the brief. It never stops work.
 

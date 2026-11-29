@@ -1,6 +1,6 @@
 // Tests of the process scripts beyond check, ledger and estimate. Each test runs the pure core of
 // a script, or its main() with a fake git, gh or process runner, so no test touches GitHub.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,7 +18,11 @@ import { holder, parseWorktrees } from '../../scripts/process/worktree.mjs'
 // @ts-expect-error
 import { evaluate, stateOf } from '../../scripts/process/milestones.mjs'
 // @ts-expect-error
-import { carried } from '../../scripts/process/intake.mjs'
+import { openDecisions, stoppedLoops } from '../../scripts/process/intake.mjs'
+// @ts-expect-error
+import { checkBacklog, main as backlog, readBacklog } from '../../scripts/process/backlog.mjs'
+// @ts-expect-error
+import { loopStatus } from '../../scripts/process/ledger.mjs'
 // @ts-expect-error
 import { lintBrief } from '../../scripts/process/brief-lint.mjs'
 // @ts-expect-error
@@ -102,7 +106,7 @@ describe('merge:guard', () => {
     expect(mergeGuard(['--pr', '7', '--milestone', 'm9', '--root', root], fakeGh)).toBe(2)
     expect(calls.some((c) => c[1] === 'merge')).toBe(false)
     const dir = join(root, 'docs/milestones/m9/reviews')
-    require('node:fs').mkdirSync(dir, { recursive: true })
+    mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 's1.json'), JSON.stringify({ story: 's1', sha: SHA, verdict: 'PASS' }))
     expect(mergeGuard(['--pr', '7', '--milestone', 'm9', '--root', root], fakeGh)).toBe(0)
     expect(calls.at(-1)).toEqual(['pr', 'merge', '7', '--squash', '--match-head-commit', SHA])
@@ -163,8 +167,48 @@ describe('process:milestones', () => {
 })
 
 describe('process:intake', () => {
-  it('carries the follow-ups and open items of a retrospective', () => {
-    expect(carried('# R\n\n## Lessons\n\n- not this\n\n## Follow-ups\n\n- F1: a\n- F2: b\n\n## Open questions\n\n1. q\n')).toEqual(['F1: a', 'F2: b', 'q'])
+  it('lists the open decisions and the stopped loops', () => {
+    const root = tempDir()
+    mkdirSync(join(root, 'docs/decisions'), { recursive: true })
+    writeFileSync(join(root, 'docs/decisions/0001-a.md'), 'Date: 2026-01-01\nStatus: accepted\n')
+    writeFileSync(join(root, 'docs/decisions/0002-b.md'), 'Date: 2026-01-01\nStatus: open. The user decides.\n')
+    expect(openDecisions(root)).toEqual(['0002-b.md'])
+    mkdirSync(join(root, 'docs/milestones/m9'), { recursive: true })
+    const fails = Array.from({ length: 3 }, (_, i) => JSON.stringify({ run: i + 1, node: 'review', story: 's1', loop: 'C', verdict: 'FAIL' })).join('\n')
+    writeFileSync(join(root, 'docs/milestones/m9/ledger.jsonl'), `${fails}\n`)
+    expect(stoppedLoops(root, graph)).toEqual(['m9: loop C, story s1'])
+  })
+})
+
+describe('backlog', () => {
+  it('checks ids, statuses and the fields each status needs', () => {
+    expect(checkBacklog([
+      { id: 'B-1', status: 'open', text: 't', source: 's' },
+      { id: 'B-1', status: 'taken', text: 't', source: 's' },
+      { id: 'X', status: 'dropped', text: 't', source: 's' },
+      { id: 'B-3', status: 'done', text: '', source: 's' }
+    ])).toEqual([
+      'B-1: the id is used twice',
+      'B-1: a taken item needs a milestone',
+      'X: the id must be B-<n>',
+      "X: a dropped item needs the user's reason",
+      'B-3: no text',
+      'B-3: a done item needs the PR or commit'
+    ])
+  })
+
+  it('adds, takes and refuses to take an item twice', () => {
+    const root = tempDir()
+    mkdirSync(join(root, 'docs'), { recursive: true })
+    expect(backlog(['add', '--text', 'Fix x', '--source', 'retro'], root)).toBe(0)
+    expect(backlog(['add', '--text', 'Fix y', '--source', 'retro'], root)).toBe(0)
+    expect(backlog(['take', 'B-2', '--milestone', 'm9'], root)).toBe(0)
+    expect(backlog(['take', 'B-2', '--milestone', 'm8'], root)).toBe(1)
+    expect(backlog(['drop', 'B-1'], root)).toBe(1)
+    expect(readBacklog(root)).toEqual([
+      { id: 'B-1', status: 'open', text: 'Fix x', source: 'retro' },
+      { id: 'B-2', status: 'taken', text: 'Fix y', source: 'retro', milestone: 'm9' }
+    ])
   })
 })
 
@@ -173,20 +217,24 @@ const goodBrief = (extra = '') => {
   return t
     .replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
     .replace('| ID | Given | When | Then |\n|---|---|---|---|', '| ID | Given | When | Then |\n|---|---|---|---|\n| A1 | g | w | t |\n| A2 | g | w | t |')
-    .replace('| Item | Source | Decision | Reason |\n|---|---|---|---|', `| Item | Source | Decision | Reason |\n|---|---|---|---|\n${extra}`)
+    .replace('| Item | What this milestone does with it |\n|---|---|', `| Item | What this milestone does with it |\n|---|---|\n${extra}`)
 }
 
 describe('brief:lint', () => {
-  it('passes a filled brief', () => {
-    expect(lintBrief(goodBrief('| F1 | retro | next milestone | |'), template('brief.md'))).toEqual({ errors: [], ids: ['A1', 'A2'] })
+  const taken = [{ id: 'B-1', status: 'taken', milestone: 'm9', text: 't', source: 's' }, { id: 'B-2', status: 'open', text: 't', source: 's' }]
+
+  it('passes a filled brief whose carried items are taken by its milestone', () => {
+    expect(lintBrief(goodBrief('| B-1 | fixes it |'), template('brief.md'), { backlog: taken, milestone: 'm9' })).toEqual({ errors: [], ids: ['A1', 'A2'] })
   })
 
-  it('reports a missing section, a bad decision and a dropped item without a reason', () => {
-    const brief = goodBrief('| F1 | retro | maybe | |\n| F2 | retro | dropped | |').replace(/## Non-goals\n\nText.\n/, '')
-    expect(lintBrief(brief, template('brief.md')).errors).toEqual([
+  it('reports a missing section and carried items that are not taken backlog items', () => {
+    const brief = goodBrief('| F1 | x |\n| B-2 | y |\n| B-7 | z |').replace(/## Non-goals\n\nText.\n/, '')
+    expect(lintBrief(brief, template('brief.md'), { backlog: taken, milestone: 'm9' }).errors).toEqual([
       'missing section "Non-goals"',
-      'carried over "F1": decision must be in scope, next milestone or dropped',
-      'carried over "F2": a dropped item needs the user\'s reason'
+      'carried over "F1": name a backlog id such as B-3',
+      'carried over B-2: take it first (npm run backlog -- take B-2 --milestone m9)',
+      'carried over B-7: not in the backlog',
+      'backlog B-1 is taken by m9 but not in "Carried over"'
     ])
   })
 
@@ -240,6 +288,20 @@ describe('validation:lint', () => {
       'check A9 is not in the brief'
     ])
     expect(lintValidation(validation('| A1 | Pass | |\n| A2 | Pass | y |'), goodBrief(), template('validation.md')).errors).toEqual(['check A1: no evidence'])
+  })
+})
+
+describe('process:ledger tokens', () => {
+  it('stops a loop at its token cap, and a resume can raise it', () => {
+    const g = { loops: [{ id: 'C', cap: 3, token_cap: 1000 }] }
+    const runs = [
+      { run: 1, node: 'build', story: 's1', loop: 'C', verdict: 'PASS', tokens: 600 },
+      { run: 2, node: 'review', story: 's1', loop: 'C', verdict: 'FAIL', tokens: 500, findings: ['F1'] }
+    ]
+    const [r] = loopStatus(g, runs)
+    expect(r).toMatchObject({ iterations: 1, tokens: 1100, overTokens: true, stop: true })
+    const [after] = loopStatus(g, [...runs, { kind: 'resume', loop: 'C', story: 's1', cap: 3, token_cap: 5000 }])
+    expect(after).toMatchObject({ tokens: 1100, tokenCap: 5000, stop: false })
   })
 })
 
