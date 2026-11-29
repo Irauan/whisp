@@ -2,6 +2,17 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.1.0, 2026-11-29
+
+- A milestone is a feature: you specify its stories together and accept it in one release. Development sees only stories. User, 2026-11-29.
+- New nodes: prototype, backlog (the engine hub), regression. Removed: hand test (the prototype replaces it) and fix (defects become backlog stories).
+- engine:next picks the next ready story: priority, needs, no shared area. `engine.slots` (6) is one line in process.json. User, 2026-11-29.
+- Each milestone keeps its branch `milestone/<id>`; stories merge there; the user merges it to main. Milestone sync stays.
+- The backlog holds stories with states ready, building, review, done, released.
+- process:regression runs the full suite on a milestone branch and adds failures as stories.
+- process:map generates map.html from process.json and map.json; process:check fails when it is stale.
+- Removed seven rules a script or CLAUDE.md already enforces: BL-1, BL-4, MERGE-5, BUILD-6, BUILD-7, BUD-6, REG-3. The rule budget stays at 120.
+
 ## 2.0.0, 2026-11-28
 
 - The process becomes a graph: `process.json` with nodes, edges, loops, roles and budgets. One file per node.

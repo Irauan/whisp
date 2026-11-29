@@ -4,7 +4,11 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 
 | Script | Node | What it enforces |
 |---|---|---|
-| `process:check` | all | Graph shape, contract blocks, instruction and learning budgets |
+| `process:check` | all | Graph shape, contract blocks, map, backlog, instruction and learning budgets |
+| `process:map` | all | Generates `map.html` from `process.json` and `map.json` |
+| `backlog` | backlog | Items and stories with their states and priorities |
+| `engine:next` | backlog | The next story: priority, needs done, no shared area, a free slot |
+| `process:regression` | regression | Full suite on a milestone branch; failures become stories |
 | `process:render` | all | Copies each node's contract from `process.json` into its file |
 | `process:intake` | intake | Fresh checkout, milestone states, open items to carry over |
 | `process:milestones` | intake, merge | `State:` lines against `milestones.limits` |

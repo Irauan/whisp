@@ -1,4 +1,4 @@
-// worktree:check refuses a checkout of a branch that another worktree holds (MERGE-5).
+// worktree:check refuses a checkout of a branch that another worktree holds (CLAUDE.md).
 //
 //   worktree:check <branch>
 //

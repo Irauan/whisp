@@ -1,20 +1,20 @@
 # Milestones
 
-Many milestones can be specified at once. Few are built at once.
+A milestone is a feature. You specify its stories together and accept it in one release. Development sees only stories.
 
-The limits live in one place: `milestones.limits` in `process.json`. Change a limit there, on one line. A null limit means none.
-
-| State | Nodes | Limit |
+| State | What happens | Limit |
 |---|---|---|
-| specifying | intake, brief, design, design review | `limits.specifying` |
-| ready | approved, waits for a building slot; the user orders the queue | `limits.ready` |
-| building | stories: tests, build, review, merge | `limits.building` |
-| closing | hand test, fix, validation, acceptance, retrospective | `limits.closing` |
+| specifying | intake, brief, design, prototypes, design review | `limits.specifying` |
+| ready | its stories are ready in the backlog; none has started | `limits.ready` |
+| building | at least one of its stories builds | `limits.building` |
+| releasing | all its stories are done; release check and acceptance | `limits.releasing` |
 | done | merged to `main` | — |
 
+The limits live in `milestones.limits` in `process.json`. A null limit means none. The engine slots (`engine.slots`) limit the stories, across all milestones.
+
 - MS-1: The state of a milestone is the line `State: <state>` under the title of its `plan.md`. `process:milestones` reads it.
-- MS-2: A milestone enters `building` only while fewer milestones build than `limits.building` allows.
-- MS-3: A milestone leaves `building` when its last story merges. The next `ready` milestone may then start.
-- MS-4: A milestone in `ready` cuts its branch from `main` when it starts building, never earlier.
-- MS-5: A spec that depends on unbuilt work names that milestone. Its design review runs again if that work changes.
-- MS-6: The later milestone syncs from `main` after each merge to `main` (`milestone-sync`).
+- MS-2: A milestone branch `milestone/<id>` starts from `main` when its first story starts.
+- MS-3: Each story of the milestone merges into that branch.
+- MS-4: When every story is done, the milestone enters `releasing`: regression, release check, acceptance.
+- MS-5: After a merge to `main`, each open milestone branch syncs from `main` (`milestone-sync`).
+- MS-6: Keep a milestone small. Each open branch costs a sync after every release.

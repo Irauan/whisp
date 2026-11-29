@@ -17,7 +17,8 @@ const Node = z.object({
   id: z.string().regex(/^[a-z-]+$/),
   file: z.string(),
   owner: z.string(),
-  kind: z.enum(['linear', 'per-story', 'per-finding', 'lane', 'interrupt', 'breaker']),
+  kind: z.enum(['linear', 'per-story', 'per-finding', 'lane', 'interrupt', 'breaker', 'hub', 'auto']),
+  lane: z.enum(['milestone', 'engine', 'release']),
   runs: z.number().int().min(0),
   inputs: z.array(z.string()).min(1),
   outputs: z.array(z.string()).min(1),
@@ -60,6 +61,7 @@ export const ProcessSchema = z.object({
     }).passthrough()
   }).passthrough(),
   scripts: z.array(Script),
+  engine: z.object({ slots: z.number().int().positive() }).passthrough(),
   milestones: z.object({
     states: z.array(z.string()).min(2),
     limits: z.record(z.string(), z.number().int().positive().nullable()),

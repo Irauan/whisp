@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
-  "status": "active from the merge of this version to main. Each open milestone migrates (docs/process/migration.md, \"Open milestones\").",
+  "version": "2.1.0",
+  "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
       "script",
@@ -35,6 +35,7 @@
         "nodes/baseline.md",
         "nodes/brief.md",
         "nodes/design.md",
+        "nodes/prototype.md",
         "nodes/design-review.md"
       ]
     },
@@ -48,9 +49,9 @@
         "milestones.md",
         "budgets.md",
         "scripts.md",
+        "nodes/backlog.md",
         "nodes/merge.md",
-        "nodes/hand-test.md",
-        "nodes/fix.md",
+        "nodes/regression.md",
         "nodes/acceptance.md",
         "nodes/retrospective.md",
         "nodes/milestone-sync.md",
@@ -77,7 +78,8 @@
         "../../.claude/agents/builder.md",
         "README.md",
         "decisions.md",
-        "nodes/build.md"
+        "nodes/build.md",
+        "nodes/prototype.md"
       ]
     },
     "reviewer": {
@@ -151,7 +153,8 @@
           "kind": "script",
           "script": "backlog"
         }
-      ]
+      ],
+      "lane": "milestone"
     },
     {
       "id": "baseline",
@@ -178,7 +181,8 @@
           "text": "User approves",
           "kind": "human"
         }
-      ]
+      ],
+      "lane": "milestone"
     },
     {
       "id": "brief",
@@ -207,7 +211,8 @@
           "text": "User approves",
           "kind": "human"
         }
-      ]
+      ],
+      "lane": "milestone"
     },
     {
       "id": "design",
@@ -236,7 +241,34 @@
           "kind": "script",
           "script": "spec:lint"
         }
-      ]
+      ],
+      "lane": "milestone"
+    },
+    {
+      "id": "prototype",
+      "file": "nodes/prototype.md",
+      "owner": "builder",
+      "kind": "per-story",
+      "runs": 1,
+      "when": "the spec asks for a prototype",
+      "inputs": [
+        "story spec"
+      ],
+      "outputs": [
+        "proto/<milestone> branch with working screens on fake data"
+      ],
+      "guards": [
+        {
+          "text": "The prototype branch never merges",
+          "kind": "script",
+          "script": "merge:guard"
+        },
+        {
+          "text": "You try it and approve",
+          "kind": "human"
+        }
+      ],
+      "lane": "milestone"
     },
     {
       "id": "design-review",
@@ -252,7 +284,8 @@
       "outputs": [
         "review verdict file",
         "hot items for the user",
-        "forecast from process:estimate"
+        "forecast from process:estimate",
+        "each approved story in the backlog as ready, with a priority"
       ],
       "guards": [
         {
@@ -263,7 +296,38 @@
           "text": "User approves the hot items",
           "kind": "human"
         }
-      ]
+      ],
+      "lane": "milestone"
+    },
+    {
+      "id": "backlog",
+      "file": "nodes/backlog.md",
+      "owner": "coordinator",
+      "kind": "hub",
+      "runs": 0,
+      "inputs": [
+        "ready stories",
+        "regressions",
+        "failed checks",
+        "rejections",
+        "follow-ups"
+      ],
+      "outputs": [
+        "the next story to build"
+      ],
+      "guards": [
+        {
+          "text": "The backlog is valid",
+          "kind": "script",
+          "script": "backlog"
+        },
+        {
+          "text": "Next story: highest priority, needs done, no shared area, a free slot",
+          "kind": "script",
+          "script": "engine:next"
+        }
+      ],
+      "lane": "engine"
     },
     {
       "id": "tests",
@@ -295,7 +359,8 @@
           "text": "Each test fails for the expected reason",
           "kind": "judgment"
         }
-      ]
+      ],
+      "lane": "engine"
     },
     {
       "id": "build",
@@ -334,7 +399,8 @@
           "kind": "script",
           "script": "ci"
         }
-      ]
+      ],
+      "lane": "engine"
     },
     {
       "id": "review",
@@ -360,7 +426,8 @@
           "text": "No open serious finding",
           "kind": "judgment"
         }
-      ]
+      ],
+      "lane": "engine"
     },
     {
       "id": "merge",
@@ -369,11 +436,12 @@
       "kind": "per-story",
       "runs": 0,
       "inputs": [
-        "PASS verdict for the head SHA",
+        "PASS verdict for the head commit",
         "green CI"
       ],
       "outputs": [
-        "squash commit on milestone/<id>"
+        "squash commit on milestone/<id>",
+        "the story marked done in the backlog"
       ],
       "guards": [
         {
@@ -381,46 +449,29 @@
           "kind": "script",
           "script": "merge:guard"
         }
-      ]
+      ],
+      "lane": "engine"
     },
     {
-      "id": "hand-test",
-      "file": "nodes/hand-test.md",
-      "owner": "user",
-      "kind": "linear",
+      "id": "regression",
+      "file": "nodes/regression.md",
+      "owner": "coordinator",
+      "kind": "auto",
       "runs": 0,
       "inputs": [
-        "app on the milestone head with a test profile"
+        "milestone branch head"
       ],
       "outputs": [
-        "findings, each typed defect or wish"
+        "a backlog story for each regression"
       ],
       "guards": [
         {
-          "text": "User ends the hand test",
-          "kind": "human"
-        }
-      ]
-    },
-    {
-      "id": "fix",
-      "file": "nodes/fix.md",
-      "owner": "builder",
-      "kind": "per-finding",
-      "runs": 2,
-      "inputs": [
-        "one defect finding"
-      ],
-      "outputs": [
-        "failing test, then code, in a PR to milestone/<id>"
-      ],
-      "guards": [
-        {
-          "text": "Same guards as build and review",
+          "text": "The full suite passes on the milestone branch",
           "kind": "script",
-          "script": "merge:guard"
+          "script": "process:regression"
         }
-      ]
+      ],
+      "lane": "engine"
     },
     {
       "id": "validation",
@@ -429,7 +480,7 @@
       "kind": "linear",
       "runs": 1,
       "inputs": [
-        "milestone head",
+        "milestone branch head, all its stories done",
         "brief",
         "specs"
       ],
@@ -438,6 +489,11 @@
         "validation.md"
       ],
       "guards": [
+        {
+          "text": "Every story of the milestone is done",
+          "kind": "script",
+          "script": "backlog"
+        },
         {
           "text": "Each brief check has evidence",
           "kind": "script",
@@ -448,7 +504,8 @@
           "kind": "script",
           "script": "acceptance"
         }
-      ]
+      ],
+      "lane": "release"
     },
     {
       "id": "acceptance",
@@ -460,15 +517,16 @@
         "acceptance packet"
       ],
       "outputs": [
-        "accept, accept with deviations, or reject",
-        "accepted deviations as backlog items"
+        "accept and merge to main, or reject",
+        "rejections and accepted deviations as backlog items"
       ],
       "guards": [
         {
-          "text": "User decides",
+          "text": "You decide and you merge to main",
           "kind": "human"
         }
-      ]
+      ],
+      "lane": "release"
     },
     {
       "id": "retrospective",
@@ -496,7 +554,8 @@
           "text": "User approves each new rule",
           "kind": "human"
         }
-      ]
+      ],
+      "lane": "release"
     },
     {
       "id": "hotfix",
@@ -509,7 +568,7 @@
       ],
       "outputs": [
         "fix PR to main",
-        "sync to open milestones"
+        "sync to each open milestone branch"
       ],
       "guards": [
         {
@@ -521,7 +580,8 @@
           "text": "User merges to main",
           "kind": "human"
         }
-      ]
+      ],
+      "lane": "release"
     },
     {
       "id": "process-change",
@@ -546,7 +606,8 @@
           "text": "User merges",
           "kind": "human"
         }
-      ]
+      ],
+      "lane": "release"
     },
     {
       "id": "milestone-sync",
@@ -555,7 +616,7 @@
       "kind": "lane",
       "runs": 0,
       "inputs": [
-        "a merge to main while a milestone is open"
+        "a merge to main while milestone branches are open"
       ],
       "outputs": [
         "one sync commit on a branch from the target"
@@ -566,7 +627,8 @@
           "kind": "script",
           "script": "sync:check"
         }
-      ]
+      ],
+      "lane": "engine"
     },
     {
       "id": "waiting",
@@ -585,7 +647,8 @@
           "text": "Answer given",
           "kind": "human"
         }
-      ]
+      ],
+      "lane": "engine"
     },
     {
       "id": "stopped",
@@ -605,7 +668,8 @@
           "kind": "script",
           "script": "process:ledger"
         }
-      ]
+      ],
+      "lane": "engine"
     }
   ],
   "edges": [
@@ -631,9 +695,18 @@
     ],
     [
       "design",
+      "prototype",
+      "the flow needs working out"
+    ],
+    [
+      "prototype",
       "design-review",
-      "specs pass spec:lint",
-      "A"
+      "you approved it"
+    ],
+    [
+      "design",
+      "design-review",
+      "mockups for obvious flows"
     ],
     [
       "design-review",
@@ -643,13 +716,19 @@
     ],
     [
       "design-review",
-      "tests",
-      "approved; dispatch stories whose needs are merged"
+      "backlog",
+      "stories ready, with priorities"
     ],
     [
-      "design-review",
+      "backlog",
+      "tests",
+      "engine:next picks a story",
+      "I"
+    ],
+    [
+      "backlog",
       "build",
-      "approved; story changes no behavior"
+      "no behavior change"
     ],
     [
       "tests",
@@ -680,36 +759,30 @@
     ],
     [
       "merge",
-      "tests",
-      "next story",
+      "backlog",
+      "a slot is free",
       "I"
     ],
     [
       "merge",
-      "hand-test",
-      "all stories merged"
+      "regression",
+      "every N merges"
     ],
     [
-      "hand-test",
-      "fix",
-      "defect",
-      "D"
-    ],
-    [
-      "hand-test",
-      "validation",
-      "no defect"
-    ],
-    [
-      "fix",
-      "validation",
-      "merged; validation reruns",
+      "regression",
+      "backlog",
+      "regression story",
       "E"
     ],
     [
-      "validation",
-      "fix",
       "regression",
+      "validation",
+      "every story of the milestone is done"
+    ],
+    [
+      "validation",
+      "backlog",
+      "failed check",
       "E"
     ],
     [
@@ -719,31 +792,20 @@
     ],
     [
       "acceptance",
-      "tests",
-      "reject: a failing check becomes a story",
-      "F"
-    ],
-    [
-      "acceptance",
-      "brief",
-      "second rejection for the same reason",
+      "backlog",
+      "rejected: new stories",
       "F"
     ],
     [
       "acceptance",
       "retrospective",
-      "accept, merge to main"
+      "accepted, merged to main"
     ],
     [
       "retrospective",
-      "intake",
-      "follow-ups and rules",
+      "backlog",
+      "follow-ups",
       "G"
-    ],
-    [
-      "acceptance",
-      "hotfix",
-      "defect found after acceptance"
     ],
     [
       "retrospective",
@@ -751,9 +813,19 @@
       "approved rule"
     ],
     [
-      "merge",
+      "acceptance",
+      "hotfix",
+      "defect found later"
+    ],
+    [
+      "acceptance",
       "milestone-sync",
-      "main moved while the milestone is open"
+      "main moved"
+    ],
+    [
+      "milestone-sync",
+      "merge",
+      "branches synced"
     ],
     [
       "*",
@@ -770,13 +842,13 @@
     [
       "*",
       "stopped",
-      "loop cap or stop rule",
+      "iteration or token cap",
       "H"
     ],
     [
       "stopped",
       "*",
-      "user resumes with a new cap",
+      "you resume with new caps",
       "H"
     ]
   ],
@@ -815,20 +887,10 @@
       "token_cap": null
     },
     {
-      "id": "D",
-      "name": "hand test",
-      "verifier": "user",
-      "iteration": "one hand-test session",
-      "cap": 1,
-      "on_cap": "validation",
-      "data": "m1: 4 changes, 2 new stories added to the milestone.",
-      "token_cap": null
-    },
-    {
       "id": "E",
       "name": "regression",
       "verifier": "full acceptance suite",
-      "iteration": "one failing validation run",
+      "iteration": "one failing full run on a milestone branch",
       "cap": 2,
       "same_item_cap": 2,
       "on_cap": "stopped",
@@ -869,13 +931,13 @@
     },
     {
       "id": "I",
-      "name": "dispatch",
-      "verifier": "coordinator",
+      "name": "engine",
+      "verifier": "engine:next",
       "iteration": "one story started",
-      "cap": 3,
-      "unit": "stories building at once",
-      "on_cap": "wait for a merge",
-      "data": "m1: 6 rebuilds from stacked branches.",
+      "cap": 6,
+      "unit": "stories building at once, from any milestone",
+      "on_cap": "wait for a free slot",
+      "data": "m1: 6 rebuilds from stacked branches. engine:next never starts two stories that share an area.",
       "token_cap": null
     },
     {
@@ -1000,6 +1062,24 @@
       "does": "List, add, take, drop and close backlog items; check their fields."
     },
     {
+      "name": "engine:next",
+      "state": "built",
+      "file": "scripts/process/engine.mjs",
+      "does": "Pick the next ready story: highest priority, needs done, no area shared with a building story, a free slot."
+    },
+    {
+      "name": "process:regression",
+      "state": "built",
+      "file": "scripts/process/regression.mjs",
+      "does": "Run the full acceptance suite on a milestone branch; add a backlog story on failure."
+    },
+    {
+      "name": "process:map",
+      "state": "built",
+      "file": "scripts/process/map.mjs",
+      "does": "Generate the process map (HTML) from process.json and map.json."
+    },
+    {
       "name": "process:intake",
       "state": "built",
       "does": "Fetch; compare heads; list open milestones and their areas; extract open items from the last retrospective and validation; print the forecast.",
@@ -1107,16 +1187,21 @@
       "specifying",
       "ready",
       "building",
-      "closing",
+      "releasing",
       "done"
     ],
     "limits": {
       "specifying": null,
       "ready": null,
-      "building": 1,
-      "closing": null
+      "building": null,
+      "releasing": null
     },
-    "state_line": "State: <state> as the first line of plan.md",
-    "file": "milestones.md"
+    "file": "milestones.md",
+    "branch": "milestone/<id>"
+  },
+  "engine": {
+    "slots": 6,
+    "priority": "a lower number goes first",
+    "file": "nodes/backlog.md"
   }
 }

@@ -37,7 +37,10 @@
     "acceptance:packet": "node scripts/process/packet.mjs",
     "worktree:check": "node scripts/process/worktree.mjs",
     "rules:usage": "node scripts/process/rules-usage.mjs",
-    "backlog": "node scripts/process/backlog.mjs"
+    "backlog": "node scripts/process/backlog.mjs",
+    "engine:next": "node scripts/process/engine.mjs",
+    "process:regression": "node scripts/process/regression.mjs",
+    "process:map": "node scripts/process/map.mjs"
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "^0.112.0",

@@ -106,14 +106,14 @@ Steps for each milestone:
 2. Add the first line `State: <state>` to `plan.md`.
 3. Add the brief sections "Carried over" and "Tool probes". Take the backlog items the milestone handles. A section with nothing to say states that the milestone started before 2.0.
 4. Remove "Budget". Old run caps no longer stop work; the loop caps do. A milestone not yet past its design review gets the forecast there.
-5. Start `docs/milestones/<id>/ledger.jsonl` empty. Past runs stay in the plan. Loop caps count from the migration on.
+5. Add each unbuilt story to the backlog as ready (`npm run backlog -- add --story`). Start `docs/milestones/<id>/ledger.jsonl` empty. Past runs stay in the plan. Loop caps count from the migration on.
 6. Map each open todo line of the plan to its node.
 7. Run `spec:lint` on specs not yet built. Add the sections "Checks" and "Areas and needs" where they are missing.
 8. Run `brief:lint`, `process:milestones` and `decisions:collect`. Fix what they report.
 
 | Milestone | State after migration | Notes |
 |---|---|---|
-| m1b-next-step | closing | S1 to S3 merged. Next: hand test, validation, acceptance. |
-| m2-slash-menu | building | Holds the building slot. S2 to S4 remain. |
-| m3-ai-usage | ready | Design review approved. Waits for the slot. Its branch comes from `main` when it starts. |
+| m1b-next-step | releasing | S1 to S3 merged. Next: regression, release check, acceptance. |
+| m2-slash-menu | building | S2 to S4 go into the backlog as ready stories. |
+| m3-ai-usage | ready | Design review approved. Its stories go into the backlog; its branch comes from `main` when the first one starts. |
 | m4-pull-requests | specifying | Brief approved, plan in draft. Not committed yet. |

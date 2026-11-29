@@ -14,6 +14,7 @@ const GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED'])
 export function refusals(pr, milestone, verdict) {
   const out = []
   if (pr.baseRefName !== `milestone/${milestone}`) out.push(`base is ${pr.baseRefName}, not milestone/${milestone}`)
+  if (String(pr.headRefName ?? '').startsWith('proto/')) out.push('a prototype branch never merges (PROTO-2)')
   if (pr.isDraft) out.push('the PR is a draft')
   if (pr.state && pr.state !== 'OPEN') out.push(`the PR is ${pr.state}`)
   const checks = pr.statusCheckRollup ?? []
@@ -34,7 +35,7 @@ export function main(argv, runGh = gh) {
     console.error('merge:guard: --pr <n> and --milestone <id> are required')
     return 1
   }
-  const view = runGh(['pr', 'view', String(o.pr), '--json', 'number,state,isDraft,baseRefName,headRefOid,statusCheckRollup'], root)
+  const view = runGh(['pr', 'view', String(o.pr), '--json', 'number,state,isDraft,baseRefName,headRefName,headRefOid,statusCheckRollup'], root)
   if (view.status !== 0) {
     console.error(`merge:guard: gh pr view failed: ${view.stderr.trim()}`)
     return 1

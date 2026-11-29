@@ -9,7 +9,6 @@ A milestone budget over all work failed: the cap rose seven times in m0, m1 and 
 - BUD-3: `process:ledger` records each run with its tokens (`--tokens`). It sums iterations and tokens per loop and per story.
 - BUD-4: At either cap, the story goes to `stopped`. The user resumes it with a new cap and a reason, or stops it.
 - BUD-5: A finding id that fails twice in one loop goes to the advisor, then to `stopped` (`same_item_cap`).
-- BUD-6: The forecast from `process:estimate` informs the user at the brief. It never stops work.
 
 ## Ledger
 

@@ -1,0 +1,53 @@
+{
+  "about": "Layout and review notes for process:map. The structure comes from process.json. Edit this file only for positions, curves and review notes.",
+  "positions": {
+    "intake": [110, 100], "baseline": [185, 52], "brief": [290, 100], "design": [430, 100], "prototype": [575, 58], "design-review": [720, 100],
+    "backlog": [1000, 200], "tests": [830, 300], "build": [650, 300], "review": [470, 300], "merge": [290, 300], "regression": [110, 300],
+    "milestone-sync": [1000, 362], "waiting": [1190, 262], "stopped": [1190, 340],
+    "validation": [200, 478], "acceptance": [420, 478], "retrospective": [660, 478], "hotfix": [1080, 446], "process-change": [1080, 512]
+  },
+  "star": { "waiting": "build", "stopped": "review" },
+  "bends": {
+    "design>design-review": 36, "design-review>design": -34, "build>tests": -26, "review>build": -26,
+    "merge>backlog": -70, "regression>backlog": 90, "waiting>*": -40, "stopped>*": 40,
+    "validation>backlog": -60, "acceptance>backlog": -30, "retrospective>backlog": 30, "milestone-sync>merge": -55
+  },
+  "lanes": {
+    "milestone": { "title": "Milestone = feature", "sub": "You specify its stories together" },
+    "engine": { "title": "Story engine", "sub": "Stories from any milestone, up to engine.slots at once" },
+    "release": { "title": "Release", "sub": "Runs when every story of a milestone is done" }
+  },
+  "review": {
+    "intake": { "status": "ok", "notes": ["Reviewed 2026-11-29."] },
+    "brief": { "status": "ok", "notes": ["Reviewed 2026-11-29: screens move to specs; one table for assumptions and probes (to apply)."] },
+    "design": { "status": "warn", "notes": ["Next stage to review."] },
+    "prototype": { "status": "open", "open": ["The prototype branch never merges: proposed."] },
+    "design-review": { "status": "warn" },
+    "backlog": { "status": "warn", "notes": ["You order priorities. The engine never reorders."] },
+    "build": { "status": "open", "open": ["Acceptance runs one at a time while stories build?"] },
+    "regression": { "status": "open", "open": ["After every N merges, or nightly?"] },
+    "milestone-sync": { "status": "warn", "notes": ["Keep milestones small to keep syncs rare."] },
+    "acceptance": { "status": "open", "notes": ["No hand test: you try the prototype before development."], "open": ["Decision 0018: an agent GitHub account would let GitHub enforce that only you merge to main."] },
+    "stopped": { "status": "ok", "notes": ["Token cap values wait for a probe."] }
+  },
+  "decided": [
+    "A milestone is a feature: specified together, accepted in one release.",
+    "Development only sees stories, from a prioritized backlog.",
+    "Each milestone has its branch; its stories merge there; you merge it into main.",
+    "Up to engine.slots stories build at once (6).",
+    "Mockup when the flow is obvious; prototype when it needs working out.",
+    "No hand test at release; you try the prototype before development.",
+    "Token budget covers stage instructions only; no cap on outputs.",
+    "Loop caps: rework 3, design review 2, regression 2, same finding 2.",
+    "Each loop gets a token cap (values after a probe).",
+    "The coordinator never builds. The builder guard hook is removed."
+  ],
+  "open": [
+    "Acceptance runs one at a time while stories build?",
+    "Regression run on a milestone branch: after every N merges, or nightly?",
+    "Prototypes on a branch that never merges?",
+    "Decision 0018: a GitHub account for the agents.",
+    "Token cap values: needs a probe of token reporting.",
+    "Where the ledger lives; whether the coordinator session stays."
+  ]
+}

@@ -9,7 +9,7 @@ import { readLedger } from './ledger.mjs'
 
 export function estimate(graph, { stories, noTests = 0, ledgers = [] }) {
   const node = (id) => graph.nodes.find((n) => n.id === id)?.runs ?? 0
-  const perStory = graph.nodes.filter((n) => n.kind === 'per-story').reduce((t, n) => t + n.runs, 0)
+  const perStory = graph.nodes.filter((n) => n.kind === 'per-story' && !n.when).reduce((t, n) => t + n.runs, 0)
   const linear = graph.nodes.filter((n) => n.kind === 'linear').reduce((t, n) => t + n.runs, 0)
   const storyRuns = stories * perStory - noTests * node('tests')
 

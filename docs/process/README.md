@@ -1,11 +1,13 @@
 # Aether process
 
-Status: 2.0.0. Active from its merge to `main`. Each open milestone then migrates (`migration.md`).
+Status: 2.1.0. Active from its merge to `main`. Each open milestone then migrates (`migration.md`).
 
 Principle: automated evidence replaces the user's attention. The user owns the start and the end of each milestone.
 
 ## The model
 
+- A **milestone** is a feature. You specify its stories together and accept it in one release (`milestones.md`).
+- Development sees only **stories**. An engine builds ready stories from the backlog by priority (`nodes/backlog.md`).
 - The process is a graph. `process.json` is the source of truth for nodes, edges, loops, roles and budgets.
 - A **node** is a unit of work. It has one owner, inputs, outputs and exit guards.
 - An **edge** is a transition with a condition.
@@ -26,7 +28,7 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 
 | Role | Reads |
 |---|---|
-| Builder | this file, `decisions.md`, `nodes/build.md` |
+| Builder | this file, `decisions.md`, `nodes/build.md`, `nodes/prototype.md` |
 | Test author | this file, `decisions.md`, `nodes/tests.md` |
 | Reviewer | this file, `decisions.md`, `nodes/review.md`, `nodes/design-review.md` |
 | Validator | this file, `decisions.md`, `nodes/validation.md` |

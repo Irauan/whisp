@@ -72,16 +72,16 @@ describe('process:check', () => {
 
   it('fails when a rule id appears twice', () => {
     const root = copy()
-    const f = join(root, 'docs/process/nodes/fix.md')
+    const f = join(root, 'docs/process/nodes/waiting.md')
     writeFileSync(f, `${readFileSync(f, 'utf8')}- BUILD-1: A copy.\n`)
     expect(errorsOf(root).join('\n')).toContain('rule BUILD-1 is in')
   })
 
   it('fails when a file grows over its word cap', () => {
     const root = copy()
-    const f = join(root, 'docs/process/nodes/fix.md')
+    const f = join(root, 'docs/process/nodes/waiting.md')
     writeFileSync(f, `${readFileSync(f, 'utf8')}\n${'word '.repeat(400)}\n`)
-    expect(errorsOf(root).join('\n')).toContain('docs/process/nodes/fix.md has')
+    expect(errorsOf(root).join('\n')).toContain('docs/process/nodes/waiting.md has')
   })
 
   it('fails when a node has more rules than its budget', () => {

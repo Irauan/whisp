@@ -24,6 +24,12 @@ import { checkBacklog, main as backlog, readBacklog } from '../../scripts/proces
 // @ts-expect-error
 import { loopStatus } from '../../scripts/process/ledger.mjs'
 // @ts-expect-error
+import { areasAndNeeds, next } from '../../scripts/process/engine.mjs'
+// @ts-expect-error
+import { failures, main as regression } from '../../scripts/process/regression.mjs'
+// @ts-expect-error
+import { mapData, renderMap } from '../../scripts/process/map.mjs'
+// @ts-expect-error
 import { lintBrief } from '../../scripts/process/brief-lint.mjs'
 // @ts-expect-error
 import { lintSpecs } from '../../scripts/process/spec-lint.mjs'
@@ -90,6 +96,7 @@ describe('merge:guard', () => {
   it('refuses a wrong base, a draft, a red check, and a missing or failing verdict', () => {
     expect(refusals({ ...pr, baseRefName: 'main' }, 'm9', pass)).toEqual(['base is main, not milestone/m9'])
     expect(refusals({ ...pr, isDraft: true }, 'm9', pass)).toEqual(['the PR is a draft'])
+    expect(refusals({ ...pr, headRefName: 'proto/m9' }, 'm9', pass)).toEqual(['a prototype branch never merges (PROTO-2)'])
     expect(refusals({ ...pr, statusCheckRollup: [{ name: 'lock', conclusion: 'FAILURE' }] }, 'm9', pass)).toEqual(['check lock is FAILURE'])
     expect(refusals({ ...pr, statusCheckRollup: [{ name: 'unit', conclusion: '' , state: '' }] }, 'm9', pass)).toEqual(['check unit is pending'])
     expect(refusals(pr, 'm9', null)).toEqual([`no review verdict for head ${SHA.slice(0, 12)}`])
@@ -142,17 +149,19 @@ describe('worktree:check', () => {
 })
 
 describe('process:milestones', () => {
-  it('reads the State line and enforces the building limit of process.json', () => {
+  it('reads the State line and enforces a limit when one is set', () => {
     expect(stateOf('# M\n\nState: ready\n')).toBe('ready')
     const plans = [
       { id: 'a', from: 'x', text: 'State: building' },
       { id: 'b', from: 'x', text: 'State: specifying' },
-      { id: 'c', from: 'x', text: 'no state' }
+      { id: 'c', from: 'x', text: 'no state' },
+      { id: 'd', from: 'x', text: 'State: closing' }
     ]
-    const r = evaluate(plans, graph.milestones)
-    expect(r.errors).toEqual(['c: plan.md has no State line'])
-    const over = evaluate([...plans.slice(0, 2), { id: 'd', from: 'x', text: 'State: building' }], graph.milestones)
-    expect(over.errors).toEqual([`2 milestones are building, over the limit of ${graph.milestones.limits.building}: a, d`])
+    expect(evaluate(plans, graph.milestones).errors).toEqual(['c: plan.md has no State line', 'd: unknown state closing'])
+    const limited = { ...graph.milestones, limits: { ...graph.milestones.limits, building: 1 } }
+    const over = evaluate([plans[0], plans[1], { id: 'e', from: 'x', text: 'State: building' }], limited)
+    expect(over.errors).toEqual(['2 milestones are building, over the limit of 1: a, e'])
+    expect(evaluate([plans[0], { id: 'e', from: 'x', text: 'State: building' }], graph.milestones).errors).toEqual([])
   })
 
   it('lets a milestone branch win over main for its own plan', () => {
@@ -288,6 +297,85 @@ describe('validation:lint', () => {
       'check A9 is not in the brief'
     ])
     expect(lintValidation(validation('| A1 | Pass | |\n| A2 | Pass | y |'), goodBrief(), template('validation.md')).errors).toEqual(['check A1: no evidence'])
+  })
+})
+
+describe('backlog stories', () => {
+  it('moves a story through its states and refuses a skipped state', () => {
+    const root = tempDir()
+    mkdirSync(join(root, 'docs'), { recursive: true })
+    expect(backlog(['add', '--story', '--text', 'S1', '--source', 'dr', '--milestone', 'm9', '--spec', 'docs/s1.md', '--priority', '2'], root)).toBe(0)
+    expect(backlog(['review', 'B-1'], root)).toBe(1)
+    expect(backlog(['start', 'B-1'], root)).toBe(0)
+    expect(backlog(['release', '--milestone', 'm9'], root)).toBe(1)
+    expect(backlog(['review', 'B-1'], root)).toBe(0)
+    expect(backlog(['done', 'B-1', '--by', '#70'], root)).toBe(0)
+    expect(backlog(['release', '--milestone', 'm9'], root)).toBe(0)
+    expect(readBacklog(root)[0]).toMatchObject({ status: 'released', by: '#70', priority: 2 })
+    expect(checkBacklog(readBacklog(root))).toEqual([])
+  })
+
+  it('needs a milestone, a spec and a priority for a story', () => {
+    expect(checkBacklog([{ id: 'B-1', kind: 'story', status: 'ready', text: 't', source: 's' }])).toEqual([
+      'B-1: a story needs a milestone',
+      'B-1: a story needs a spec',
+      'B-1: a story needs an integer priority'
+    ])
+    expect(checkBacklog([{ id: 'B-2', status: 'building', text: 't', source: 's' }])).toEqual(['B-2: only a story can be building'])
+  })
+})
+
+describe('engine:next', () => {
+  const story = (id: string, priority: number, status = 'ready', spec = `docs/${id}.md`) => ({ id, kind: 'story', status, priority, milestone: 'm9', spec, text: id, source: 's' })
+  const specs: Record<string, { areas: string[]; needs: string[] }> = {
+    'B-1': { areas: ['src/features/chat'], needs: [] },
+    'B-2': { areas: ['src/features/chat/composer'], needs: [] },
+    'B-3': { areas: ['src/features/usage'], needs: ['B-9'] },
+    'B-4': { areas: ['src/features/usage'], needs: [] }
+  }
+  const specOf = (s: { id: string }) => specs[s.id] ?? { areas: [], needs: [] }
+
+  it('picks the lowest priority number with its needs done and no shared area', () => {
+    const r = next([story('B-1', 1, 'building'), story('B-2', 1), story('B-3', 2), story('B-4', 3)], 6, specOf)
+    expect(r.pick.id).toBe('B-4')
+    expect(r.why).toBe('skipped: B-2 shares an area with a building story; B-3 waits for B-9')
+  })
+
+  it('counts a need as done by id or by spec name, and stops when the slots are full', () => {
+    expect(next([story('B-9', 1, 'done'), story('B-3', 2)], 6, specOf).pick.id).toBe('B-3')
+    expect(next([story('B-1', 1, 'building'), story('B-4', 2)], 1, specOf)).toEqual({ pick: null, why: 'all 1 slots are in use' })
+    expect(next([], 6, specOf)).toEqual({ pick: null, why: 'no story is ready' })
+  })
+
+  it('reads areas and needs from the spec table', () => {
+    expect(areasAndNeeds('## Areas and needs\n\n| Areas it touches | Stories it needs |\n|---|---|\n| `src/a`, src/b | s1-slash-menu |\n')).toEqual({ areas: ['src/a', 'src/b'], needs: ['s1-slash-menu'] })
+    expect(areasAndNeeds('## Areas and needs\n\n| Areas it touches | Stories it needs |\n|---|---|\n| src/a | none |\n').needs).toEqual([])
+  })
+})
+
+describe('process:regression', () => {
+  it('adds one story per failing test at the top priority of the milestone', () => {
+    const root = tempDir()
+    mkdirSync(join(root, 'docs'), { recursive: true })
+    writeFileSync(join(root, 'docs/backlog.jsonl'), `${JSON.stringify({ id: 'B-1', kind: 'story', status: 'ready', priority: 1, milestone: 'm9', spec: 'x', text: 't', source: 's' })}\n`)
+    const report = { suites: [{ title: 'a.spec.ts', specs: [{ title: 'A1', tests: [{ results: [{ status: 'failed' }] }] }, { title: 'A2', tests: [{ results: [{ status: 'passed' }] }] }] }] }
+    const file = join(root, 'report.json')
+    writeFileSync(file, JSON.stringify(report))
+    expect(failures(report).map((t: { title: string }) => t.title)).toEqual(['a.spec.ts > A1'])
+    expect(regression(['--milestone', 'm9', '--report', file, '--root', root])).toBe(2)
+    expect(readBacklog(root)[1]).toMatchObject({ kind: 'story', status: 'ready', priority: -1, text: 'Regression: a.spec.ts > A1' })
+    expect(regression(['--milestone', 'm9', '--report', file, '--root', root])).toBe(2)
+    expect(readBacklog(root)).toHaveLength(2)
+  })
+})
+
+describe('process:map', () => {
+  it('places every node, and the committed map is current', () => {
+    const { data, errors } = mapData(ROOT)
+    expect(errors).toEqual([])
+    expect(data.nodes.map((n: { id: string }) => n.id)).toEqual(graph.nodes.map((n: { id: string }) => n.id))
+    expect(data.edges.every((e: { a: string; b: string }) => e.a && e.b && e.a !== '*' && e.b !== '*')).toBe(true)
+    expect(readFileSync(join(ROOT, 'docs/process/map.html'), 'utf8').replaceAll('\r\n', '\n')).toBe(renderMap(ROOT).html)
   })
 })
 
