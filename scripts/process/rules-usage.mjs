@@ -3,11 +3,11 @@
 //
 //   rules:usage [--in <file or folder>]... [--from <prs.json>] [--root <folder>]
 //
-// By default it reads docs/milestones/. --from adds PR bodies (gh pr list --json body).
+// By default it reads docs/features/ and docs/milestones/. --from adds PR bodies (gh pr list --json body).
 // It prints each rule with its count, and the rules with no citation. It never fails.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { PROCESS_DIR, expand, repoRoot, ruleIds } from './lib.mjs'
+import { FEATURE_ROOTS, PROCESS_DIR, expand, repoRoot, ruleIds } from './lib.mjs'
 import { isMain } from './md.mjs'
 
 export function countCitations(ids, texts) {
@@ -33,7 +33,7 @@ export function main(argv) {
   const root = argv.includes('--root') ? argv[argv.indexOf('--root') + 1] : repoRoot()
   const ruleFiles = [...new Set([...expand(root, 'nodes/*.md'), ...expand(root, '*.md')])]
   const ids = ruleFiles.flatMap((f) => ruleIds(readFileSync(join(root, f), 'utf8')))
-  const sources = ins.length ? ins : [join(root, 'docs/milestones')]
+  const sources = ins.length ? ins : FEATURE_ROOTS.map((d) => join(root, d)).filter((d) => existsSync(d))
   const texts = sources.flatMap(textsIn)
   if (argv.includes('--from')) texts.push(...JSON.parse(readFileSync(from, 'utf8')).map((p) => p.body ?? ''))
   const counts = countCitations(ids, texts)

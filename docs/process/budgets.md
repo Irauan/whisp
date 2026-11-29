@@ -2,7 +2,7 @@
 
 ## Loop budgets
 
-A milestone budget over all work failed: the cap rose seven times in m0, m1 and m1b. Linear work costs a known number of runs. Only loops vary, so loops get execution caps. Each agent stage gets a token cap per run.
+A budget over all the work of a milestone failed: the cap rose seven times in m0, m1 and m1b. Linear work costs a known number of runs. Only loops vary, so loops get execution caps. Each agent stage gets a token cap per run.
 
 - BUD-1: Each loop has a verifier, an iteration and an execution cap. Each agent node has a `token_cap` per run.
 - BUD-2: An iteration is one failing verdict of the loop's verifier, as `process.json` defines it.
@@ -12,7 +12,7 @@ A milestone budget over all work failed: the cap rose seven times in m0, m1 and 
 
 ## Ledger
 
-One file per milestone: `docs/milestones/<id>/ledger.jsonl`. The engine writes it with `process:ledger`, next to the review verdicts. The validation PR commits both to `release/<id>`. `docs/**` is outside the evidence fingerprint.
+One file per feature: `docs/features/<id>/ledger.jsonl` (`docs/milestones/<id>/` before 2.9). The engine writes it with `process:ledger`, next to the review verdicts. The validation PR commits both to `release/<id>`. `docs/**` is outside the evidence fingerprint.
 
 One line per run:
 
@@ -30,7 +30,7 @@ Every word an agent reads costs tokens on every run. Words are the unit, because
 
 ## Learning budget
 
-- BUD-10: At most 3 new text rules per milestone, 8 per node, 120 in total. The draft starts at 111.
+- BUD-10: At most 3 new text rules per feature, 8 per node, 120 in total. The draft starts at 111.
 - BUD-11: A text rule needs two independent cases and one replay. Otherwise it becomes a script, a test or a lint rule.
-- BUD-12: `rules:usage` lists rules with no citation in two milestones. The retrospective removes them.
+- BUD-12: `rules:usage` lists rules with no citation in two features. The retrospective removes them.
 - BUD-13: `docs/user-preferences.md` holds at most 15 patterns. The answers live in `docs/user-answers.jsonl`.

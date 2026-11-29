@@ -1,10 +1,10 @@
 // merge:guard merges a story PR only when the process allows it, then squashes it.
 //
-//   merge:guard --pr <n> --milestone <id> [--dry-run] [--root <folder>]
+//   merge:guard --pr <n> --feature <id> [--dry-run] [--root <folder>]
 //
 // It refuses when the base is not release/<id>, the head is not a feature/ or bugfix/ branch, the PR is a draft, a check is not green, or no
 // PASS verdict (process:verdict) exists for the head commit. A prototype/ branch never merges (ADR 0019). A timer never calls it.
-import { repoRoot } from './lib.mjs'
+import { featureOption, repoRoot } from './lib.mjs'
 import { gh, isMain, options } from './md.mjs'
 import { findVerdict, reviewsDir } from './verdict.mjs'
 
@@ -33,8 +33,9 @@ export function refusals(pr, milestone, verdict) {
 export function main(argv, runGh = gh) {
   const o = options(argv)
   const root = typeof o.root === 'string' ? o.root : repoRoot()
+  o.milestone = featureOption(o)
   if (!o.pr || !o.milestone) {
-    console.error('merge:guard: --pr <n> and --milestone <id> are required')
+    console.error('merge:guard: --pr <n> and --feature <id> are required')
     return 1
   }
   const view = runGh(['pr', 'view', String(o.pr), '--json', 'number,state,isDraft,baseRefName,headRefName,headRefOid,statusCheckRollup'], root)

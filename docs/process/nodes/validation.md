@@ -1,4 +1,4 @@
-# Milestone validation
+# Feature validation
 
 Owner: validator. Contract: `process.json`, node `validation`. Loop E.
 
@@ -9,12 +9,12 @@ Out: tests/evidence/full.json and signature; validation.md.
 
 Guards:
 
-- Every story of the milestone is done (script: `backlog`)
+- Every story of the feature is done (script: `backlog`)
 - Each brief check has evidence; no prototype folder remains (script: `validation:lint`)
 - Full suite passes on the first try (script: `acceptance`)
 <!-- /contract -->
 
-- VAL-1: Run when every story of the milestone is done. Run the full acceptance suite locally on the release head from a clean copy. Sign it: the signature needs the user. CI checks the evidence, not the run.
+- VAL-1: Run when every story of the feature is done. Run the full acceptance suite locally on the release head from a clean copy. Sign it: the signature needs the user. CI checks the evidence, not the run.
 - VAL-2: Give each brief check a verdict and evidence in `validation.md`.
 - VAL-3: Run the live checks with Claude that the brief lists, in a temporary data folder.
 - VAL-4: Report each regression as a finding, with the story that likely caused it.

@@ -1,6 +1,6 @@
-# Milestone <id>: validation
+# Feature <id>: validation
 
-`validation:lint` checks this file. Milestone head under test: `<commit>`.
+`validation:lint` checks this file. Release head under test: `<commit>`.
 
 ## Checks
 

@@ -1,6 +1,6 @@
 # Feature design
 
-Owner: starting session. Contract: `process.json`, node `feature-design`. Once per milestone.
+Owner: starting session. Contract: `process.json`, node `feature-design`. Once per feature.
 
 Split the approved screens into stories, and settle what the stories share, before any spec. You read only the summary.
 

@@ -2,14 +2,14 @@
 //
 //   engine:next [--root <folder>]
 //
-// A candidate is a ready story whose needs are done, that shares no area with a building story.
+// A candidate is a ready story (never a draft) whose needs are done, that shares no area with a building story.
 // The lowest priority number wins; the lower id breaks a tie. At most engine.slots stories build
 // or wait for review at once. Exit 0 with the story id, 3 when nothing can start, and why.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { readBacklog } from './backlog.mjs'
 import { readStories, storyId } from './design-lint.mjs'
-import { loadProcess, repoRoot } from './lib.mjs'
+import { itemFeature, loadProcess, repoRoot } from './lib.mjs'
 import { isMain, options, sections, table } from './md.mjs'
 
 const split = (s) => (s ?? '').split(/[,;]/).map((x) => x.trim().replace(/^`|`$/g, '')).filter((x) => x && !/^(none|—|-)$/i.test(x))
@@ -45,7 +45,7 @@ export function main(argv) {
   const o = options(argv)
   const root = typeof o.root === 'string' ? o.root : repoRoot()
   const slots = loadProcess(root).engine.slots
-  // Areas and needs come from the stories.json of the milestone (feature design), else from the spec (before 2.5).
+  // Areas and needs come from the stories.json of the feature (feature design), else from the spec (before 2.5).
   const specOf = (s) => {
     const f = join(root, s.spec ?? '')
     if (!s.spec || !existsSync(f)) return { areas: [], needs: [] }
@@ -59,7 +59,7 @@ export function main(argv) {
     return 3
   }
   console.log(pick.id)
-  console.error(`engine:next: ${pick.id} (${pick.milestone}, priority ${pick.priority}) ${pick.text}${why ? `; ${why}` : ''}`)
+  console.error(`engine:next: ${pick.id} (${itemFeature(pick)}, priority ${pick.priority}) ${pick.text}${why ? `; ${why}` : ''}`)
   return 0
 }
 

@@ -4,23 +4,23 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 
 | Script | Node | What it enforces |
 |---|---|---|
-| `process:check` | all | Graph shape, contract blocks, map, backlog, instruction and learning budgets |
+| `process:check` | all | Graph shape, contracts, map, backlog, budgets |
 | `process:map` | all | Generates `map.html` from `process.json` and `map.json` |
 | `backlog` | backlog | Items and stories with their states and priorities |
 | `engine:next` | backlog | The next story: priority, needs done, no shared area, a free slot |
-| `process:regression` | regression | Full suite on a milestone branch; failures become stories |
+| `process:regression` | regression | Full suite on a release branch; failures become stories |
 | `process:render` | all | Copies each node's contract from `process.json` into its file |
-| `process:intake` | intake | Fresh checkout, milestone states, open items to carry over |
-| `process:milestones` | intake, merge | `State:` lines against `milestones.limits` |
+| `process:intake` | intake | Fresh checkout, feature states, open items to carry over |
+| `process:features` | intake, merge | states against `features.limits`; one owner per domain |
 | `process:estimate` | intake | Forecast of runs |
-| `brief:lint` | brief | Template sections, check ids, carried-over decisions, tool probes |
-| `design:lint` | feature design | stories.json schema, coverage, need cycles, glossary on the mockups, hidden-behavior answers (`--approved`), ADR links; `--summary` for approval |
+| `brief:lint` | brief | Project or feature template; goals, check ids, deferred features, carried items, probes |
+| `design:lint` | feature design | stories.json schema, coverage, cycles, glossary on screens, owned writes, answers (`--approved`), ADRs; `--summary` |
 | `spec:lint` | story design | Spec sections, the story in stories.json, glossary terms, mockups, renamed terms |
 | `tests:lint` | tests | Each acceptance test names a brief check |
 | `tests:red` | tests | Each new acceptance test fails |
 | `process:prepush` | build | Typecheck, lint, architecture, process check, unit, lock |
 | `process:verdict` | review | Writes the review verdict for one commit |
-| `merge:guard` | merge, fix, prototype | PASS verdict for the head, green CI, milestone base, then squash; a prototype branch never merges |
+| `merge:guard` | merge, fix, prototype | PASS verdict for the head, green CI, milestone base, then squash; never a prototype branch |
 | `proto:snapshot` | prototype | Scenarios on the prototype; each state as reduced HTML |
 | `proto:compare` | review | Same scenarios on the built app match the snapshots |
 | `worktree:check` | all | No checkout of a branch another worktree holds |

@@ -1,6 +1,6 @@
 # Feature mockup
 
-Owner: starting session, then you. Contract: `process.json`, node `feature-mockup`. Once per milestone, when static screens are enough to decide. Otherwise the brief routes to the prototype.
+Owner: starting session, then you. Contract: `process.json`, node `feature-mockup`. Once per feature, when static screens are enough to decide. Otherwise the brief routes to the prototype.
 
 You decide on screens, not on prose. The mockups are the approved record of what you saw.
 

@@ -35,7 +35,7 @@ export function mapData(root) {
     const from = a === '*' ? m.star?.[b] : a
     const to = b === '*' ? m.star?.[a] : b
     if (!from || !to) errors.push(`map.json: no star anchor for edge ${a} -> ${b}`)
-    const side = !loop && [from, to].some((x) => ['lane'].includes(p.nodes.find((n) => n.id === x)?.kind) || x === 'milestone-sync')
+    const side = !loop && [from, to].some((x) => ['lane'].includes(p.nodes.find((n) => n.id === x)?.kind) || x === 'release-sync')
     return { a: from, b: to, label, loop: loop ?? '', bend: m.bends?.[`${a}>${b}`] ?? 0, side }
   })
   for (const k of Object.keys(m.bends ?? {})) if (!p.edges.some(([a, b]) => `${a}>${b}` === k)) errors.push(`map.json: bend for unknown edge ${k}`)

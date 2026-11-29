@@ -18,7 +18,7 @@ const Node = z.object({
   file: z.string(),
   owner: z.string(),
   kind: z.enum(['linear', 'per-story', 'per-finding', 'lane', 'interrupt', 'breaker', 'hub', 'auto']),
-  lane: z.enum(['milestone', 'design', 'engine', 'release']),
+  lane: z.enum(['project', 'design', 'engine', 'release']),
   runs: z.number().int().min(0),
   inputs: z.array(z.string()).min(1),
   outputs: z.array(z.string()).min(1),
@@ -56,18 +56,35 @@ export const ProcessSchema = z.object({
     learnings: z.object({
       rules_per_node: z.number().int().positive(),
       rules_total: z.number().int().positive(),
-      new_rules_per_milestone: z.number().int().positive(),
+      new_rules_per_feature: z.number().int().positive(),
       preference_patterns: z.number().int().positive()
     }).passthrough()
   }).passthrough(),
   scripts: z.array(Script),
   engine: z.object({ slots: z.number().int().positive() }).passthrough(),
-  milestones: z.object({
+  features: z.object({
     states: z.array(z.string()).min(2),
     limits: z.record(z.string(), z.number().int().positive().nullable()),
     file: z.string()
   }).passthrough()
 }).passthrough()
+
+/** The folders that hold features: docs/features/<id>, and docs/milestones/<id> for those specified before 2.9. */
+export const FEATURE_ROOTS = ['docs/features', 'docs/milestones']
+
+/** The folder of a feature: docs/features/<id>, or docs/milestones/<id> before 2.9. */
+export function featureDir(root, id) {
+  const f = join(root, 'docs/features', id)
+  if (existsSync(f)) return f
+  const m = join(root, 'docs/milestones', id)
+  return existsSync(m) ? m : f
+}
+
+/** The feature of a backlog item: `feature`, or `milestone` before 2.9. */
+export const itemFeature = (i) => i.feature ?? i.milestone ?? null
+
+/** The feature id of a command line: --feature, or --milestone before 2.9. */
+export const featureOption = (o) => [o.feature, o.milestone].find((v) => typeof v === 'string' && v.trim())?.trim() ?? null
 
 /** Reads and validates the graph. Throws with the zod issues when it is not valid. */
 export function loadProcess(root) {
@@ -139,9 +156,9 @@ export function checkProcess(root) {
   // BUD-1: loops cap executions; each agent stage caps its tokens per run.
   for (const l of p.loops) if ('token_cap' in l) errors.push(`loop ${l.id}: a loop has an execution cap only; put the token cap on its nodes`)
   for (const n of p.nodes) if (p.roles[n.owner] && !('token_cap' in n)) errors.push(`node ${n.id}: an agent stage needs a token_cap (null until set)`)
-  const states = new Set(p.milestones.states)
-  for (const s of Object.keys(p.milestones.limits)) if (!states.has(s)) errors.push(`milestones: limit for unknown state ${s}`)
-  if (!existsSync(join(root, repoPath(p.milestones.file)))) errors.push(`milestones: file ${repoPath(p.milestones.file)} is missing`)
+  const states = new Set(p.features.states)
+  for (const s of Object.keys(p.features.limits)) if (!states.has(s)) errors.push(`features: limit for unknown state ${s}`)
+  if (!existsSync(join(root, repoPath(p.features.file)))) errors.push(`features: file ${repoPath(p.features.file)} is missing`)
   for (const s of p.scripts) {
     if (s.state === 'built' && (!s.file || !existsSync(join(root, s.file)))) errors.push(`script ${s.name}: built, but its file is missing`)
   }

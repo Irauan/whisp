@@ -67,7 +67,7 @@ export function main(argv) {
   const root = typeof o.root === 'string' ? o.root : repoRoot()
   const dir = o._[0]
   if (!dir || !existsSync(join(dir, 'brief.md'))) {
-    console.error('spec:lint: a milestone folder with brief.md is required')
+    console.error('spec:lint: a feature folder with brief.md is required')
     return 1
   }
   const storyDir = join(dir, 'stories')
@@ -77,7 +77,7 @@ export function main(argv) {
   const brief = readFileSync(join(dir, 'brief.md'), 'utf8')
   const opt = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '')
   const errors = [
-    ...lintBrief(brief, readFileSync(join(root, 'docs/process/templates/brief.md'), 'utf8')).errors.map((e) => `brief.md: ${e}`),
+    ...lintBrief(brief, readFileSync(join(root, 'docs/process/templates/feature.brief.md'), 'utf8'), { legacy: /docs[\\/]milestones/.test(dir) }).errors.map((e) => `brief.md: ${e}`),
     ...lintSpecs({ brief, specs, template: readFileSync(join(root, 'docs/process/templates/story.spec.md'), 'utf8'), mockups: new Set([...files, ...(existsSync(join(dir, 'mockups')) ? readdirSync(join(dir, 'mockups')) : [])].filter((f) => SCREEN_FILE.test(f))), renamed, stories: opt('stories.json'), design: opt('feature.spec.md') })
   ]
   if (errors.length) {

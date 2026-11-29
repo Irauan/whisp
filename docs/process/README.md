@@ -1,12 +1,12 @@
 # Aether process
 
-Status: 2.3.0. Active from its merge to `main`. Each open milestone then migrates (`migration.md`).
+Status: 2.9.0. Active from its merge to `main`. Each open feature then migrates (`migration.md`).
 
-Principle: automated evidence replaces the user's attention. The user owns the start and the end of each milestone.
+Principle: automated evidence replaces the user's attention. The user owns the start and the end of each feature.
 
 ## The model
 
-- A **milestone** is a feature. You specify its stories together and accept it in one release (`milestones.md`).
+- A **project** has goals. A **feature** serves a goal and ships on its own, usable by a user. You specify its stories together (`features.md`).
 - Development sees only **stories**. An engine builds ready stories from the backlog by priority (`nodes/backlog.md`).
 - The process is a graph. `process.json` is the source of truth for nodes, edges, loops, roles and budgets.
 - A **node** is a unit of work. It has one owner, inputs, outputs and exit guards.
@@ -20,7 +20,7 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 
 - Only loops have budgets. Linear work has fixed runs. See `budgets.md`.
 - Instructions have budgets in words, per file and per role.
-- Learnings have budgets in rules, per node, per milestone and in total.
+- Learnings have budgets in rules, per node, per feature and in total.
 
 ## What each role reads
 

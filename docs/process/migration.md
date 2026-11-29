@@ -135,6 +135,13 @@ Steps for each milestone:
 - New milestones name specs by level: `feature.spec.md` and `stories/<story>.story.spec.md`.
 - m0 to m3 keep `plan.md` and `stories/<story>.md`. The scripts read both names.
 
+## Version 2.9
+
+- m0 to m4 stay in `docs/milestones/` as history, with their branches and backlog rows. The scripts read them as features.
+- New features start in `docs/features/<id>/`. The first intake on 2.9 writes `docs/project/brief.md` and a `feature.json` for each open or drafted feature.
+- Locks, acceptance tests and evidence keep their paths: `tests/acceptance/<id>/` works for both.
+- `m2-slash-menu`: its `plan.md` has no State line, so `process:features` reports it, as `process:milestones` did. Add the line at its migration.
+
 ## Version 2.8
 
 - No milestone has a prototype yet. Until the app work of ADR 0019 lands, milestones use mockups.

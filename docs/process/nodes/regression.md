@@ -15,4 +15,4 @@ Guards:
 <!-- /contract -->
 
 - REG-1: Run `process:regression` nightly on each building release branch, only when a schedule is set.
-- REG-2: A failing run adds one `bugfix/` story per failing test, at the top priority of its milestone.
+- REG-2: A failing run adds one `bugfix/` story per failing test, at the top priority of its feature.

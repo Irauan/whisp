@@ -94,8 +94,8 @@ describe('process:check', () => {
 
   it('fails when a milestone limit names an unknown state', () => {
     const root = copy()
-    editGraph(root, (g) => { g.milestones.limits.testing = 1 })
-    expect(errorsOf(root).join('\n')).toContain('milestones: limit for unknown state testing')
+    editGraph(root, (g) => { g.features.limits.testing = 1 })
+    expect(errorsOf(root).join('\n')).toContain('features: limit for unknown state testing')
   })
 
   it('fails when the changelog has no entry for the version', () => {

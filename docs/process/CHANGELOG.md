@@ -2,6 +2,17 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.9.0 (2026-11-29)
+
+- Projects, features and stories replace milestones. A project has goals in `docs/project/brief.md`. A feature serves one goal, ships on its own and lives in `docs/features/<id>/` with `feature.json` (id, title, goal, state, owns). `milestones.md` is now `features.md`; `process:features` replaces `process:milestones`.
+- Two briefs. The project brief holds vision, users, goals, constraints, non-goals and the features; `brief:lint` fails on any feature-level section, and on a feature missing from it. Each feature brief (`templates/feature.brief.md`) names its project goal and adds "Skeleton" and "Deferred": what the skeleton leaves out, the default it uses, and the draft feature that picks it up. No word cap on either brief: only intake and the brief node read the project brief.
+- The brief drafts features (state `draft`) and their stories (backlog status `draft`). The engine never starts a draft; the design makes a draft story ready or drops it. A feature found while prototyping gets a short brief, approved with the prototype.
+- Ownership: one feature owns the writes of each domain (`owns`). `process:features` fails when two features own one domain; `design:lint` fails when a story `writes` a domain its feature does not own (MS-5). Reads are free. The script checks the declarations; the reviewer checks the code.
+- Backlog items name their `feature`. Items and briefs from before 2.9 keep `milestone` and `docs/milestones/`; the scripts read both, and `--milestone` still works for `--feature`.
+- BRIEF-3 and BRIEF-4 merge into BRIEF-3; BRIEF-4 now drafts the features and the skeleton. The lane "Milestone" is now "Project and feature"; `milestone-sync` is now `release-sync`.
+- Why: the user ships each feature on its own. Features found while trying the prototype (context ring, effort) need checks, not a new intake. Domain ownership keeps one feature in control of each write.
+- Approved by the user on 2026-11-29.
+
 ## 2.8.1 (2026-11-29)
 
 - The prototype tooling of ADR 0019 is built. `proto:snapshot` and `proto:compare` are now `built`.

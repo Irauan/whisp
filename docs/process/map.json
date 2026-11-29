@@ -53,7 +53,7 @@
       110,
       300
     ],
-    "milestone-sync": [
+    "release-sync": [
       1000,
       362
     ],
@@ -104,7 +104,7 @@
     "validation>backlog": -60,
     "acceptance>backlog": -30,
     "retrospective>backlog": 30,
-    "milestone-sync>merge": -55,
+    "release-sync>merge": -55,
     "story-design>story-review": 36,
     "story-review>story-design": -34,
     "story-review>feature-design": -60,
@@ -117,9 +117,9 @@
     "brief>feature-mockup": 0
   },
   "lanes": {
-    "milestone": {
-      "title": "Milestone = feature",
-      "sub": "Intake and brief"
+    "project": {
+      "title": "Project and feature",
+      "sub": "Intake and briefs"
     },
     "design": {
       "title": "Design",
@@ -127,11 +127,11 @@
     },
     "engine": {
       "title": "Story engine",
-      "sub": "Stories from any milestone, up to engine.slots at once"
+      "sub": "Stories from any feature, up to engine.slots at once"
     },
     "release": {
       "title": "Release",
-      "sub": "Runs when every story of a milestone is done"
+      "sub": "Runs when every story of a feature is done"
     }
   },
   "review": {
@@ -144,7 +144,10 @@
     "brief": {
       "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: screens move to specs; one table for assumptions and probes (to apply)."
+        "Reviewed 2026-11-29: a project brief with goals and features, and one brief per feature with its skeleton and deferred items."
+      ],
+      "open": [
+        "One table for assumptions and probes, and brief:lint --approved (to apply)."
       ]
     },
     "feature-design": {
@@ -192,10 +195,10 @@
         "After every N merges, or nightly?"
       ]
     },
-    "milestone-sync": {
+    "release-sync": {
       "status": "warn",
       "notes": [
-        "Keep milestones small to keep syncs rare."
+        "Keep features small to keep syncs rare."
       ]
     },
     "acceptance": {
@@ -221,9 +224,9 @@
     }
   },
   "decided": [
-    "A milestone is a feature: specified together, accepted in one release.",
+    "A project has goals; a feature serves one, ships on its own and starts with its skeleton.",
     "Development only sees stories, from a prioritized backlog.",
-    "Each milestone has its branch; its stories merge there; you merge it into main.",
+    "Each feature has its release branch; its stories merge there; you merge it into main.",
     "Up to engine.slots stories build at once (6).",
     "The brief routes to a static mockup or a prototype in the real app; the prototype snapshots are the record.",
     "No hand test at release; you try the prototype before development.",
@@ -236,7 +239,9 @@
     "Design is a lane: feature design once, then design and review each story.",
     "Architecture changes are ADRs (docs/adr/); process and tooling decisions are records (docs/records/).",
     "Mockups come before the feature design; you approve screens, then the story summary and the hidden behavior.",
-    "Snapshots are reduced HTML, not screenshots: agents read them cheaply and exactly."
+    "Snapshots are reduced HTML, not screenshots: agents read them cheaply and exactly.",
+    "One feature owns the writes of each domain; other features only read it.",
+    "The brief drafts features and stories; the mockup or prototype confirms them."
   ],
   "open": [
     "Decision 0018: a GitHub account for the agents.",

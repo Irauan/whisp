@@ -21,7 +21,7 @@
     "process:ledger": "node scripts/process/ledger.mjs",
     "process:estimate": "node scripts/process/estimate.mjs",
     "process:render": "node scripts/process/render.mjs",
-    "process:milestones": "node scripts/process/milestones.mjs",
+    "process:features": "node scripts/process/features.mjs",
     "process:intake": "node scripts/process/intake.mjs",
     "process:verdict": "node scripts/process/verdict.mjs",
     "process:prepush": "node scripts/process/prepush.mjs",

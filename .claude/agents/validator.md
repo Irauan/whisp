@@ -1,6 +1,6 @@
 ---
 name: validator
-description: Validates the whole milestone against the brief after all stories merge, and again after a fix (node validation in docs/process).
+description: Validates the whole feature against its brief after all stories merge, and again after a fix (node validation in docs/process).
 model: opus
 effort: high
 tools: Read, Glob, Grep, Write, Edit, Bash

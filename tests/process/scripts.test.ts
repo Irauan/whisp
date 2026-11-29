@@ -18,7 +18,7 @@ import { main as prepush, steps } from '../../scripts/process/prepush.mjs'
 // @ts-expect-error
 import { holder, parseWorktrees } from '../../scripts/process/worktree.mjs'
 // @ts-expect-error
-import { collect, evaluate, stateOf } from '../../scripts/process/milestones.mjs'
+import { collect, evaluate, stateOf } from '../../scripts/process/features.mjs'
 // @ts-expect-error
 import { openDecisions, stoppedLoops } from '../../scripts/process/intake.mjs'
 // @ts-expect-error
@@ -32,7 +32,7 @@ import { failures, main as regression } from '../../scripts/process/regression.m
 // @ts-expect-error
 import { mapData, renderMap } from '../../scripts/process/map.mjs'
 // @ts-expect-error
-import { lintBrief } from '../../scripts/process/brief-lint.mjs'
+import { lintBrief, lintProjectBrief } from '../../scripts/process/brief-lint.mjs'
 // @ts-expect-error
 import { lintSpecs } from '../../scripts/process/spec-lint.mjs'
 // @ts-expect-error
@@ -157,8 +157,10 @@ describe('worktree:check', () => {
   })
 })
 
-describe('process:milestones', () => {
-  it('reads the State line and enforces a limit when one is set', () => {
+describe('process:features', () => {
+  const fj = (id: string, state: string, owns: string[] = []) => JSON.stringify({ id, title: id, goal: 'G1', state, owns })
+
+  it('reads the State line before 2.9 and enforces a limit when one is set', () => {
     expect(stateOf('# M\n\nState: ready\n')).toBe('ready')
     const plans = [
       { id: 'a', from: 'x', text: 'State: building' },
@@ -167,30 +169,43 @@ describe('process:milestones', () => {
       { id: 'c2', from: 'x', text: 'no state' },
       { id: 'd', from: 'x', text: 'State: closing' }
     ]
-    expect(evaluate(plans, graph.milestones).errors).toEqual(['c: plan.md has no State line', 'c2: feature.spec.md has no State line', 'd: unknown state closing'])
-    const limited = { ...graph.milestones, limits: { ...graph.milestones.limits, building: 1 } }
+    expect(evaluate(plans, graph.features).errors).toEqual(['c: plan.md has no State line', 'c2: feature.spec.md has no State line', 'd: unknown state closing'])
+    const limited = { ...graph.features, limits: { ...graph.features.limits, building: 1 } }
     const over = evaluate([plans[0], plans[1], { id: 'e', from: 'x', text: 'State: building' }], limited)
-    expect(over.errors).toEqual(['2 milestones are building, over the limit of 1: a, e'])
-    expect(evaluate([plans[0], { id: 'e', from: 'x', text: 'State: building' }], graph.milestones).errors).toEqual([])
+    expect(over.errors).toEqual(['2 features are building, over the limit of 1: a, e'])
+    expect(evaluate([plans[0], { id: 'e', from: 'x', text: 'State: building' }], graph.features).errors).toEqual([])
   })
 
-  it('reads feature.spec.md, and plan.md only for a milestone without one', () => {
+  it('reads feature.json, counts no draft against a limit, and gives each domain one owner', () => {
+    const limited = { ...graph.features, limits: { ...graph.features.limits, specifying: 1 } }
+    const src = (id: string, state: string, owns: string[] = []) => ({ id, from: 'working tree', file: 'feature.json', text: fj(id, state, owns) })
+    const r = evaluate([src('f1', 'specifying', ['users']), src('f2', 'draft', ['sessions']), src('f3', 'draft'), src('f4', 'dropped', ['users'])], limited)
+    expect(r.errors).toEqual([])
+    expect(r.owner.get('users')).toBe('f1')
+    expect(evaluate([src('f1', 'building', ['users']), src('f2', 'draft', ['users'])], graph.features).errors).toEqual(['domain users is owned by f1 and f2; one feature owns each domain'])
+    expect(evaluate([{ id: 'f9', from: 'x', file: 'feature.json', text: fj('other', 'draft') }, { id: 'f8', from: 'x', file: 'feature.json', text: '{' }], graph.features).errors.map((e: string) => e.split(' (')[0])).toEqual([
+      'f9: feature.json: id other is not the folder name',
+      'f8: feature.json: not JSON'
+    ])
+  })
+
+  it('reads feature.json, then feature.spec.md, then plan.md, from both folders', () => {
     const root = mkdtempSync(join(tmpdir(), 'ms-'))
-    for (const [id, file, state] of [['n1', 'feature.spec.md', 'ready'], ['n1', 'plan.md', 'done'], ['o1', 'plan.md', 'building']]) {
-      mkdirSync(join(root, 'docs/milestones', id), { recursive: true })
-      writeFileSync(join(root, 'docs/milestones', id, file), `# x\n\nState: ${state}\n`)
+    for (const [base, id, file, text] of [['milestones', 'n1', 'feature.spec.md', 'State: ready'], ['milestones', 'n1', 'plan.md', 'State: done'], ['milestones', 'o1', 'plan.md', 'State: building'], ['features', 'f1', 'feature.json', fj('f1', 'draft')]]) {
+      mkdirSync(join(root, 'docs', base, id), { recursive: true })
+      writeFileSync(join(root, 'docs', base, id, file), text)
     }
-    expect(collect(root, false).map((p: { id: string; file: string }) => `${p.id}:${p.file}`).sort()).toEqual(['n1:feature.spec.md', 'o1:plan.md'])
+    expect(collect(root, false).map((p: { id: string; file: string }) => `${p.id}:${p.file}`).sort()).toEqual(['f1:feature.json', 'n1:feature.spec.md', 'o1:plan.md'])
   })
 
-  it('lets a milestone branch win over main for its own plan', () => {
-    const r = evaluate([{ id: 'a', from: 'origin/main', text: 'State: ready' }, { id: 'a', from: 'origin/milestone/a', text: 'State: building' }], graph.milestones)
-    expect(r.rows).toEqual([{ id: 'a', from: 'origin/milestone/a', state: 'building' }])
+  it('lets a release branch win over main for its own feature', () => {
+    const r = evaluate([{ id: 'a', from: 'origin/main', text: 'State: ready' }, { id: 'a', from: 'origin/milestone/a', text: 'State: building' }], graph.features)
+    expect(r.rows).toMatchObject([{ id: 'a', from: 'origin/milestone/a', state: 'building' }])
   })
 
-  it('lets done on main win over a stale milestone branch', () => {
-    const r = evaluate([{ id: 'a', from: 'origin/main', text: 'State: done' }, { id: 'a', from: 'origin/milestone/a', text: 'State: building' }], graph.milestones)
-    expect(r.rows).toEqual([{ id: 'a', from: 'origin/main', state: 'done' }])
+  it('lets done on main win over a stale release branch', () => {
+    const r = evaluate([{ id: 'a', from: 'origin/main', text: 'State: done' }, { id: 'a', from: 'origin/release/a', text: 'State: building' }], graph.features)
+    expect(r.rows).toMatchObject([{ id: 'a', from: 'origin/main', state: 'done' }])
   })
 })
 
@@ -218,7 +233,7 @@ describe('backlog', () => {
       { id: 'B-3', status: 'done', text: '', source: 's' }
     ])).toEqual([
       'B-1: the id is used twice',
-      'B-1: a taken item needs a milestone',
+      'B-1: a taken item needs a feature',
       'X: the id must be B-<n>',
       "X: a dropped item needs the user's reason",
       'B-3: no text',
@@ -232,36 +247,37 @@ describe('backlog', () => {
     expect(backlog(['add', '--text', 'Fix x', '--source', 'retro'], root)).toBe(0)
     expect(backlog(['add', '--text', 'Fix y', '--source', 'retro'], root)).toBe(0)
     expect(backlog(['take', 'B-2', '--milestone', 'm9'], root)).toBe(0)
-    expect(backlog(['take', 'B-2', '--milestone', 'm8'], root)).toBe(1)
+    expect(backlog(['take', 'B-2', '--feature', 'm8'], root)).toBe(1)
     expect(backlog(['drop', 'B-1'], root)).toBe(1)
     expect(readBacklog(root)).toEqual([
       { id: 'B-1', status: 'open', text: 'Fix x', source: 'retro' },
-      { id: 'B-2', status: 'taken', text: 'Fix y', source: 'retro', milestone: 'm9' }
+      { id: 'B-2', status: 'taken', text: 'Fix y', source: 'retro', feature: 'm9' }
     ])
   })
 })
 
 const goodBrief = (extra = '') => {
-  const t = template('brief.md')
+  const t = template('feature.brief.md')
   return t
     .replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
     .replace('| ID | Given | When | Then |\n|---|---|---|---|', '| ID | Given | When | Then |\n|---|---|---|---|\n| A1 | g | w | t |\n| A2 | g | w | t |')
-    .replace('| Item | What this milestone does with it |\n|---|---|', `| Item | What this milestone does with it |\n|---|---|\n${extra}`)
+    .replace('| Item | What this feature does with it |\n|---|---|', `| Item | What this feature does with it |\n|---|---|\n${extra}`)
 }
 
 describe('brief:lint', () => {
+  // B-1 uses the field of before 2.9; the lint reads both names.
   const taken = [{ id: 'B-1', status: 'taken', milestone: 'm9', text: 't', source: 's' }, { id: 'B-2', status: 'open', text: 't', source: 's' }]
 
-  it('passes a filled brief whose carried items are taken by its milestone', () => {
-    expect(lintBrief(goodBrief('| B-1 | fixes it |'), template('brief.md'), { backlog: taken, milestone: 'm9' })).toEqual({ errors: [], ids: ['A1', 'A2'] })
+  it('passes a filled brief whose carried items are taken by its feature', () => {
+    expect(lintBrief(goodBrief('| B-1 | fixes it |'), template('feature.brief.md'), { backlog: taken, feature: 'm9' })).toEqual({ errors: [], ids: ['A1', 'A2'] })
   })
 
   it('reports a missing section and carried items that are not taken backlog items', () => {
     const brief = goodBrief('| F1 | x |\n| B-2 | y |\n| B-7 | z |').replace(/## Non-goals\n\nText.\n/, '')
-    expect(lintBrief(brief, template('brief.md'), { backlog: taken, milestone: 'm9' }).errors).toEqual([
+    expect(lintBrief(brief, template('feature.brief.md'), { backlog: taken, feature: 'm9' }).errors).toEqual([
       'missing section "Non-goals"',
       'carried over "F1": name a backlog id such as B-3',
-      'carried over B-2: take it first (npm run backlog -- take B-2 --milestone m9)',
+      'carried over B-2: take it first (npm run backlog -- take B-2 --feature m9)',
       'carried over B-7: not in the backlog',
       'backlog B-1 is taken by m9 but not in "Carried over"'
     ])
@@ -269,7 +285,42 @@ describe('brief:lint', () => {
 
   it('reports a duplicate check id and a probe without a result', () => {
     const brief = goodBrief().replace('| A2 |', '| A1 |').replace('| Assumption | Probe | Result |\n|---|---|---|', '| Assumption | Probe | Result |\n|---|---|---|\n| swc parses | run it | |')
-    expect(lintBrief(brief, template('brief.md')).errors).toEqual(['check id A1 is used twice', 'tool probe "swc parses" has no result'])
+    expect(lintBrief(brief, template('feature.brief.md')).errors).toEqual(['check id A1 is used twice', 'tool probe "swc parses" has no result'])
+  })
+
+  it('checks the goal and the later features of a feature brief, and skips them before 2.9', () => {
+    const deferred = '| Item | Default in the skeleton | Later feature |\n|---|---|---|'
+    const brief = goodBrief()
+      .replace('## Goal\n\nText.', '## Goal\n\nG2: chat works.')
+      .replace(deferred, `${deferred}\n| Profiles | one hardcoded profile | f2-profiles |\n| Effort | default effort | |`)
+    const opts = { goals: ['G1', 'G2'], features: new Set(['f2-profiles']) }
+    expect(lintBrief(brief, template('feature.brief.md'), opts).errors).toEqual(['deferred "Effort" names no later feature'])
+    expect(lintBrief(brief.replace('G2: chat', 'G9: chat'), template('feature.brief.md'), { ...opts, features: new Set<string>() }).errors).toEqual([
+      '"Goal" names no goal of docs/project/brief.md',
+      'deferred "Profiles": feature f2-profiles has no feature.json; add it as a draft',
+      'deferred "Effort" names no later feature'
+    ])
+    const old = brief.replace(/## (Goal|Skeleton|Deferred)\n[\s\S]*?(?=\n## )/g, '')
+    expect(lintBrief(old, template('feature.brief.md'), { legacy: true }).errors).toEqual([])
+    expect(lintBrief(old, template('feature.brief.md')).errors).toEqual(['missing section "Goal"', 'missing section "Skeleton"', 'missing section "Deferred"'])
+  })
+
+  it('keeps feature-level sections out of the project brief and lists every feature', () => {
+    const goals = '| ID | Goal |\n|---|---|'
+    const feats = '| Feature | Goal | Brief |\n|---|---|---|'
+    const good = template('project.brief.md')
+      .replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
+      .replace(goals, `${goals}\n| G1 | agents work |`)
+      .replace(feats, `${feats}\n| f1-chat | G1 | [brief](../features/f1-chat/brief.md) |`)
+    expect(lintProjectBrief(good, template('project.brief.md'), new Set(['f1-chat']))).toEqual({ errors: [], ids: ['G1'] })
+    const bad = good.replace('| G1 | agents work |', '| G1 | a |\n| G1 | b |\n| X | c |').replace('| G1 | [brief]', '| G7 | [brief]') + '\n## Acceptance checks\n\n| ID |\n|---|\n| A1 |\n'
+    expect(lintProjectBrief(bad, template('project.brief.md'), new Set(['f1-chat', 'f2-x'])).errors).toEqual([
+      'section "Acceptance checks" belongs in a feature brief',
+      'goal id X must be G<n>',
+      'goal id G1 is used twice',
+      'feature f1-chat: goal G7 is not in "Goals"',
+      'feature f2-x is not in "Features"'
+    ])
   })
 })
 
@@ -340,6 +391,17 @@ describe('design:lint', () => {
       'feature.spec.md has no "Glossary" table with a term',
       'ADR 0099 does not exist in docs/adr/'
     ])
+  })
+
+  it('lets a story write only the domains its feature owns', () => {
+    const owners = new Map([['sessions', 'f1-chat'], ['users', 'f2-profiles']])
+    const stories = json(st({ writes: ['sessions'] }), st({ id: 's2', checks: ['A2'], writes: ['users', 'billing'] }))
+    const errors = lintDesign({ stories, design: design(), brief: goodBrief(), feature: 'f1-chat', owners }).errors.filter((e: string) => e.includes('writes'))
+    expect(errors).toEqual([
+      's2: writes users, which f2-profiles owns; only reads cross features',
+      's2: writes billing, which no feature owns; add it to "owns" in feature.json'
+    ])
+    expect(lintDesign({ stories, design: design(), brief: goodBrief(), owners }).errors.filter((e: string) => e.includes('writes'))).toEqual([])
   })
 
   it('checks screens, glossary terms on the mockups and hidden-behavior answers', () => {
@@ -433,9 +495,21 @@ describe('backlog stories', () => {
     expect(checkBacklog(readBacklog(root))).toEqual([])
   })
 
-  it('needs a milestone, a spec and a priority for a story', () => {
+  it('drafts a story with its feature only, then makes it ready', () => {
+    const root = tempDir()
+    mkdirSync(join(root, 'docs'), { recursive: true })
+    expect(backlog(['add', '--story', '--draft', '--text', 'Effort picker', '--source', 'brief f1', '--feature', 'f2-effort'], root)).toBe(0)
+    expect(readBacklog(root)[0]).toEqual({ id: 'B-1', kind: 'story', status: 'draft', text: 'Effort picker', source: 'brief f1', feature: 'f2-effort' })
+    expect(checkBacklog(readBacklog(root))).toEqual([])
+    expect(backlog(['start', 'B-1'], root)).toBe(1)
+    expect(backlog(['ready', 'B-1', '--spec', 'docs/features/f2-effort/stories/s1.story.spec.md', '--priority', '3'], root)).toBe(0)
+    expect(readBacklog(root)[0]).toMatchObject({ status: 'ready', feature: 'f2-effort', priority: 3 })
+    expect(checkBacklog([{ id: 'B-5', status: 'draft', text: 't', source: 's' }])).toEqual(['B-5: only a story can be draft'])
+  })
+
+  it('needs a feature, a spec and a priority for a story', () => {
     expect(checkBacklog([{ id: 'B-1', kind: 'story', status: 'ready', text: 't', source: 's' }])).toEqual([
-      'B-1: a story needs a milestone',
+      'B-1: a story needs a feature',
       'B-1: a story needs a spec',
       'B-1: a story needs an integer priority'
     ])
@@ -463,6 +537,7 @@ describe('engine:next', () => {
     expect(next([story('B-9', 1, 'done'), story('B-3', 2)], 6, specOf).pick.id).toBe('B-3')
     expect(next([story('B-1', 1, 'building'), story('B-4', 2)], 1, specOf)).toEqual({ pick: null, why: 'all 1 slots are in use' })
     expect(next([], 6, specOf)).toEqual({ pick: null, why: 'no story is ready' })
+    expect(next([story('B-4', 1, 'draft')], 6, specOf)).toEqual({ pick: null, why: 'no story is ready' })
   })
 
   it('reads areas and needs from the spec table', () => {
@@ -480,7 +555,7 @@ describe('process:regression', () => {
     const file = join(root, 'report.json')
     writeFileSync(file, JSON.stringify(report))
     expect(failures(report).map((t: { title: string }) => t.title)).toEqual(['a.spec.ts > A1'])
-    expect(regression(['--milestone', 'm9', '--report', file, '--root', root])).toBe(2)
+    expect(regression(['--feature', 'm9', '--report', file, '--root', root])).toBe(2)
     expect(readBacklog(root)[1]).toMatchObject({ kind: 'story', status: 'ready', priority: -1, text: 'Regression: a.spec.ts > A1' })
     expect(regression(['--milestone', 'm9', '--report', file, '--root', root])).toBe(2)
     expect(readBacklog(root)).toHaveLength(2)

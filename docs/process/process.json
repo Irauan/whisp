@@ -1,6 +1,6 @@
 {
-  "version": "2.8.1",
-  "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
+  "version": "2.9.0",
+  "status": "active from the merge of this version to main. Each open feature then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
       "script",
@@ -30,7 +30,7 @@
         "../../CLAUDE.md",
         "README.md",
         "escalation.md",
-        "milestones.md",
+        "features.md",
         "nodes/intake.md",
         "nodes/baseline.md",
         "nodes/brief.md",
@@ -118,12 +118,12 @@
         "origin/main",
         "docs/backlog.jsonl",
         "open decisions",
-        "milestone ledgers",
-        "open milestone branches"
+        "feature ledgers",
+        "open release branches"
       ],
       "outputs": [
         "brief.md sections \"Carried over\" and \"Tool probes\"",
-        "backlog items taken by this milestone"
+        "backlog items taken by this feature"
       ],
       "guards": [
         {
@@ -132,7 +132,7 @@
           "script": "process:intake"
         },
         {
-          "text": "Each carried-over item is a backlog item taken by this milestone",
+          "text": "Each carried-over item is a backlog item taken by this feature",
           "kind": "script",
           "script": "brief:lint"
         },
@@ -147,7 +147,7 @@
           "script": "backlog"
         }
       ],
-      "lane": "milestone",
+      "lane": "project",
       "token_cap": null
     },
     {
@@ -176,7 +176,7 @@
           "kind": "human"
         }
       ],
-      "lane": "milestone",
+      "lane": "project",
       "token_cap": null
     },
     {
@@ -187,27 +187,41 @@
       "runs": 0,
       "inputs": [
         "intake output",
+        "docs/project/brief.md",
         "docs/user-preferences.md"
       ],
       "outputs": [
-        "docs/milestones/<id>/brief.md"
+        "docs/project/brief.md, updated",
+        "docs/features/<id>/feature.json for each feature, drafts included",
+        "docs/features/<id>/brief.md for the feature that starts",
+        "draft stories in the backlog"
       ],
       "guards": [
         {
-          "text": "All template sections present, each check has an id",
+          "text": "Project brief: goals, every feature, no feature-level section",
           "kind": "script",
           "script": "brief:lint"
+        },
+        {
+          "text": "Feature brief: a project goal, check ids, a draft feature for each deferred item",
+          "kind": "script",
+          "script": "brief:lint"
+        },
+        {
+          "text": "One owner per domain; state limits hold",
+          "kind": "script",
+          "script": "process:features"
         },
         {
           "text": "Each check is testable",
           "kind": "judgment"
         },
         {
-          "text": "User approves",
+          "text": "You approve the briefs and the skeleton",
           "kind": "human"
         }
       ],
-      "lane": "milestone",
+      "lane": "project",
       "token_cap": null
     },
     {
@@ -306,10 +320,11 @@
         "docs/adr/0019-dev-only-prototypes.md"
       ],
       "outputs": [
-        "prototype/<milestone> branch: src/prototypes/<milestone>/ in the real app, on a fake store and fake data; it never merges",
-        "tests/scenarios/<milestone>/, by the test author: each path you validated, as steps and an expected result",
+        "prototype/<feature> branch: src/prototypes/<feature>/ in the real app, on a fake store and fake data; it never merges",
+        "tests/scenarios/<feature>/, by the test author: each path you validated, as steps and an expected result",
         "mockups/<screen>-<state>.snapshot.html: each state a scenario reaches, as reduced HTML",
-        "mockups/decisions.md: each decision no screen shows"
+        "mockups/decisions.md: each decision no screen shows",
+        "a brief and feature.json for each feature found"
       ],
       "guards": [
         {
@@ -323,7 +338,12 @@
           "script": "merge:guard"
         },
         {
-          "text": "You try it and approve",
+          "text": "Each new feature brief passes",
+          "kind": "script",
+          "script": "brief:lint"
+        },
+        {
+          "text": "You try it and approve, with any new feature briefs",
           "kind": "human"
         }
       ],
@@ -447,7 +467,7 @@
         "brief checks"
       ],
       "outputs": [
-        "tests/acceptance/<milestone>/<story>/*",
+        "tests/acceptance/<feature>/<story>/*",
         "tests/locks.json entries"
       ],
       "guards": [
@@ -618,7 +638,7 @@
       ],
       "guards": [
         {
-          "text": "Every story of the milestone is done",
+          "text": "Every story of the feature is done",
           "kind": "script",
           "script": "backlog"
         },
@@ -742,8 +762,8 @@
       "token_cap": null
     },
     {
-      "id": "milestone-sync",
-      "file": "nodes/milestone-sync.md",
+      "id": "release-sync",
+      "file": "nodes/release-sync.md",
       "owner": "engine",
       "kind": "lane",
       "runs": 0,
@@ -942,7 +962,7 @@
     [
       "merge",
       "validation",
-      "every story of the milestone is done"
+      "every story of the feature is done"
     ],
     [
       "validation",
@@ -984,11 +1004,11 @@
     ],
     [
       "acceptance",
-      "milestone-sync",
+      "release-sync",
       "main moved"
     ],
     [
-      "milestone-sync",
+      "release-sync",
       "merge",
       "branches synced"
     ],
@@ -1080,10 +1100,10 @@
       "id": "G",
       "name": "learning",
       "verifier": "user",
-      "iteration": "one milestone",
+      "iteration": "one feature",
       "cap": 3,
-      "unit": "new text rules per milestone",
-      "on_cap": "next milestone",
+      "unit": "new text rules per feature",
+      "on_cap": "next feature",
       "data": "m0 proposed 4 rules; several rules came from one case."
     },
     {
@@ -1102,7 +1122,7 @@
       "verifier": "engine:next",
       "iteration": "one story started",
       "cap": 6,
-      "unit": "stories building at once, from any milestone",
+      "unit": "stories building at once, from any feature",
       "on_cap": "wait for a free slot",
       "data": "m1: 6 rebuilds from stacked branches. engine:next never starts two stories that share an area."
     },
@@ -1131,7 +1151,7 @@
         "../../CLAUDE.md": 250,
         "../../.claude/agents/*.md": 150,
         "../user-preferences.md": 600,
-        "milestones.md": 300
+        "features.md": 300
       },
       "read_set": {
         "default": 1500,
@@ -1159,10 +1179,10 @@
       "rules_per_node": 8,
       "rules_total": 120,
       "rules_total_baseline_2026_11_28": 111,
-      "new_rules_per_milestone": 3,
       "rule_needs": "two independent cases and one replay, or it becomes a script, a test or a lint rule instead",
-      "expiry": "a rule with no citation in two milestones is removed",
-      "preference_patterns": 15
+      "expiry": "a rule with no citation in two features is removed",
+      "preference_patterns": 15,
+      "new_rules_per_feature": 3
     }
   },
   "scripts": [
@@ -1214,10 +1234,10 @@
       "file": "scripts/process/render.mjs"
     },
     {
-      "name": "process:milestones",
+      "name": "process:features",
       "state": "built",
-      "does": "Read the State line of each feature.spec.md (plan.md before 2.5); fail when more milestones are building than the limit allows.",
-      "file": "scripts/process/milestones.mjs"
+      "does": "Read the state of each feature (feature.json; the State line before 2.9); fail over a limit or when two features own one domain.",
+      "file": "scripts/process/features.mjs"
     },
     {
       "name": "backlog",
@@ -1246,7 +1266,7 @@
     {
       "name": "process:intake",
       "state": "built",
-      "does": "Fetch; compare heads; list open milestones and their areas; extract open items from the last retrospective and validation; print the forecast.",
+      "does": "Fetch; compare heads; list open features and their areas; extract open items from the last retrospective and validation; print the forecast.",
       "file": "scripts/process/intake.mjs"
     },
     {
@@ -1374,13 +1394,15 @@
       "does": "Save the same states from production and compare them with the prototype snapshots."
     }
   ],
-  "milestones": {
+  "features": {
     "states": [
+      "draft",
       "specifying",
       "ready",
       "building",
       "releasing",
-      "done"
+      "done",
+      "dropped"
     ],
     "limits": {
       "specifying": null,
@@ -1388,7 +1410,7 @@
       "building": null,
       "releasing": null
     },
-    "file": "milestones.md",
+    "file": "features.md",
     "branch": "release/<id>"
   },
   "engine": {
@@ -1398,11 +1420,11 @@
   },
   "branches": {
     "main": "released code; only the user merges",
-    "release/<milestone>": "collects the stories of a milestone until its release; protected; squash only",
-    "feature/<milestone>-<story>": "one story",
-    "bugfix/<milestone>-<story>": "a regression or defect story",
+    "release/<feature>": "collects the stories of a feature until its release; protected; squash only",
+    "feature/<feature>-<story>": "one story",
+    "bugfix/<feature>-<story>": "a regression or defect story",
     "hotfix/<name>": "a fix on main",
     "chore/<name>": "process and tooling changes",
-    "prototype/<milestone>": "the prototype of a milestone; never merges"
+    "prototype/<feature>": "the prototype of a feature; never merges"
   }
 }

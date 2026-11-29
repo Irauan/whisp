@@ -2,7 +2,7 @@
 //
 //   proto:snapshot <milestone> [--scenarios <folder>] [--prototypes <folder>] [--out <folder>]
 //
-// Defaults: tests/scenarios/<milestone>, src/prototypes, docs/milestones/<milestone>/mockups.
+// Defaults: tests/scenarios/<feature>, src/prototypes, docs/features/<feature>/mockups (docs/milestones/ before 2.9).
 // Each `state(name)` of a scenario becomes `<screen>-<name>.snapshot.html`: reduced HTML, the
 // approved record. The run writes into a temporary folder first. Only when every scenario passes
 // does it replace the snapshots of the out folder, so a failed run keeps the approved ones.
@@ -11,6 +11,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { featureDir } from '../process/lib.mjs'
 import { isMain, options } from '../process/md.mjs'
 import { PROTOTYPES, prototypeEntry } from './plugin.mjs'
 import { runScenarios, scenarioFiles, SNAPSHOT } from './states.mjs'
@@ -28,7 +29,7 @@ export function main(argv, { run = runScenarios } = {}) {
   const at = (key, fallback) => resolve(root, typeof o[key] === 'string' ? o[key] : fallback)
   const scenarios = at('scenarios', `tests/scenarios/${milestone}`)
   const prototypes = at('prototypes', PROTOTYPES)
-  const out = at('out', `docs/milestones/${milestone}/mockups`)
+  const out = at('out', join(featureDir(root, milestone), 'mockups'))
   if (!prototypeEntry(join(prototypes, milestone))) {
     console.error(`proto:snapshot: no prototype in ${relative(root, join(prototypes, milestone))} (index.tsx). Check out prototype/${milestone}.`)
     return 1

@@ -1,13 +1,13 @@
 // decisions:collect copies the "Advisor decisions" of each merged story PR into
-// docs/milestones/<id>/decisions-to-review.md, so the user sees them at acceptance (ESC-5, ACC-1).
+// docs/features/<id>/decisions-to-review.md (docs/milestones/<id>/ before 2.9), so the user sees them at acceptance (ESC-5, ACC-1).
 //
-//   decisions:collect --milestone <id> [--from <prs.json>] [--ignore 12,13] [--root <folder>]
+//   decisions:collect --feature <id> [--from <prs.json>] [--ignore 12,13] [--root <folder>]
 //
 // Without --from, it asks gh for the merged PRs to release/<id>. A merged PR without the
 // section fails the run (exit 2), unless --ignore names it. "None" is a valid section.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { repoRoot } from './lib.mjs'
+import { featureDir, featureOption, repoRoot } from './lib.mjs'
 import { gh, isMain, options } from './md.mjs'
 
 /** The text under a heading named "Advisor decisions" (any level), up to the next heading of that level or higher. */
@@ -38,8 +38,9 @@ export function collectDecisions(milestone, prs, ignore = new Set()) {
 export function main(argv, runGh = gh) {
   const o = options(argv)
   const root = typeof o.root === 'string' ? o.root : repoRoot()
-  if (typeof o.milestone !== 'string') {
-    console.error('decisions:collect: --milestone <id> is required')
+  o.milestone = featureOption(o)
+  if (!o.milestone) {
+    console.error('decisions:collect: --feature <id> is required')
     return 1
   }
   let prs
@@ -54,7 +55,7 @@ export function main(argv, runGh = gh) {
   }
   const ignore = new Set(typeof o.ignore === 'string' ? o.ignore.split(',') : [])
   const { text, missing } = collectDecisions(o.milestone, prs, ignore)
-  const file = join(root, 'docs/milestones', o.milestone, 'decisions-to-review.md')
+  const file = join(featureDir(root, o.milestone), 'decisions-to-review.md')
   writeFileSync(file, text)
   console.log(`decisions:collect: wrote ${file}`)
   if (missing.length) {

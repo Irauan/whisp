@@ -4,7 +4,7 @@
 //   proto:compare <milestone> [scenario files...] [--scenarios <folder>] [--snapshots <folder>]
 //                 [--out <folder>] [--no-build]
 //
-// Defaults: tests/scenarios/<milestone>, docs/milestones/<milestone>/mockups,
+// Defaults: tests/scenarios/<feature>, docs/features/<feature>/mockups (docs/milestones/ before 2.9),
 // test-results/proto-compare/<milestone>. It builds the app first (electron-vite build), unless
 // --no-build. With scenario files, it runs only those (one story) and checks only the states they
 // reach. Without them, each snapshot must be reached too. It fails on a scenario that fails in
@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { featureDir } from '../process/lib.mjs'
 import { isMain } from '../process/md.mjs'
 import { compareStates, readStates, runScenarios, scenarioFiles } from './states.mjs'
 
@@ -48,7 +49,7 @@ export function main(argv, { run = runScenarios, build = buildApp } = {}) {
   }
   const at = (key, fallback) => resolve(root, typeof o[key] === 'string' ? o[key] : fallback)
   const scenarios = at('scenarios', `tests/scenarios/${milestone}`)
-  const snapshotsDir = at('snapshots', `docs/milestones/${milestone}/mockups`)
+  const snapshotsDir = at('snapshots', join(featureDir(root, milestone), 'mockups'))
   const out = at('out', `test-results/proto-compare/${milestone}`)
   const snapshots = readStates(snapshotsDir)
   if (snapshots.size === 0) {

@@ -1,4 +1,4 @@
-# <milestone>: feature spec
+# <feature>: feature spec
 
 State: specifying
 

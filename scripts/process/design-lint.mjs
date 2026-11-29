@@ -11,12 +11,15 @@
 //   (`*.mockup.html`) or a prototype snapshot (`*.snapshot.html`, ADR 0019). With screens, each
 //   glossary term is in their final text: text outside `data-placeholder` elements (FM-2).
 // - stories.json may name the prototype paths of a story (`prototype`); the story deletes them.
+// - stories.json may name the domains a story writes (`writes`). The feature must own each one in its
+//   feature.json (`owns`); a domain another feature owns, or no feature owns, fails (MS-5). Reads are free.
 // - With --approved: each row of "Hidden behavior" has the user's answer.
 // --summary prints the stories in build order and the hidden behavior: what the user approves (FD-4).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { z } from 'zod'
 import { repoRoot } from './lib.mjs'
+import { collect, evaluate } from './features.mjs'
 import { isMain, options, sections, table } from './md.mjs'
 
 const Story = z.object({
@@ -26,7 +29,8 @@ const Story = z.object({
   areas: z.array(z.string()).min(1, 'lists no area'),
   needs: z.array(z.string()),
   priority: z.number().int('must be a whole number'),
-  prototype: z.array(z.string()).optional()
+  prototype: z.array(z.string()).optional(),
+  writes: z.array(z.string().min(1)).optional()
 }).strict()
 export const StoriesSchema = z.object({ stories: z.array(Story).min(1, 'has no story') }).strict()
 
@@ -103,7 +107,7 @@ export function buildOrder(stories) {
   return order
 }
 
-export function lintDesign({ stories: text, design, brief, adrs = new Set(), mockups = new Map(), approved = false }) {
+export function lintDesign({ stories: text, design, brief, adrs = new Set(), mockups = new Map(), approved = false, feature = null, owners = new Map() }) {
   const errors = []
   let stories = []
   try {
@@ -137,6 +141,15 @@ export function lintDesign({ stories: text, design, brief, adrs = new Set(), moc
     state.set(s, 'done')
   }
   for (const s of names) visit(s, [])
+  if (feature) {
+    for (const s of stories) {
+      for (const d of s.writes ?? []) {
+        const owner = owners.get(d)
+        if (owner === feature) continue
+        errors.push(owner ? `${s.id}: writes ${d}, which ${owner} owns; only reads cross features` : `${s.id}: writes ${d}, which no feature owns; add it to "owns" in feature.json`)
+      }
+    }
+  }
   if (glossary(design).length === 0) errors.push('feature.spec.md has no "Glossary" table with a term')
   for (const m of design.matchAll(/docs\/adr\/(\d{4})/g)) if (!adrs.has(m[1])) errors.push(`ADR ${m[1]} does not exist in docs/adr/`)
   const sec = sections(design)
@@ -176,7 +189,10 @@ export function main(argv) {
   const mdir = join(dir, 'mockups')
   const mockups = new Map(existsSync(mdir) ? readdirSync(mdir).filter((f) => SCREEN_FILE.test(f)).map((f) => [f, readFileSync(join(mdir, f), 'utf8')]) : [])
   const design = read('feature.spec.md')
-  const { errors, stories } = lintDesign({ stories: read('stories.json'), design, brief: read('brief.md'), adrs, mockups, approved: Boolean(o.approved) })
+  // Ownership applies to features with feature.json (2.9 on). The owners come from every feature in the working tree.
+  const feature = existsSync(join(dir, 'feature.json')) ? basename(resolve(dir)) : null
+  const owners = feature ? evaluate(collect(root, false), { states: [], limits: {} }).owner : new Map()
+  const { errors, stories } = lintDesign({ stories: read('stories.json'), design, brief: read('brief.md'), adrs, mockups, approved: Boolean(o.approved), feature, owners })
   if (errors.length) {
     for (const e of errors) console.error(`design:lint: ${e}`)
     return 1

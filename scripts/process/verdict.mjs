@@ -1,6 +1,6 @@
 // process:verdict writes the verdict of a review for one commit, so a script can check it later.
 //
-//   process:verdict --milestone <id> --story <id> --sha <commit> --verdict PASS|FAIL
+//   process:verdict --feature <id> --story <id> --sha <commit> --verdict PASS|FAIL
 //                   [--findings S3-F1,S3-F2] [--checks A1=pass,A2=fail] [--root <folder>]
 //                   [--node story-review --criteria SR-1=pass,...,SR-8=pass]
 //
@@ -8,18 +8,18 @@
 // needs every criterion to pass; FAIL needs one to fail. Its file ends in -spec-<sha12>.json, and
 // merge:guard never reads it.
 //
-// The file is docs/milestones/<id>/reviews/<story>-<sha12>.json. The reviewer cannot write files,
+// The file is docs/features/<id>/reviews/<story>-<sha12>.json (docs/milestones/<id>/ before 2.9). --milestone works for --feature. The reviewer cannot write files,
 // so the engine runs this with the reviewer's report.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadProcess, repoRoot } from './lib.mjs'
+import { featureDir, featureOption, loadProcess, repoRoot } from './lib.mjs'
 import { isMain, options } from './md.mjs'
 
-export const reviewsDir = (root, milestone) => join(root, 'docs/milestones', milestone, 'reviews')
+export const reviewsDir = (root, feature) => join(featureDir(root, feature), 'reviews')
 
 export function makeVerdict(o, criteriaIds = []) {
   const errors = []
-  if (!o.milestone || o.milestone === true) errors.push('--milestone <id> is required')
+  if (!featureOption(o)) errors.push('--feature <id> is required')
   if (!o.story || o.story === true) errors.push('--story <id> is required')
   if (!/^[0-9a-f]{7,40}$/.test(String(o.sha))) errors.push('--sha must be a commit id')
   if (!['PASS', 'FAIL'].includes(o.verdict)) errors.push('--verdict must be PASS or FAIL')
@@ -63,7 +63,7 @@ export function main(argv) {
     for (const e of errors) console.error(`verdict: ${e}`)
     return 1
   }
-  const dir = reviewsDir(root, o.milestone)
+  const dir = reviewsDir(root, featureOption(o))
   mkdirSync(dir, { recursive: true })
   const file = join(dir, `${verdict.story}-${verdict.node ? 'spec-' : ''}${verdict.sha.slice(0, 12)}.json`)
   writeFileSync(file, `${JSON.stringify(verdict, null, 2)}\n`)

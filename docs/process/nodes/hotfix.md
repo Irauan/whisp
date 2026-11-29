@@ -17,5 +17,5 @@ Guards:
 
 - HOT-1: Branch `hotfix/<name>` from `main`. Write a failing test, then the fix.
 - HOT-2: A reviewer checks it. The user merges it to `main`.
-- HOT-3: Sync `main` into each open milestone through `milestone-sync`.
+- HOT-3: Sync `main` into each open release branch through `release-sync`.
 - HOT-4: Count it as a defect after acceptance in the next retrospective.

@@ -1,13 +1,13 @@
-// tests:lint checks that each acceptance test names a check of its milestone's brief (TEST-1).
+// tests:lint checks that each acceptance test names a check of its feature's brief (TEST-1).
 //
-//   tests:lint <milestone> [--root <folder>]
+//   tests:lint <feature> [--root <folder>]
 //
 // It parses each spec under tests/acceptance/<milestone>/ with swc (a syntax tree, not a regex),
 // finds each test(...) call with a literal title, and needs a brief check id in the title.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, relative } from 'node:path'
-import { repoRoot } from './lib.mjs'
+import { featureDir, repoRoot } from './lib.mjs'
 import { isMain, options, sections, table } from './md.mjs'
 
 /** Titles of test(...) and test.<x>(...) calls with a literal first argument. */
@@ -62,13 +62,13 @@ export function main(argv) {
   const o = options(argv)
   const root = typeof o.root === 'string' ? o.root : repoRoot()
   const id = o._[0]
-  const brief = join(root, 'docs/milestones', id ?? '', 'brief.md')
+  const brief = join(featureDir(root, id ?? ''), 'brief.md')
   const dir = join(root, 'tests/acceptance', id ?? '')
   if (!id || !existsSync(brief) || !existsSync(dir)) {
-    console.error('tests:lint: a milestone with a brief and acceptance tests is required')
+    console.error('tests:lint: a feature with a brief and acceptance tests is required')
     return 1
   }
-  const ids = [...table(sections(readFileSync(brief, 'utf8')).get('Acceptance checks') ?? '').map((r) => r.ID).filter(Boolean), ...specIds(join(root, 'docs/milestones', id, 'stories'))]
+  const ids = [...table(sections(readFileSync(brief, 'utf8')).get('Acceptance checks') ?? '').map((r) => r.ID).filter(Boolean), ...specIds(join(featureDir(root, id), 'stories'))]
   let bad = 0
   let count = 0
   for (const f of specs(dir)) {

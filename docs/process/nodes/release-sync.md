@@ -1,6 +1,6 @@
-# Milestone sync
+# Release sync
 
-Owner: the engine, by script. Contract: `process.json`, node `milestone-sync`.
+Owner: the engine, by script. Contract: `process.json`, node `release-sync`.
 
 Story PRs squash to `release/*`. A release merges to `main` with a merge commit (rulesets in `.github/rulesets/`).
 
@@ -16,4 +16,4 @@ Guards:
 
 - SYNC-1: To sync, make a branch from the target and commit the source tree in one commit.
 - SYNC-2: `sync:check` must show no difference against the source for the synced paths.
-- SYNC-3: Record the runs of a sync in the ledger of the later milestone.
+- SYNC-3: Record the runs of a sync in the ledger of the later feature.

@@ -117,13 +117,13 @@ tr.lp:focus-visible{outline:2px solid var(--accent)}
 <script>
 const DATA = /*DATA*/null;
 const W=128,H=46;
-const LANES={milestone:{x:8,w:352,y:14,h:150,fill:'var(--lane1)'},design:{x:368,w:904,y:14,h:150,fill:'var(--lane1)'},engine:{y:176,h:214,fill:'var(--lane2)'},release:{y:402,h:144,fill:'var(--lane3)'}};
+const LANES={project:{x:8,w:352,y:14,h:150,fill:'var(--lane1)'},design:{x:368,w:904,y:14,h:150,fill:'var(--lane1)'},engine:{y:176,h:214,fill:'var(--lane2)'},release:{y:402,h:144,fill:'var(--lane3)'}};
 const VC={ok:'var(--ok)',warn:'var(--warn)',open:'var(--open)'};
 const VL={ok:'Decided',warn:'Proposed, to review',open:'Has an open decision'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const N=Object.fromEntries(DATA.nodes.map(n=>[n.id,n]));
 const ORDER=DATA.nodes.map(n=>n.id);
-document.getElementById('sub').innerHTML=`Version ${esc(DATA.version)}, generated from <span class="mono">docs/process/process.json</span>. A milestone is a feature: you specify its stories together and accept it in one release. Development only sees stories: the engine builds up to ${DATA.slots} ready stories at once, by priority. Click a node to review it, or a loop to trace it.`;
+document.getElementById('sub').innerHTML=`Version ${esc(DATA.version)}, generated from <span class="mono">docs/process/process.json</span>. A project has goals; a feature serves one and ships on its own. Development only sees stories: the engine builds up to ${DATA.slots} ready stories at once, by priority. Click a node to review it, or a loop to trace it.`;
 const svg=document.getElementById('g'),NS='http://www.w3.org/2000/svg';
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 el('defs',{}).innerHTML='<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker>';
