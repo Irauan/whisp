@@ -124,6 +124,19 @@ describe('the other import rules', () => {
     ])
   }, 60_000)
 
+  it('fails on production code that imports a prototype or the dev-only route (ADR 0019)', () => {
+    // A prototype may import production code and the dev route. The dev route may import production
+    // code. Renderer code that imports a prototype also breaks the renderer import rule.
+    expect(found('g-prototypes')).toEqual([
+      'production-imports-no-dev-route src/main/index.ts',
+      'production-imports-no-prototypes src/renderer/src/App.tsx',
+      'renderer-imports-only-allowed src/renderer/src/App.tsx'
+    ])
+    expect(importRuleNames()).toEqual(
+      expect.arrayContaining(['production-imports-no-prototypes', 'production-imports-no-dev-route'])
+    )
+  }, 60_000)
+
   it('fails on a domain file that reaches Node through a store', () => {
     // The reach rule of the domain reports it too.
     expect(found('g-shared-domain')).toEqual([

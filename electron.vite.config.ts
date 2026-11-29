@@ -1,6 +1,8 @@
+import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 import type { Plugin } from 'vite'
+import { prototypes } from './scripts/proto/plugin.mjs'
 
 const CSP =
   "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
@@ -29,5 +31,6 @@ export default defineConfig({
     // A sandboxed preload script must be CommonJS.
     build: { rollupOptions: { output: { format: 'cjs', entryFileNames: '[name].cjs' } } }
   },
-  renderer: { plugins: [react(), contentSecurityPolicy] }
+  // The dev-only route of ADR 0019 (`/__prototype`). Only the dev server applies the plugin.
+  renderer: { plugins: [react(), contentSecurityPolicy, prototypes({ dir: resolve(__dirname, 'src/prototypes') })] }
 })

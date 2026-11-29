@@ -1,5 +1,5 @@
 {
-  "version": "2.8.0",
+  "version": "2.8.1",
   "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -511,7 +511,7 @@
           "script": "ci"
         },
         {
-          "text": "Production code never imports src/prototypes/ (the dependency-cruiser rule of ADR 0019 is not built yet)",
+          "text": "Production code never imports src/prototypes/ or the dev-only route (dependency-cruiser, ADR 0019)",
           "kind": "script",
           "script": "architecture"
         }
@@ -1363,12 +1363,14 @@
     },
     {
       "name": "proto:snapshot",
-      "state": "planned",
+      "state": "built",
+      "file": "scripts/proto/snapshot.mjs",
       "does": "Run the scenarios on the prototype; save each state as reduced HTML in mockups/<screen>-<state>.snapshot.html."
     },
     {
       "name": "proto:compare",
-      "state": "planned",
+      "state": "built",
+      "file": "scripts/proto/compare.mjs",
       "does": "Save the same states from production and compare them with the prototype snapshots."
     }
   ],

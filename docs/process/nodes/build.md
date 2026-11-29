@@ -13,7 +13,7 @@ Guards:
 - Lock check passes (script: `lock`)
 - Story evidence matches the head (script: `acceptance:story`)
 - CI is green (script: `ci`)
-- Production code never imports src/prototypes/ (the dependency-cruiser rule of ADR 0019 is not built yet) (script: `architecture`)
+- Production code never imports src/prototypes/ or the dev-only route (dependency-cruiser, ADR 0019) (script: `architecture`)
 <!-- /contract -->
 
 - BUILD-1: Make the locked tests pass through TDD. Write unit tests first.

@@ -53,6 +53,11 @@ const IMPURE =
   `^(?:node:.*|${NODE_MODULES.join('|')})$|` +
   '(?:^|/)node_modules/(?:electron|react|react-dom)/|^(?:electron|react|react-dom)(?:/|$)'
 
+// ADR 0019: the prototype of a milestone, on the branch prototype/<milestone> only.
+const PROTOTYPES = '^src/prototypes/'
+// ADR 0019: the dev-only route. Only the dev server serves it (scripts/proto/plugin.mjs).
+const DEV_ROUTE = '^src/renderer/src/dev/'
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
@@ -162,6 +167,22 @@ module.exports = {
       severity: 'error',
       from: { path: '^src/', pathNot: '\\.test\\.tsx?$' },
       to: { path: '^tests/' }
+    },
+    {
+      name: 'production-imports-no-prototypes',
+      comment:
+        'ADR 0019 item 6: production code never imports src/prototypes/. A story copies from the prototype. Only prototype files import each other.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: PROTOTYPES },
+      to: { path: PROTOTYPES }
+    },
+    {
+      name: 'production-imports-no-dev-route',
+      comment:
+        'ADR 0019 item 3: the dev-only route (src/renderer/src/dev/) opens prototypes on the fake store. Only the route and the prototypes import it.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: [PROTOTYPES, DEV_ROUTE] },
+      to: { path: DEV_ROUTE }
     },
     {
       name: 'domain-imports-no-node-electron-react',

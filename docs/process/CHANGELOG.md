@@ -2,6 +2,16 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.8.1 (2026-11-29)
+
+- The prototype tooling of ADR 0019 is built. `proto:snapshot` and `proto:compare` are now `built`.
+- The dev-only route `/__prototype` opens `src/prototypes/<milestone>/` on a fake store and fake data. Only the dev server serves it; a production build has neither the route nor a prototype. `npm run proto -- <milestone>` opens it in a window with a temporary profile.
+- The scenario runner runs `tests/scenarios/<milestone>/*.scenario.ts` on the prototype and on the built app (`playwright.scenarios.config.ts`).
+- `proto:snapshot` saves each state as reduced HTML that `design:lint` reads. `proto:compare` fails on a state that differs, is missing, or has no snapshot.
+- Two dependency-cruiser rules: production code imports neither `src/prototypes/` nor the dev-only route. The build guard now names them.
+- Why: ADR 0019 listed this tooling as not built, so milestones had to use mockups.
+- Requested by the user through ADR 0019. No rule changed. The user approves it with the 2.8 PR.
+
 ## 2.8.0 (2026-11-29)
 
 - The brief routes to the mockup (static screens), the prototype (looks or behavior to see working), or the feature design (no screens). The prototype no longer updates mockups.
