@@ -1,6 +1,6 @@
 # Aether process
 
-Status: 2.0.0. Active from its merge to `main`. A milestone open at that merge finishes on `docs/process.md` as it is on its branch.
+Status: 2.0.0. Active from its merge to `main`. Each open milestone then migrates (`migration.md`).
 
 Principle: automated evidence replaces the user's attention. The user owns the start and the end of each milestone.
 
@@ -42,10 +42,10 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 
 These are the user's to decide.
 
-1. Commit path: `gh` with GitHub signing, or 1Password for each commit.
+1. A GitHub account for the agents, and with it the commit path (decision 0018).
 2. When the coordinator may build a story, and which roles stay separate then.
 3. The builder guard hook: prove it once, or remove it.
-4. How many milestones may be open at once, and their merge order.
+4. The building limit: 1 is proposed (`milestones.md`).
 5. A cost limit in tokens or money, next to the loop caps.
 6. Who writes the ledger. The reviewer cannot write files, the coordinator does not hold the story branch, and loops A, D and E are not per story.
 

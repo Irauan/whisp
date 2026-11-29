@@ -95,3 +95,23 @@ These enter as the 2.0 baseline. They exceed the bar of three rules per mileston
 | The coordinator checks the advisor and reads the files first | Moves to intake, in the starting session |
 | m1b: the coordinator may build | Fix and hotfix are owned by the builder; README open point 2 |
 | Merges are squashes only (2026-11-28) | `main` takes merge commits, as the ruleset says |
+
+## Open milestones
+
+Every milestone open at the merge of 2.0 migrates to it. Order: merge 2.0 to `main`, then one migration PR per milestone.
+
+Steps for each milestone:
+
+1. Sync `main` into the milestone branch (`milestone-sync`). This brings `docs/process/`, the scripts and the role files.
+2. Add the first line `State: <state>` to `plan.md`.
+3. Add the brief sections "Carried over", "Tool probes" and "Forecast". A section with nothing to say states that the milestone started before 2.0.
+4. Replace "Budget" with "Forecast". Old run caps no longer stop work. The loop caps do.
+5. Start `docs/milestones/<id>/ledger.jsonl` empty. Past runs stay in the plan. Loop caps count from the migration on.
+6. Map each open todo line of the plan to its node.
+
+| Milestone | State after migration | Notes |
+|---|---|---|
+| m1b-next-step | closing | S1 to S3 merged. Next: hand test, validation, acceptance. |
+| m2-slash-menu | building | Holds the building slot. S2 to S4 remain. |
+| m3-ai-usage | ready | Design review approved. Waits for the slot. Its branch comes from `main` when it starts. |
+| m4-pull-requests | specifying | Brief approved, plan in draft. Not committed yet. |

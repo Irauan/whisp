@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "status": "active from the merge of this version to main. Milestones open at that merge finish on docs/process.md as it is on their branch.",
+  "status": "active from the merge of this version to main. Each open milestone migrates (docs/process/migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
       "script",
@@ -30,6 +30,7 @@
         "../../CLAUDE.md",
         "README.md",
         "decisions.md",
+        "milestones.md",
         "nodes/intake.md",
         "nodes/baseline.md",
         "nodes/brief.md",
@@ -44,6 +45,7 @@
         "../../CLAUDE.md",
         "README.md",
         "decisions.md",
+        "milestones.md",
         "budgets.md",
         "scripts.md",
         "nodes/merge.md",
@@ -883,7 +885,8 @@
         "nodes/*.md": 300,
         "../../CLAUDE.md": 250,
         "../../.claude/agents/*.md": 150,
-        "../user-preferences.md": 600
+        "../user-preferences.md": 600,
+        "milestones.md": 300
       },
       "read_set": {
         "default": 1500,
@@ -964,6 +967,11 @@
       "name": "process:render",
       "state": "planned",
       "does": "Copy the inputs, outputs and guards of each node from process.json into its node file."
+    },
+    {
+      "name": "process:milestones",
+      "state": "planned",
+      "does": "Read the State line of each plan.md; fail when more milestones are building than the limit allows."
     },
     {
       "name": "process:intake",
@@ -1052,5 +1060,22 @@
       "state": "planned",
       "does": "Count rule id citations in verdicts and PRs; list rules to remove."
     }
-  ]
+  ],
+  "milestones": {
+    "states": [
+      "specifying",
+      "ready",
+      "building",
+      "closing",
+      "done"
+    ],
+    "limits": {
+      "specifying": null,
+      "ready": null,
+      "building": 1,
+      "closing": null
+    },
+    "state_line": "State: <state> as the first line of plan.md",
+    "file": "milestones.md"
+  }
 }

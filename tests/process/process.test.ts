@@ -92,6 +92,12 @@ describe('process:check', () => {
     expect(errorsOf(root).join('\n')).toContain('docs/process/nodes/waiting.md has 12 rules')
   })
 
+  it('fails when a milestone limit names an unknown state', () => {
+    const root = copy()
+    editGraph(root, (g) => { g.milestones.limits.testing = 1 })
+    expect(errorsOf(root).join('\n')).toContain('milestones: limit for unknown state testing')
+  })
+
   it('fails when the changelog has no entry for the version', () => {
     const root = copy()
     editGraph(root, (g) => { g.version = '9.9.9' })

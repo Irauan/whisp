@@ -59,7 +59,12 @@ export const ProcessSchema = z.object({
       preference_patterns: z.number().int().positive()
     }).passthrough()
   }).passthrough(),
-  scripts: z.array(Script)
+  scripts: z.array(Script),
+  milestones: z.object({
+    states: z.array(z.string()).min(2),
+    limits: z.record(z.string(), z.number().int().positive().nullable()),
+    file: z.string()
+  }).passthrough()
 }).passthrough()
 
 /** Reads and validates the graph. Throws with the zod issues when it is not valid. */
@@ -129,6 +134,9 @@ export function checkProcess(root) {
     }
   }
   for (const l of p.loops) if (!usedLoops.has(l.id)) errors.push(`loop ${l.id}: no edge belongs to it`)
+  const states = new Set(p.milestones.states)
+  for (const s of Object.keys(p.milestones.limits)) if (!states.has(s)) errors.push(`milestones: limit for unknown state ${s}`)
+  if (!existsSync(join(root, repoPath(p.milestones.file)))) errors.push(`milestones: file ${repoPath(p.milestones.file)} is missing`)
   for (const s of p.scripts) {
     if (s.state === 'built' && (!s.file || !existsSync(join(root, s.file)))) errors.push(`script ${s.name}: built, but its file is missing`)
   }
