@@ -162,7 +162,7 @@
     "prototype": {
       "status": "open",
       "notes": [
-        "Reviewed 2026-11-29: instead of the mockup, in the real app. Its snapshots are the record; each story deletes its parts."
+        "Reviewed 2026-11-29: instead of the mockup, in the real app, on a branch that never merges. The test author writes the scenarios; the snapshots are the record."
       ],
       "open": [
         "ADR 0019 waits for your approval. Its dev route, fake store, proto:snapshot and proto:compare are not built."
@@ -232,7 +232,7 @@
     "Loops cap executions; each agent stage caps its tokens per run.",
     "No coordinator: the engine is a script. The builder guard hook is removed.",
     "New and changed scenarios per story; the full suite once, locally, before the release PR.",
-    "The ledger lives in the release branch. Each story deletes its prototype parts before validation.",
+    "The ledger lives in the release branch. The prototype branch never merges; a story deletes any prototype part it brings.",
     "Design is a lane: feature design once, then design and review each story.",
     "Architecture changes are ADRs (docs/adr/); process and tooling decisions are records (docs/records/).",
     "Mockups come before the feature design; you approve screens, then the story summary and the hidden behavior.",

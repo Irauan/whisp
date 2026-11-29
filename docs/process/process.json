@@ -49,7 +49,8 @@
         "../../.claude/agents/test-author.md",
         "README.md",
         "escalation.md",
-        "nodes/tests.md"
+        "nodes/tests.md",
+        "nodes/prototype.md"
       ]
     },
     "builder": {
@@ -305,8 +306,8 @@
         "docs/adr/0019-dev-only-prototypes.md"
       ],
       "outputs": [
-        "src/prototypes/<milestone>/: working screens in the real app, on a fake store and fake data",
-        "tests/scenarios/<milestone>/: each validated path, as steps and an expected result",
+        "prototype/<milestone> branch: src/prototypes/<milestone>/ in the real app, on a fake store and fake data; it never merges",
+        "tests/scenarios/<milestone>/, by the test author: each path you validated, as steps and an expected result",
         "mockups/<screen>-<state>.snapshot.html: each state a scenario reaches, as reduced HTML",
         "mockups/decisions.md: each decision no screen shows"
       ],
@@ -317,7 +318,7 @@
           "script": "proto:snapshot"
         },
         {
-          "text": "The prototype PR changes only the prototype, its scenarios and the mockups",
+          "text": "The prototype branch never merges",
           "kind": "script",
           "script": "merge:guard"
         },
@@ -480,13 +481,13 @@
         "approved mockups",
         "feature.spec.md",
         "docs/architecture.md",
-        "src/prototypes/<milestone>/: copy from it, never import it"
+        "the prototype branch: copy from it, never import it"
       ],
       "outputs": [
         "code and unit tests",
         "story PR",
         "tests/evidence/<branch>.json",
-        "the prototype paths of the story, deleted"
+        "the prototype paths stories.json gives the story: brought only when needed, then deleted"
       ],
       "guards": [
         {
@@ -548,7 +549,7 @@
           "script": "proto:compare"
         },
         {
-          "text": "The story deletes only its prototype paths from stories.json",
+          "text": "Prototype code only at the paths stories.json gives the story",
           "kind": "judgment"
         }
       ],
@@ -1299,7 +1300,7 @@
     {
       "name": "merge:guard",
       "state": "built",
-      "does": "Refuse a merge without a release/<id> base and green CI. A feature/ or bugfix/ head needs a PASS verdict for its head SHA; a prototype/<id> head may change only the prototype, its scenarios and the mockups. Then squash.",
+      "does": "Refuse a merge without a PASS verdict for the head SHA, green CI, a release/<id> base and a feature/ or bugfix/ head; a prototype/ head never merges. Then squash.",
       "file": "scripts/process/merge-guard.mjs"
     },
     {
@@ -1400,6 +1401,6 @@
     "bugfix/<milestone>-<story>": "a regression or defect story",
     "hotfix/<name>": "a fix on main",
     "chore/<name>": "process and tooling changes",
-    "prototype/<milestone>": "one prototype PR; only the prototype, its scenarios and the mockups"
+    "prototype/<milestone>": "the prototype of a milestone; never merges"
   }
 }
