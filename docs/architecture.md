@@ -20,9 +20,10 @@ Status: baseline from step 0 of `docs/process.md`. The records in `docs/decision
 | Repository | A Git repository under the workspace directory of a profile. Aether finds it on disk and does not save it. |
 | Session | One conversation with one agent in one profile. It has a source path, a main directory and a list of additional directories. |
 | Turn | One user message and the reply of the agent. |
-| Entry | One saved item of a conversation: user text, agent text, thought, tool call, plan, notice, card of the agent (`answers`) or next-step card (`next-step`). A `user` entry can carry images. |
+| Entry | One saved item of a conversation: user text, agent text, thought, tool call, plan, notice, card of the agent (`answers`) or next-step card (`next-step`). A `user` entry can carry images. A `tool` entry can carry a description and an output. |
 | Image | A picture that the user pastes into a composer. It goes to the agent with the message and shows as a thumbnail. Not an attachment: attachments are files and folders of the first message, as links. |
 | Decision card | The card in the transcript that asks the user for a decision. It has two sources: a permission request of the agent, and a `next_step` call of Claude (the next-step card). |
+| Tool group | A run of tool calls with no other entry between them, shown as one line. A view only: the transcript saves one `tool` entry for each call. |
 | Slice | One use case, from the UI to the saved data, in one folder. |
 | Contract | The name, input schema, result and errors of one slice. |
 | Agent process | One ACP adapter process and its Claude process, for one session. |
@@ -242,6 +243,15 @@ The main process asks these questions, and stores the answers. The renderer cann
 - A live process that did not report the image capability refuses the message at once (`images-unsupported`) and saves nothing. With no live process, the message is accepted and saved with its images. When the new process reports no image capability, the turn sends the prompt without the images and adds a notice with the code `images-unsupported`. The entry keeps its images.
 - The composer reads a paste from the event (`clipboardData`) only, never from the system clipboard. A paste with plain text is a text paste. A paste with no text and image files adds thumbnails. The handler sits on the composer box in the capture phase.
 - On `session/load`, the adapter replays `user_message_chunk` updates with images. `providers/acp` returns null for them: the transcript comes from the database.
+
+### Tool groups
+
+- A tool group is a view. The transcript saves one `tool` entry for each call. The renderer folds each run of `tool` entries into one line (`tool-groups.ts`). An entry that shows something ends the run: text, a thought, a message of the user, a card, a notice, a plan with a marker. A plan entry with no marker does not end it.
+- The `tool` entry has two optional fields, `description` and `output`. No migration: an entry without them is valid. The slice (`entry.ts`, `transcript.store.ts`) cuts them before it saves. The description has at most 500 characters and "…". The output loses a Markdown fence around the whole text, and then has at most 20,000 characters and the line "… (output cut at 20,000 characters)". An empty output is not saved.
+- The port updates `tool` and `tool-update` carry `description` and `output`, both optional. `providers/acp` reads the description from `rawInput.description`, else `rawInput.command_description`, only for a call of the Claude tool `Bash` or `PowerShell`. It reads the output from the `text` content blocks of an update with the status `completed` or `failed`. `toolNameOf` is a part of `AcpRecipe`. The process remembers the tool name of each call ID, because a later update can omit `_meta`. `translateUpdate` stays pure and receives the tool name. The process passes the description and the output through `redact`.
+- The output can hold the text of a file that Claude read or of a page that it fetched. `redact` removes only the values that Aether gave the agent. The database is in the data folder of the user (decision of the user, S3 spec, open choice 1).
+- A group is open while the turn runs: the status is `starting` or `working` and the group is after the last `user` entry. It closes at the turn end. A choice of the user, kept in the state of `Transcript` by the ID of the first call of the group, wins until the window closes. A call runs only while the status is `starting` or `working`, so a call left `in_progress` after a crash shows no spinner and no time. The time of a running group is a view of this window and is never saved.
+- A closed group keeps its rows in the page with the attribute `hidden`, so they are out of the accessibility tree. The group line is a button with `aria-expanded`. The wrapper of the group has no role. A row keeps the role `group` and the title as its name.
 
 ### Agent environment
 

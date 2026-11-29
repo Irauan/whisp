@@ -1245,6 +1245,136 @@ dialog.image-dialog {
   font-size: 12px;
 }
 
+/* A tool group (story S3 of m1b-next-step): the line, and the rows under it. The rows keep the look of a tool call. */
+.tool-group {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tool-group-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  max-width: 100%;
+  padding: 2px 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tool-group-line:hover {
+  color: var(--text);
+}
+
+.tool-group-line > svg {
+  flex: none;
+}
+
+.tool-time {
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The rows are indented under the line. `hidden` must win over the grid: a closed group is not in the accessibility tree. */
+.tool-group-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 4px 0 0 16px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.tool-group-body[hidden] {
+  display: none;
+}
+
+.tool-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+button.tool-toggle {
+  cursor: pointer;
+}
+
+.tool-toggle > svg,
+.tool-chevron {
+  flex: none;
+}
+
+.tool-chevron {
+  width: 14px;
+  height: 14px;
+}
+
+.tool-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-status {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+}
+
+/* The details of a row: the command, then the output, in monospace. The output scrolls above 240 px. */
+.tool-details {
+  display: grid;
+  min-width: 0;
+  margin-left: 22px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.tool-command,
+.tool-output {
+  margin: 0;
+  padding: 8px 10px;
+  font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tool-command {
+  color: var(--text);
+}
+
+.tool-command + .tool-output {
+  border-top: 1px solid var(--line);
+}
+
+.tool-output {
+  max-height: 240px;
+  overflow: auto;
+  color: var(--muted);
+}
+
+.tool-output-failed {
+  color: var(--danger);
+}
+
 .tool-done {
   color: var(--accent);
 }

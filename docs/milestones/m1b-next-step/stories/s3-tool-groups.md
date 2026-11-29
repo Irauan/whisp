@@ -135,7 +135,7 @@ See the mockup.
 Hot item: the saved format.
 
 - The `tool` entry gets two optional fields: `description` (`z.string().max(501).optional()`, the cut text) and `output` (`z.string().max(20_100).optional()`). The slice cuts before it saves, so a write never fails on the length. An entry without them keeps today's shape, so old rows parse. No migration.
-- `entryViewSchema` is part of `open.contract.ts`, so the contract examples get a tool entry with the two fields.
+- `entryViewSchema` is part of `open.contract.ts`. The contract examples are inputs only, so they get no new example. `entry.test.ts` covers the saved shape.
 - The port update `tool-update` gets `description?: string | null` and `output?: string | null`. The update `tool` (the first `tool_call`) gets the same, for an agent that sends them at once.
 
 ## Interfaces
@@ -145,7 +145,7 @@ Hot item: the saved format.
 - `src/providers/acp/acp-agents.ts`: the process remembers the tool name per call ID; `translateUpdate` reads `rawInput` and `content` and gets the tool name; the description and the output go through `redact`.
 - `src/features/sessions/entry.ts`: the two fields. `transcript.store.ts` `updateTool`: saves them, strips the fence, cuts the output.
 - Renderer: a pure helper `tool-groups.ts` (the groups, the summary, the running label, the time text; unit-tested), a component `ToolGroup.tsx`, and `Transcript.tsx` renders groups in place of single rows.
-- `open.contract.ts`: no new field, but new valid examples (the entry schema changed).
+- `open.contract.ts`: no change. Its examples are inputs only. `entry.test.ts` covers the new fields of the entry schema.
 
 ## Terms
 

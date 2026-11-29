@@ -160,7 +160,7 @@ test.describe('S8 session frame', () => {
     await wheelOver(page, log, 100_000, check)
     await expect.poll(() => isAtBottom(log), { message: `${check}: the wheel does not scroll the log back to the bottom.` }).toBe(true)
     await chat.control.open('follow-3')
-    await expect(log.getByRole('group', { name: 'Read todo.txt' }), `${check}: the last tool call does not show.`).toHaveCount(1)
+    await expect(log.getByRole('group', { name: 'Read todo.txt', includeHidden: true }), `${check}: the last tool call does not show.`).toHaveCount(1)
     await expect(log, `${check}: the last part of the reply does not show.`).toContainText('Line 40 of the last part.')
     await expect
       .poll(() => isAtBottom(log), { message: `${check}: back at the bottom, the log "Transcript" does not follow the new entries again.` })

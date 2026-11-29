@@ -96,7 +96,7 @@
     "story": "m1-chat/s4"
   },
   "tests/acceptance/m1-chat/s4/fixture.ts": {
-    "sha256": "2a8bb2ba1d4af4f433ec2cb187081e9e16f8f349daa12a588896871eac41f367",
+    "sha256": "e38e46e72d63375e187b06daa631b47e65657298b6bac89d811f67ba6439ff25",
     "story": "m1-chat/s4"
   },
   "tests/acceptance/m1-chat/s4/mode.spec.ts": {
@@ -200,7 +200,7 @@
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/frame.spec.ts": {
-    "sha256": "78dfe135064e90b18d554733047442a31decbc1aa646ef7781ddc70f7b693cc7",
+    "sha256": "1241955603eeb3e1603a7d6011dc7b85122af63c11ee4069cfd33e7a3ebd8a38",
     "story": "m1-chat/s8"
   },
   "tests/acceptance/m1-chat/s8/frame.ts": {
@@ -270,6 +270,22 @@
   "tests/acceptance/m1b-next-step/s2/send.spec.ts": {
     "sha256": "c1449276fc551a59bf2a98765551894e9a0009f2a02ceaf72bcd05eb9c1ead02",
     "story": "m1b-next-step/s2"
+  },
+  "tests/acceptance/m1b-next-step/s3/fixture.ts": {
+    "sha256": "b4f46fb38302008822fa53bfefb45143d114e6e6696375b483f01c1e865ed119",
+    "story": "m1b-next-step/s3"
+  },
+  "tests/acceptance/m1b-next-step/s3/groups.spec.ts": {
+    "sha256": "b11b41d1c3ca7e8d69e617c9d7cdc4a4bdd486d59c9de6d88d72bd211066f219",
+    "story": "m1b-next-step/s3"
+  },
+  "tests/acceptance/m1b-next-step/s3/restart.spec.ts": {
+    "sha256": "be253606b4166416b2e3f698461b988969c31dc08567eec16f7ec68e842bd49d",
+    "story": "m1b-next-step/s3"
+  },
+  "tests/acceptance/m1b-next-step/s3/running.spec.ts": {
+    "sha256": "b2d3056cb70ea3b3a03e4879acdb2e629b8fe3f6e0c6ffb4df3130b707698e36",
+    "story": "m1b-next-step/s3"
   },
   "tests/acceptance/support/hidden-windows.cjs": {
     "sha256": "c9a4f113a4afe89aa95bd39ac70ef25532e4020bd8b39dde3adc8240bd60f9cb",

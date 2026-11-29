@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { AgentUpdate } from '../../building-blocks/agent.port'
 import {
   entrySchema,
   failedTool,
@@ -99,6 +100,80 @@ describe('tool entries', () => {
     expect(isOpenTool({ ...tool, status: 'failed' })).toBe(false)
     expect(isOpenTool({ kind: 'agent', text: 'x' })).toBe(false)
     expect(failedTool(tool)).toEqual({ ...tool, status: 'failed' })
+  })
+})
+
+describe('tool entries, the description and the output (S3)', () => {
+  const update = (part: Partial<Extract<AgentUpdate, { type: 'tool-update' }>> = {}): Extract<AgentUpdate, { type: 'tool-update' }> => ({
+    type: 'tool-update',
+    id: 't1',
+    title: null,
+    toolKind: null,
+    status: null,
+    ...part
+  })
+
+  it('reads an old tool entry with no description and no output, and an entry with both (T13)', () => {
+    expect(entrySchema.parse(tool)).toEqual(tool)
+    const full = { ...tool, status: 'completed', description: 'Print hi', output: 'hi' }
+    expect(entrySchema.parse(full)).toEqual(full)
+  })
+
+  it('refuses a description of more than 501 characters, and an output of more than 20,100', () => {
+    expect(entrySchema.safeParse({ ...tool, description: 'a'.repeat(501) }).success).toBe(true)
+    expect(entrySchema.safeParse({ ...tool, description: 'a'.repeat(502) }).success).toBe(false)
+    expect(entrySchema.safeParse({ ...tool, output: 'a'.repeat(20_100) }).success).toBe(true)
+    expect(entrySchema.safeParse({ ...tool, output: 'a'.repeat(20_101) }).success).toBe(false)
+  })
+
+  it('saves the description and the output of the first announcement', () => {
+    const entry = toolEntry({ type: 'tool', id: 't1', title: 'Run it', toolKind: 'execute', status: 'completed', description: 'Print hi', output: '```console\nhi\n```' })
+    expect(entry).toEqual({ ...tool, status: 'completed', description: 'Print hi', output: 'hi' })
+    expect(toolEntry({ type: 'tool', id: 't1', title: 'Run it', toolKind: 'execute', status: 'in_progress', description: null, output: null })).toEqual(tool)
+  })
+
+  it('keeps the saved description and output when an update gives null or none (the completed update has no rawInput)', () => {
+    const described = { ...tool, description: 'Print hi' }
+    expect(mergeTool(described, update({ status: 'completed', output: '```console\nhi\n```' }))).toEqual({ ...described, status: 'completed', output: 'hi' })
+    const done = { ...described, status: 'completed' as const, output: 'hi' }
+    expect(mergeTool(done, update({ description: null, output: null }))).toEqual(done)
+    expect(mergeTool(done, update({ description: 'Other', output: 'more' }))).toEqual({ ...done, description: 'Other', output: 'more' })
+  })
+
+  it('does not save an empty output, so the row has no chevron (a fence with nothing in it, or only spaces)', () => {
+    expect(mergeTool(tool, update({ output: '```\n```' }))).toEqual(tool)
+    expect(mergeTool(tool, update({ output: '' }))).toEqual(tool)
+    expect(mergeTool(tool, update({ description: '' }))).toEqual(tool)
+  })
+
+  it('cuts a description of 600 characters at 500, with "…" at the end (T15)', () => {
+    const saved = mergeTool(tool, update({ description: 'd'.repeat(600) }))
+    expect(saved.description).toBe(`${'d'.repeat(500)}…`)
+    expect(entrySchema.safeParse(saved).success).toBe(true)
+    expect(mergeTool(tool, update({ description: 'd'.repeat(500) })).description).toBe('d'.repeat(500))
+  })
+
+  it('cuts an output of 25,000 characters to its first 20,000, a new line and the cut line (T9)', () => {
+    const saved = mergeTool(tool, update({ output: 'x'.repeat(25_000) }))
+    expect(saved.output).toBe(`${'x'.repeat(20_000)}\n… (output cut at 20,000 characters)`)
+    expect(entrySchema.safeParse(saved).success).toBe(true)
+    expect(mergeTool(tool, update({ output: 'x'.repeat(20_000) })).output).toBe('x'.repeat(20_000))
+  })
+
+  it('removes the fence before it cuts, so a fenced output of 20,000 characters is not cut', () => {
+    expect(mergeTool(tool, update({ output: `\`\`\`\n${'y'.repeat(20_000)}\n\`\`\`` })).output).toBe('y'.repeat(20_000))
+  })
+
+  it('removes a fence of four backticks, and the plain fence of a failed call (T16)', () => {
+    expect(mergeTool(tool, update({ output: '````markdown\nline with ``` inside\nsecond\n````' })).output).toBe('line with ``` inside\nsecond')
+    expect(mergeTool(tool, update({ status: 'failed', output: "```\nsrc/app.ts:12 'value' is never used.\n```\n" })).output).toBe("src/app.ts:12 'value' is never used.")
+    expect(mergeTool(tool, update({ output: '```console\nhello-probe\n```' })).output).toBe('hello-probe')
+  })
+
+  it('keeps text that is no whole fence', () => {
+    for (const text of ['```\nopen only', 'before\n```\nx\n```', '```\nx\n````', '````\nx\n```', 'plain `code` text', '```js\nx\n``` after', '```\na\n```\nb\n```', '```\na\n```\n\n```\nb\n```']) {
+      expect(mergeTool(tool, update({ output: text })).output).toBe(text)
+    }
   })
 })
 

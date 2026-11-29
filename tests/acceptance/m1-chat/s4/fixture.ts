@@ -342,7 +342,7 @@ export const stopButton = (page: Page) => inMain(page).getByRole('button', { nam
 export const working = (page: Page) => inMain(page).getByText('Working', { exact: true })
 export const starting = (page: Page) => inMain(page).getByText('Starting Claude Code')
 export const alerts = (page: Page) => inMain(page).getByRole('alert')
-export const toolCall = (page: Page, title: string) => transcript(page).getByRole('group', { name: title })
+export const toolCall = (page: Page, title: string) => transcript(page).getByRole('group', { name: title, includeHidden: true })
 
 /** Checks that the transcript shows this text as one entry, for example a reply. */
 export async function expectInTranscript(page: Page, text: string, message: string): Promise<void> {

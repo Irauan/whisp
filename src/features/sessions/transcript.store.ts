@@ -298,7 +298,9 @@ export class Transcript {
       this.addEntry(sessionId, toolEntry(update))
       return
     }
-    this.replace(sessionId, { id: known.id, entry: toolEntry(update) })
+    // A field that the new announcement leaves out keeps its saved value, as in an update (spec S3, "Data from the agent").
+    const again = known.entry.kind === 'tool' ? mergeTool(known.entry, { ...update, type: 'tool-update' }) : toolEntry(update)
+    this.replace(sessionId, { id: known.id, entry: again })
   }
 
   /** A change of a tool call. An update for a call that Aether does not know changes nothing. */

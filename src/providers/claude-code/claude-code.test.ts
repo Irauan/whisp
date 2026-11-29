@@ -142,8 +142,8 @@ describe('claudeCodeRecipe, the tool next_step of Aether (decision 0018)', () =>
   })
 
   it('reads the tool name of an update from its _meta, and gives null for any other shape', () => {
-    expect(recipe?.toolNameOf({ claudeCode: { toolName: 'mcp__aether__next_step' } })).toBe('mcp__aether__next_step')
-    expect(recipe?.toolNameOf({ claudeCode: { toolName: 'Read' } })).toBe('Read')
-    for (const meta of [undefined, null, 'x', {}, { claudeCode: null }, { claudeCode: {} }, { claudeCode: { toolName: 7 } }]) expect(recipe?.toolNameOf(meta)).toBeNull()
+    expect(claudeCodeRecipe().toolNameOf({ claudeCode: { toolName: 'mcp__aether__next_step' } })).toBe('mcp__aether__next_step')
+    expect(claudeCodeRecipe().toolNameOf({ claudeCode: { toolName: 'Read' } })).toBe('Read')
+    for (const meta of [undefined, null, 'x', {}, { claudeCode: null }, { claudeCode: {} }, { claudeCode: { toolName: 7 } }]) expect(claudeCodeRecipe().toolNameOf(meta)).toBeNull()
   })
 })

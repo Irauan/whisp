@@ -101,8 +101,41 @@ function textOf(content: unknown): string | null {
   return block.type === 'text' && typeof block.text === 'string' && block.text !== '' ? block.text : null
 }
 
-/** Turns a `session/update` of ACP into an update of the port. An update that Aether does not show gives null. */
-export function translateUpdate(update: SessionUpdate, modeOf: (id: string) => Mode | null = () => null): AgentUpdate | null {
+/** The tools of Claude whose input has a description of the call (story S3 of m1b-next-step). */
+const DESCRIBED_TOOLS: readonly string[] = ['Bash', 'PowerShell']
+
+/**
+ * The description of a call, from its `rawInput`: `description`, else `command_description`. Only a call of a shell
+ * tool has one. A value that is no text, or an empty text, gives nothing.
+ */
+function descriptionOf(rawInput: unknown, toolName: string | null): { description: string } | Record<string, never> {
+  if (toolName === null || !DESCRIBED_TOOLS.includes(toolName) || typeof rawInput !== 'object' || rawInput === null) return {}
+  const input = rawInput as { description?: unknown; command_description?: unknown }
+  for (const value of [input.description, input.command_description]) {
+    if (typeof value === 'string' && value !== '') return { description: value }
+  }
+  return {}
+}
+
+/**
+ * The output of a call: the text of the `text` content blocks of an update that ends the call, joined with a new
+ * line. The content of an earlier update (Claude's description) is no output. Other block types give nothing.
+ */
+function outputOf(content: unknown, status: ToolStatus | null): { output: string } | Record<string, never> {
+  if ((status !== 'completed' && status !== 'failed') || !Array.isArray(content)) return {}
+  const texts = content.flatMap((item: unknown) => {
+    const block = item as { type?: unknown; content?: unknown } | null
+    const text = block?.type === 'content' ? textOf(block.content) : null
+    return text === null ? [] : [text]
+  })
+  return texts.length === 0 ? {} : { output: texts.join('\n') }
+}
+
+/**
+ * Turns a `session/update` of ACP into an update of the port. An update that Aether does not show gives null.
+ * `toolName` is the name of the Claude tool of a tool call, from this update or an earlier one of the same call.
+ */
+export function translateUpdate(update: SessionUpdate, modeOf: (id: string) => Mode | null = () => null, toolName: string | null = null): AgentUpdate | null {
   switch (update.sessionUpdate) {
     case 'current_mode_update': {
       const mode = modeOf(update.currentModeId)
@@ -116,22 +149,30 @@ export function translateUpdate(update: SessionUpdate, modeOf: (id: string) => M
       const text = textOf(update.content)
       return text === null ? null : { type: 'thought', text }
     }
-    case 'tool_call':
+    case 'tool_call': {
+      const status = toolStatus(update.status) ?? 'pending'
       return {
         type: 'tool',
         id: update.toolCallId,
         title: update.title || 'Tool call',
         toolKind: update.kind || 'other',
-        status: toolStatus(update.status) ?? 'pending'
+        status,
+        ...descriptionOf(update.rawInput, toolName),
+        ...outputOf(update.content, status)
       }
-    case 'tool_call_update':
+    }
+    case 'tool_call_update': {
+      const status = toolStatus(update.status)
       return {
         type: 'tool-update',
         id: update.toolCallId,
         title: update.title || null,
         toolKind: update.kind || null,
-        status: toolStatus(update.status)
+        status,
+        ...descriptionOf(update.rawInput, toolName),
+        ...outputOf(update.content, status)
       }
+    }
     case 'plan':
       return {
         type: 'plan',
@@ -250,6 +291,8 @@ class AcpProcess implements AgentProcess {
   private readonly elicitations = new Map<string, PendingElicitation>()
   /** The tool calls that the agent announced, by ID. A permission request of the real adapter names only the ID. */
   private readonly tools = new Map<string, KnownTool>()
+  /** The name of the Claude tool of each tool call, by ID, from the first update of the call that names it. */
+  private readonly toolNames = new Map<string, string>()
   /** The model that the agent reported last. A later report of another model is a change. */
   private modelBase: string | null = null
   /** The MCP server `aether`, when this process serves it to the agent (decision 0018). Null: the agent starts as before. */
@@ -393,8 +436,8 @@ class AcpProcess implements AgentProcess {
             // The tool `next_step` shows as a card, never as a tool row.
             if (this.isNextStepUpdate(params.update)) return
             this.remember(params.update)
-            const update = translateUpdate(params.update, (id) => this.options.recipe.modeOf(id))
-            if (update) this.listener.update(update)
+            const update = translateUpdate(params.update, (id) => this.options.recipe.modeOf(id), this.toolNameOf(params.update))
+            if (update) this.listener.update(this.redactedUpdate(update))
             const model = this.modelChange(params.update)
             if (model !== null) this.listener.update({ type: 'model', model })
           })
@@ -465,7 +508,7 @@ class AcpProcess implements AgentProcess {
     const recipe = this.options.recipe.nextStep
     if (this.nextStepServer === null || recipe === undefined) return false
     if (update.sessionUpdate !== 'tool_call' && update.sessionUpdate !== 'tool_call_update') return false
-    const named = recipe.toolNameOf(update._meta)
+    const named = this.options.recipe.toolNameOf(update._meta)
     if (named === recipe.toolName) {
       this.nextStepCalls.add(update.toolCallId)
       return true
@@ -655,6 +698,35 @@ class AcpProcess implements AgentProcess {
     } catch (cause) {
       const log = this.options.log ?? ((message: string, detail?: unknown) => console.error(message, detail ?? ''))
       log('Aether could not handle a request of the agent.', cause)
+    }
+  }
+
+  /**
+   * The name of the Claude tool of a tool update. A later update can omit `_meta`, so the process remembers the name
+   * from the first update of each call that has one. A `tool_call` decides again, because an agent can reuse a call ID
+   * in the next turn. Any other update gives null.
+   */
+  private toolNameOf(update: SessionUpdate): string | null {
+    if (update.sessionUpdate !== 'tool_call' && update.sessionUpdate !== 'tool_call_update') return null
+    const named = this.options.recipe.toolNameOf(update._meta)
+    if (named !== null) {
+      this.toolNames.set(update.toolCallId, named)
+      return named
+    }
+    if (update.sessionUpdate === 'tool_call') {
+      this.toolNames.delete(update.toolCallId)
+      return null
+    }
+    return this.toolNames.get(update.toolCallId) ?? null
+  }
+
+  /** The update with the description and the output passed through `redact`: they can hold a value that Aether gave the agent. */
+  private redactedUpdate(update: AgentUpdate): AgentUpdate {
+    if (update.type !== 'tool' && update.type !== 'tool-update') return update
+    return {
+      ...update,
+      ...(update.description == null ? {} : { description: this.redact(update.description) }),
+      ...(update.output == null ? {} : { output: this.redact(update.output) })
     }
   }
 

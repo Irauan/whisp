@@ -9,6 +9,15 @@ export const TOOL_STATUSES = ['pending', 'in_progress', 'completed', 'failed'] a
 /** The states of a step of a plan. Aether ignores the priority of a step. */
 export const STEP_STATUSES = ['pending', 'in_progress', 'completed'] as const
 
+/** The most characters of the description of a tool call that Aether saves, before the "…" that marks the cut. */
+export const DESCRIPTION_LIMIT = 500
+
+/** The most characters of the output of a tool call that Aether saves, before the line that marks the cut. */
+export const OUTPUT_LIMIT = 20_000
+
+/** The line after a cut output. */
+export const OUTPUT_CUT_LINE = '… (output cut at 20,000 characters)'
+
 /**
  * How a card of the agent ended (spec S5, "Data"). `open` is a card that waits, and the start of the
  * next run changes it to `interrupted`: Aether stopped before the card closed.
@@ -41,12 +50,17 @@ export const entrySchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ kind: z.literal('agent'), text: z.string() }),
   z.strictObject({ kind: z.literal('thought'), text: z.string() }),
+  // A tool call. `description` is the own short text of Claude for the call, and `output` is the text that the call
+  // gave (story S3 of m1b-next-step). The slice cuts both before it saves, so a write never fails on the length. An
+  // entry without them keeps the old shape, so the old rows parse.
   z.strictObject({
     kind: z.literal('tool'),
     toolId: z.string(),
     title: z.string(),
     toolKind: z.string(),
-    status: z.enum(TOOL_STATUSES)
+    status: z.enum(TOOL_STATUSES),
+    description: z.string().max(DESCRIPTION_LIMIT + 1).optional(),
+    output: z.string().max(OUTPUT_LIMIT + 100).optional()
   }),
   // A plan entry keeps the state of each step, so that a later story can show the plan as a todo list.
   z.strictObject({
@@ -215,18 +229,71 @@ export const closedNextStep = (entry: NextStepEntry, outcome: Exclude<NextStepOu
 /** The entry of a next-step card that the user answered with one of its labels. */
 export const answeredNextStep = (entry: NextStepEntry, label: string): NextStepEntry => ({ ...entry, outcome: 'submitted', answer: label })
 
-/** The entry for a tool call that the agent announces. */
-export function toolEntry(update: Extract<AgentUpdate, { type: 'tool' }>): ToolEntry {
-  return { kind: 'tool', toolId: update.id, title: update.title, toolKind: update.toolKind, status: update.status }
+/** A text that Markdown fences as a whole: three or more backticks and an optional language, then the same backticks on the last line. */
+const WHOLE_FENCE = /^(`{3,})[^`\r\n]*\r?\n(?:([\s\S]*?)\r?\n)?\1[ \t]*$/
+
+/**
+ * The text of a whole fence without the fence lines. Any other text stays as it is, also a text with a line of the
+ * same backticks inside: that is two fences with text between them, not one.
+ */
+function withoutFence(text: string): string {
+  const fenced = WHOLE_FENCE.exec(text.trimEnd())
+  if (fenced === null) return text
+  const body = fenced[2] ?? ''
+  return body.split(/\r?\n/).some((line) => line.trimEnd() === fenced[1]) ? text : body
 }
 
-/** The tool entry after an update. A field that the update leaves out keeps its value. */
-export function mergeTool(entry: ToolEntry, update: Extract<AgentUpdate, { type: 'tool-update' }>): ToolEntry {
+/** The first `length` characters, without a lone half of a surrogate pair at the cut. */
+function head(text: string, length: number): string {
+  const last = text.charCodeAt(length - 1)
+  return text.slice(0, last >= 0xd800 && last <= 0xdbff ? length - 1 : length)
+}
+
+/**
+ * The output of a tool call as Aether saves it: without a Markdown fence around the whole text, cut to its first
+ * 20,000 characters with a line that says so. An empty output gives undefined: the row has nothing to show.
+ */
+export function savedOutput(text: string): string | undefined {
+  const bare = withoutFence(text)
+  if (bare.trim() === '') return undefined
+  return bare.length > OUTPUT_LIMIT ? `${head(bare, OUTPUT_LIMIT)}\n${OUTPUT_CUT_LINE}` : bare
+}
+
+/** The description of a tool call as Aether saves it: cut at 500 characters, with "…" at the end. Empty gives undefined. */
+export function savedDescription(text: string): string | undefined {
+  if (text.trim() === '') return undefined
+  return text.length > DESCRIPTION_LIMIT ? `${head(text, DESCRIPTION_LIMIT)}…` : text
+}
+
+/** The two optional fields of a tool entry, or nothing for a field that has no value. */
+function detailsOf(description: string | undefined, output: string | undefined): { description?: string; output?: string } {
+  return { ...(description === undefined ? {} : { description }), ...(output === undefined ? {} : { output }) }
+}
+
+/** The entry for a tool call that the agent announces. */
+export function toolEntry(update: Extract<AgentUpdate, { type: 'tool' }>): ToolEntry {
   return {
-    ...entry,
+    kind: 'tool',
+    toolId: update.id,
+    title: update.title,
+    toolKind: update.toolKind,
+    status: update.status,
+    ...detailsOf(update.description == null ? undefined : savedDescription(update.description), update.output == null ? undefined : savedOutput(update.output))
+  }
+}
+
+/** The tool entry after an update. A field that the update leaves out, or gives as null, keeps its value. */
+export function mergeTool(entry: ToolEntry, update: Extract<AgentUpdate, { type: 'tool-update' }>): ToolEntry {
+  const { description, output, ...rest } = entry
+  return {
+    ...rest,
     title: update.title ?? entry.title,
     toolKind: update.toolKind ?? entry.toolKind,
-    status: update.status ?? entry.status
+    status: update.status ?? entry.status,
+    ...detailsOf(
+      (update.description == null ? undefined : savedDescription(update.description)) ?? description,
+      (update.output == null ? undefined : savedOutput(update.output)) ?? output
+    )
   }
 }
 
