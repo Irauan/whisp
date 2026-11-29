@@ -23,7 +23,7 @@ Each rule of the old process, and where it lives now. "Changed" and "dropped" ro
 | Acceptance evidence (decision 0017) | BUILD-4, VAL-1, `scripts.md` | Kept |
 | Step 8 acceptance, rejection rules | node `acceptance` | Changed: "accept with deviations" creates follow-ups |
 | Step 9 retrospective | node `retrospective` | Changed: script, test or lint first |
-| Walking skeleton and demo | — | Dropped: no milestone since m0 used it. User decides |
+| Walking skeleton and demo | DES-7 | Kept: m1, m2 and m3 plans use it |
 | Story with no behavior skips step 3 | node `tests` `skip_when` | Kept |
 | Before step 3, list what you cannot answer | INT-1, BRIEF-1 | Changed: moves to intake |
 | Roles, fresh context, files only | README | Kept |
@@ -54,3 +54,44 @@ Each rule of the old process, and where it lives now. "Changed" and "dropped" ro
 | Autonomy after three clean milestones | — | Open: "clean" needs a definition. User decides |
 | Metrics per milestone | RETRO-1, ledger | Changed: from the ledger |
 | Before Milestone 0 | — | Dropped: done |
+
+## Rules in role files and `docs/models.md`
+
+| Old rule | New place | Status |
+|---|---|---|
+| builder.md: guard hook on locked paths | README open point 3 | Open |
+| builder.md, reviewer.md, test-author.md: "Before S6", "S2 and S3" known violations | — | Dropped: m0 only |
+| builder.md: acceptance story scope, evidence last, no hand-written evidence | BUILD-4 | Kept |
+| builder.md: dispute path with trailer | BUILD-2, TEST-5 | Kept |
+| builder.md, validator.md, reviewer.md: real data folder | BUILD-6, VAL-3 | Kept |
+| reviewer.md: hand check of locked files and workflow changes | REV-5, `lock` job | Changed: the CI lock job covers hashes; the reviewer checks gate files |
+| reviewer.md: advisor decision in the user column is serious | REV-6 | Kept |
+| test-author.md: `npm run lock -- --add` | `scripts.md` | Kept |
+| validator.md: red PR per gate, G16 pushes | — | Dropped: m0 only; a plan can still list them |
+| validator.md: signed full suite | VAL-1 | Kept |
+| models.md: role models and efforts | `process.json` roles | Changed: values move; reasons stay in `models.md` |
+| models.md: advisor settings | `models.md` | Kept there |
+| models.md: record model, effort and reason per run | ledger in `budgets.md` | Changed: a script |
+
+## New rules, with no old source
+
+These enter as the 2.0 baseline. They exceed the bar of three rules per milestone with two cases each, so the user approves them as a set at the cutover.
+
+| Rules | Origin |
+|---|---|
+| INT-1 to INT-5 | Process review: stale checkout, lost open items, budget raises |
+| HAND-2, HAND-3 | m1: hand test added S10 and S11 |
+| FIX-1 to FIX-3, HOT-1 to HOT-4 | Process review: fixes and hotfixes had no owner |
+| SYNC-1 to SYNC-3 | m1 retrospective rule, plus the ruleset fact for `main` |
+| WAIT-1 to WAIT-3, STOP-1 to STOP-3 | Process review: no timeout, budget always raised |
+| BUILD-3, REV-3, REV-7 | Loop engineering: a cheap loop before review, finding ids |
+| BUD-1 to BUD-13, PROC-1 to PROC-3 | The user's request of 2026-11-28 |
+
+## User decisions this draft changes
+
+| Decision | Change |
+|---|---|
+| Stop rule 1, three failures of one item | Two per loop (`same_item_cap`), then the advisor, then `stopped` |
+| The coordinator checks the advisor and reads the files first | Moves to intake, in the starting session |
+| m1b: the coordinator may build | Fix and hotfix are owned by the builder; README open point 2 |
+| Merges are squashes only (2026-11-28) | `main` takes merge commits, as the ruleset says |

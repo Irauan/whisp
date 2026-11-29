@@ -49,3 +49,6 @@ These are the user's to decide. The draft does not settle them.
 4. How many milestones may be open at once, and their merge order.
 5. A cost limit in tokens or money, next to the loop caps.
 6. The cutover: which milestone starts on this process.
+7. Who writes the ledger. The reviewer cannot write files, the coordinator does not hold the story branch, and loops A, D and E are not per story.
+
+A node file holds only judgment rules. Its inputs, outputs and guards are in `process.json` until `process:render` copies them in.

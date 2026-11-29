@@ -2,184 +2,874 @@
   "version": "2.0.0-draft",
   "status": "draft: not active. docs/process.md binds until the cutover. The user approves the cutover.",
   "kinds": {
-    "guard": ["script", "judgment", "human"],
-    "script_state": ["built", "planned"],
-    "owner": ["user", "starting-session", "coordinator", "test-author", "builder", "reviewer", "validator", "advisor"]
+    "guard": [
+      "script",
+      "judgment",
+      "human"
+    ],
+    "script_state": [
+      "built",
+      "planned"
+    ],
+    "owner": [
+      "user",
+      "starting-session",
+      "coordinator",
+      "test-author",
+      "builder",
+      "reviewer",
+      "validator",
+      "advisor"
+    ]
   },
-
   "roles": {
-    "starting-session": { "model": "opus", "effort": "high", "reads": ["README.md", "decisions.md", "nodes/intake.md", "nodes/baseline.md", "nodes/brief.md", "nodes/design.md", "nodes/design-review.md"] },
-    "coordinator": { "model": "opus", "effort": "high", "reads": ["README.md", "decisions.md", "budgets.md", "scripts.md", "nodes/merge.md", "nodes/hand-test.md", "nodes/fix.md", "nodes/acceptance.md", "nodes/retrospective.md", "nodes/milestone-sync.md", "nodes/waiting.md", "nodes/stopped.md"] },
-    "test-author": { "model": "opus", "effort": "high", "reads": ["README.md", "decisions.md", "nodes/tests.md"] },
-    "builder": { "model": "sonnet", "effort": "high", "reads": ["README.md", "decisions.md", "nodes/build.md"] },
-    "reviewer": { "model": "opus", "effort": "high", "reads": ["README.md", "decisions.md", "nodes/review.md", "nodes/design-review.md"] },
-    "validator": { "model": "opus", "effort": "high", "reads": ["README.md", "decisions.md", "nodes/validation.md"] },
-    "advisor": { "model": "fable", "effort": "default", "reads": ["decisions.md", "../user-preferences.md"] }
+    "starting-session": {
+      "model": "opus",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "README.md",
+        "decisions.md",
+        "nodes/intake.md",
+        "nodes/baseline.md",
+        "nodes/brief.md",
+        "nodes/design.md",
+        "nodes/design-review.md"
+      ]
+    },
+    "coordinator": {
+      "model": "opus",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "README.md",
+        "decisions.md",
+        "budgets.md",
+        "scripts.md",
+        "nodes/merge.md",
+        "nodes/hand-test.md",
+        "nodes/fix.md",
+        "nodes/acceptance.md",
+        "nodes/retrospective.md",
+        "nodes/milestone-sync.md",
+        "nodes/waiting.md",
+        "nodes/stopped.md"
+      ]
+    },
+    "test-author": {
+      "model": "opus",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/test-author.md",
+        "README.md",
+        "decisions.md",
+        "nodes/tests.md"
+      ]
+    },
+    "builder": {
+      "model": "sonnet",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/builder.md",
+        "README.md",
+        "decisions.md",
+        "nodes/build.md"
+      ]
+    },
+    "reviewer": {
+      "model": "opus",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/reviewer.md",
+        "README.md",
+        "decisions.md",
+        "nodes/review.md",
+        "nodes/design-review.md"
+      ]
+    },
+    "validator": {
+      "model": "opus",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/validator.md",
+        "README.md",
+        "decisions.md",
+        "nodes/validation.md"
+      ]
+    },
+    "advisor": {
+      "model": "fable",
+      "effort": "default",
+      "reads": [
+        "decisions.md",
+        "../user-preferences.md"
+      ]
+    }
   },
-
   "nodes": [
-    { "id": "intake", "file": "nodes/intake.md", "owner": "starting-session", "kind": "linear", "runs": 0,
-      "inputs": ["origin/main", "last retrospective.md and validation", "ledgers of past milestones", "open milestone branches"],
-      "outputs": ["brief.md sections 'carried over' and 'tool probes'", "budget forecast"],
+    {
+      "id": "intake",
+      "file": "nodes/intake.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "origin/main",
+        "last retrospective.md and validation",
+        "ledgers of past milestones",
+        "open milestone branches"
+      ],
+      "outputs": [
+        "brief.md sections 'carried over' and 'tool probes'",
+        "budget forecast"
+      ],
       "guards": [
-        { "text": "Working branch head equals its origin head", "kind": "script", "script": "process:intake" },
-        { "text": "Each carried-over item has a decision", "kind": "script", "script": "brief:lint" },
-        { "text": "Each tool assumption has a probe result", "kind": "script", "script": "brief:lint" }
-      ] },
-    { "id": "baseline", "file": "nodes/baseline.md", "owner": "starting-session", "kind": "linear", "runs": 0, "when": "no docs/architecture.md exists",
-      "inputs": ["code", "docs/decisions/"], "outputs": ["docs/architecture.md", "docs/decisions/NNNN-*.md"],
+        {
+          "text": "Working branch head equals its origin head",
+          "kind": "script",
+          "script": "process:intake"
+        },
+        {
+          "text": "Each carried-over item has a decision",
+          "kind": "script",
+          "script": "brief:lint"
+        },
+        {
+          "text": "Each tool assumption has a probe result",
+          "kind": "script",
+          "script": "brief:lint"
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "file": "nodes/baseline.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 0,
+      "when": "no docs/architecture.md exists",
+      "inputs": [
+        "code",
+        "docs/decisions/"
+      ],
+      "outputs": [
+        "docs/architecture.md",
+        "docs/decisions/NNNN-*.md"
+      ],
       "guards": [
-        { "text": "Decision numbers are contiguous and each has a status", "kind": "script", "script": "decisions:check" },
-        { "text": "User approves", "kind": "human" }
-      ] },
-    { "id": "brief", "file": "nodes/brief.md", "owner": "starting-session", "kind": "linear", "runs": 0,
-      "inputs": ["intake output", "docs/user-preferences.md"], "outputs": ["docs/milestones/<id>/brief.md"],
+        {
+          "text": "Decision numbers are contiguous and each has a status",
+          "kind": "script",
+          "script": "decisions:check"
+        },
+        {
+          "text": "User approves",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "brief",
+      "file": "nodes/brief.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "intake output",
+        "docs/user-preferences.md"
+      ],
+      "outputs": [
+        "docs/milestones/<id>/brief.md"
+      ],
       "guards": [
-        { "text": "All template sections present, each check has an id", "kind": "script", "script": "brief:lint" },
-        { "text": "Each check is testable", "kind": "judgment" },
-        { "text": "User approves", "kind": "human" }
-      ] },
-    { "id": "design", "file": "nodes/design.md", "owner": "starting-session", "kind": "linear", "runs": 0,
-      "inputs": ["brief.md", "docs/architecture.md", "docs/decisions/"], "outputs": ["plan.md", "stories/<story>.md", "stories/<story>.mockup.html"],
+        {
+          "text": "All template sections present, each check has an id",
+          "kind": "script",
+          "script": "brief:lint"
+        },
+        {
+          "text": "Each check is testable",
+          "kind": "judgment"
+        },
+        {
+          "text": "User approves",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "file": "nodes/design.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "brief.md",
+        "docs/architecture.md",
+        "docs/decisions/"
+      ],
+      "outputs": [
+        "plan.md",
+        "stories/<story>.md",
+        "stories/<story>.mockup.html"
+      ],
       "guards": [
-        { "text": "Each brief check maps to a story; each story has a spec with all sections", "kind": "script", "script": "spec:lint" },
-        { "text": "Each story lists the areas it touches and the stories it needs", "kind": "script", "script": "spec:lint" }
-      ] },
-    { "id": "design-review", "file": "nodes/design-review.md", "owner": "reviewer", "kind": "linear", "runs": 1,
-      "inputs": ["specs", "code", "docs/decisions/"], "outputs": ["review verdict file", "hot items for the user"],
+        {
+          "text": "Each brief check maps to a story; each story has a spec with all sections",
+          "kind": "script",
+          "script": "spec:lint"
+        },
+        {
+          "text": "Each story lists the areas it touches and the stories it needs",
+          "kind": "script",
+          "script": "spec:lint"
+        }
+      ]
+    },
+    {
+      "id": "design-review",
+      "file": "nodes/design-review.md",
+      "owner": "reviewer",
+      "kind": "linear",
+      "runs": 1,
+      "inputs": [
+        "specs",
+        "code",
+        "docs/decisions/"
+      ],
+      "outputs": [
+        "review verdict file",
+        "hot items for the user"
+      ],
       "guards": [
-        { "text": "No open serious finding", "kind": "judgment" },
-        { "text": "User approves the hot items", "kind": "human" }
-      ] },
-    { "id": "tests", "file": "nodes/tests.md", "owner": "test-author", "kind": "per-story", "runs": 1, "skip_when": "the story changes no behavior",
-      "inputs": ["story spec and mockups", "brief checks"], "outputs": ["tests/acceptance/<milestone>/<story>/*", "tests/locks.json entries"],
+        {
+          "text": "No open serious finding",
+          "kind": "judgment"
+        },
+        {
+          "text": "User approves the hot items",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "file": "nodes/tests.md",
+      "owner": "test-author",
+      "kind": "per-story",
+      "runs": 1,
+      "skip_when": "the story changes no behavior",
+      "inputs": [
+        "story spec and mockups",
+        "brief checks"
+      ],
+      "outputs": [
+        "tests/acceptance/<milestone>/<story>/*",
+        "tests/locks.json entries"
+      ],
       "guards": [
-        { "text": "Each test names a check id", "kind": "script", "script": "tests:lint" },
-        { "text": "Each test fails", "kind": "script", "script": "acceptance:story" },
-        { "text": "Each test fails for the expected reason", "kind": "judgment" }
-      ] },
-    { "id": "build", "file": "nodes/build.md", "owner": "builder", "kind": "per-story", "runs": 1,
-      "inputs": ["locked tests", "story spec", "docs/architecture.md"], "outputs": ["code and unit tests", "story PR", "tests/evidence/<branch>.json"],
+        {
+          "text": "Each test names a check id",
+          "kind": "script",
+          "script": "tests:lint"
+        },
+        {
+          "text": "Each test fails",
+          "kind": "script",
+          "script": "tests:red"
+        },
+        {
+          "text": "Each test fails for the expected reason",
+          "kind": "judgment"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "file": "nodes/build.md",
+      "owner": "builder",
+      "kind": "per-story",
+      "runs": 1,
+      "inputs": [
+        "locked tests",
+        "story spec",
+        "docs/architecture.md"
+      ],
+      "outputs": [
+        "code and unit tests",
+        "story PR",
+        "tests/evidence/<branch>.json"
+      ],
       "guards": [
-        { "text": "typecheck, lint, architecture, unit pass locally", "kind": "script", "script": "process:prepush" },
-        { "text": "Lock check passes", "kind": "script", "script": "lock" },
-        { "text": "Story evidence matches the head", "kind": "script", "script": "acceptance:story" },
-        { "text": "CI is green", "kind": "script", "script": "ci" }
-      ] },
-    { "id": "review", "file": "nodes/review.md", "owner": "reviewer", "kind": "per-story", "runs": 1,
-      "inputs": ["story diff", "story spec", "docs/decisions/"], "outputs": ["review verdict file with finding ids"],
+        {
+          "text": "typecheck, lint, architecture, unit pass locally",
+          "kind": "script",
+          "script": "process:prepush"
+        },
+        {
+          "text": "Lock check passes",
+          "kind": "script",
+          "script": "lock"
+        },
+        {
+          "text": "Story evidence matches the head",
+          "kind": "script",
+          "script": "acceptance:story"
+        },
+        {
+          "text": "CI is green",
+          "kind": "script",
+          "script": "ci"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "file": "nodes/review.md",
+      "owner": "reviewer",
+      "kind": "per-story",
+      "runs": 1,
+      "inputs": [
+        "story diff",
+        "story spec",
+        "docs/decisions/"
+      ],
+      "outputs": [
+        "review verdict file with finding ids"
+      ],
       "guards": [
-        { "text": "Verdict file exists for the head SHA", "kind": "script", "script": "process:verdict" },
-        { "text": "No open serious finding", "kind": "judgment" }
-      ] },
-    { "id": "merge", "file": "nodes/merge.md", "owner": "coordinator", "kind": "per-story", "runs": 0,
-      "inputs": ["PASS verdict for the head SHA", "green CI"], "outputs": ["squash commit on milestone/<id>"],
+        {
+          "text": "Verdict file exists for the head SHA",
+          "kind": "script",
+          "script": "process:verdict"
+        },
+        {
+          "text": "No open serious finding",
+          "kind": "judgment"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "file": "nodes/merge.md",
+      "owner": "coordinator",
+      "kind": "per-story",
+      "runs": 0,
+      "inputs": [
+        "PASS verdict for the head SHA",
+        "green CI"
+      ],
+      "outputs": [
+        "squash commit on milestone/<id>"
+      ],
       "guards": [
-        { "text": "PASS verdict for the head SHA, CI green, base is milestone/<id>, squash", "kind": "script", "script": "merge:guard" }
-      ] },
-    { "id": "hand-test", "file": "nodes/hand-test.md", "owner": "user", "kind": "linear", "runs": 0,
-      "inputs": ["app on the milestone head with a test profile"], "outputs": ["findings, each typed defect or wish"],
-      "guards": [ { "text": "User ends the hand test", "kind": "human" } ] },
-    { "id": "fix", "file": "nodes/fix.md", "owner": "builder", "kind": "per-finding", "runs": 2,
-      "inputs": ["one defect finding"], "outputs": ["failing test, then code, in a PR to milestone/<id>"],
+        {
+          "text": "PASS verdict for the head SHA, CI green, base is milestone/<id>, squash",
+          "kind": "script",
+          "script": "merge:guard"
+        }
+      ]
+    },
+    {
+      "id": "hand-test",
+      "file": "nodes/hand-test.md",
+      "owner": "user",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "app on the milestone head with a test profile"
+      ],
+      "outputs": [
+        "findings, each typed defect or wish"
+      ],
       "guards": [
-        { "text": "Same guards as build and review", "kind": "script", "script": "merge:guard" }
-      ] },
-    { "id": "validation", "file": "nodes/validation.md", "owner": "validator", "kind": "linear", "runs": 1,
-      "inputs": ["milestone head", "brief", "specs"], "outputs": ["tests/evidence/full.json and signature", "validation.md"],
+        {
+          "text": "User ends the hand test",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "file": "nodes/fix.md",
+      "owner": "builder",
+      "kind": "per-finding",
+      "runs": 2,
+      "inputs": [
+        "one defect finding"
+      ],
+      "outputs": [
+        "failing test, then code, in a PR to milestone/<id>"
+      ],
       "guards": [
-        { "text": "Each brief check has evidence", "kind": "script", "script": "validation:lint" },
-        { "text": "Full suite passes on the first try", "kind": "script", "script": "acceptance" }
-      ] },
-    { "id": "acceptance", "file": "nodes/acceptance.md", "owner": "user", "kind": "linear", "runs": 0,
-      "inputs": ["acceptance packet"], "outputs": ["accept, accept with deviations, or reject"],
-      "guards": [ { "text": "User decides", "kind": "human" } ] },
-    { "id": "retrospective", "file": "nodes/retrospective.md", "owner": "coordinator", "kind": "linear", "runs": 0,
-      "inputs": ["ledger", "validation.md", "rule citations"], "outputs": ["retrospective.md", "proposed rules", "follow-ups for the next intake"],
+        {
+          "text": "Same guards as build and review",
+          "kind": "script",
+          "script": "merge:guard"
+        }
+      ]
+    },
+    {
+      "id": "validation",
+      "file": "nodes/validation.md",
+      "owner": "validator",
+      "kind": "linear",
+      "runs": 1,
+      "inputs": [
+        "milestone head",
+        "brief",
+        "specs"
+      ],
+      "outputs": [
+        "tests/evidence/full.json and signature",
+        "validation.md"
+      ],
       "guards": [
-        { "text": "Learning budget holds", "kind": "script", "script": "process:check" },
-        { "text": "User approves each new rule", "kind": "human" }
-      ] },
-    { "id": "hotfix", "file": "nodes/hotfix.md", "owner": "builder", "kind": "lane", "runs": 2,
-      "inputs": ["defect on main"], "outputs": ["fix PR to main", "sync to open milestones"],
+        {
+          "text": "Each brief check has evidence",
+          "kind": "script",
+          "script": "validation:lint"
+        },
+        {
+          "text": "Full suite passes on the first try",
+          "kind": "script",
+          "script": "acceptance"
+        }
+      ]
+    },
+    {
+      "id": "acceptance",
+      "file": "nodes/acceptance.md",
+      "owner": "user",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "acceptance packet"
+      ],
+      "outputs": [
+        "accept, accept with deviations, or reject"
+      ],
       "guards": [
-        { "text": "Failing test first, reviewer PASS", "kind": "script", "script": "merge:guard" },
-        { "text": "User merges to main", "kind": "human" }
-      ] },
-    { "id": "process-change", "file": "nodes/process-change.md", "owner": "coordinator", "kind": "lane", "runs": 1,
-      "inputs": ["approved rule or structure change"], "outputs": ["PR to main", "CHANGELOG.md entry"],
+        {
+          "text": "User decides",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "retrospective",
+      "file": "nodes/retrospective.md",
+      "owner": "coordinator",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "ledger",
+        "validation.md",
+        "rule citations"
+      ],
+      "outputs": [
+        "retrospective.md",
+        "proposed rules",
+        "follow-ups for the next intake"
+      ],
       "guards": [
-        { "text": "process:check passes, CHANGELOG has an entry for the version", "kind": "script", "script": "process:check" },
-        { "text": "User merges", "kind": "human" }
-      ] },
-    { "id": "milestone-sync", "file": "nodes/milestone-sync.md", "owner": "coordinator", "kind": "lane", "runs": 0,
-      "inputs": ["a merge to main while a milestone is open"], "outputs": ["one sync commit on a branch from the target"],
-      "guards": [ { "text": "git diff against the source tree is empty for the synced paths", "kind": "script", "script": "sync:check" } ] },
-    { "id": "waiting", "file": "nodes/waiting.md", "owner": "user", "kind": "interrupt", "runs": 0,
-      "inputs": ["question or approval prompt"], "outputs": ["answer recorded in user-answers"],
-      "guards": [ { "text": "Answer given", "kind": "human" } ] },
-    { "id": "stopped", "file": "nodes/stopped.md", "owner": "user", "kind": "breaker", "runs": 0,
-      "inputs": ["a loop cap reached, or a stop rule"], "outputs": ["user decision recorded in the ledger"],
-      "guards": [ { "text": "User decides; a resume carries a new cap and a reason", "kind": "script", "script": "process:ledger" } ] }
+        {
+          "text": "Learning budget holds",
+          "kind": "script",
+          "script": "process:check"
+        },
+        {
+          "text": "User approves each new rule",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "hotfix",
+      "file": "nodes/hotfix.md",
+      "owner": "builder",
+      "kind": "lane",
+      "runs": 2,
+      "inputs": [
+        "defect on main"
+      ],
+      "outputs": [
+        "fix PR to main",
+        "sync to open milestones"
+      ],
+      "guards": [
+        {
+          "text": "Failing test first, reviewer PASS",
+          "kind": "script",
+          "script": "merge:guard"
+        },
+        {
+          "text": "User merges to main",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "process-change",
+      "file": "nodes/process-change.md",
+      "owner": "coordinator",
+      "kind": "lane",
+      "runs": 1,
+      "inputs": [
+        "approved rule or structure change"
+      ],
+      "outputs": [
+        "PR to main",
+        "CHANGELOG.md entry"
+      ],
+      "guards": [
+        {
+          "text": "process:check passes, CHANGELOG has an entry for the version",
+          "kind": "script",
+          "script": "process:check"
+        },
+        {
+          "text": "User merges",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "milestone-sync",
+      "file": "nodes/milestone-sync.md",
+      "owner": "coordinator",
+      "kind": "lane",
+      "runs": 0,
+      "inputs": [
+        "a merge to main while a milestone is open"
+      ],
+      "outputs": [
+        "one sync commit on a branch from the target"
+      ],
+      "guards": [
+        {
+          "text": "git diff against the source tree is empty for the synced paths",
+          "kind": "script",
+          "script": "sync:check"
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "file": "nodes/waiting.md",
+      "owner": "user",
+      "kind": "interrupt",
+      "runs": 0,
+      "inputs": [
+        "question or approval prompt"
+      ],
+      "outputs": [
+        "answer recorded in user-answers"
+      ],
+      "guards": [
+        {
+          "text": "Answer given",
+          "kind": "human"
+        }
+      ]
+    },
+    {
+      "id": "stopped",
+      "file": "nodes/stopped.md",
+      "owner": "user",
+      "kind": "breaker",
+      "runs": 0,
+      "inputs": [
+        "a loop cap reached, or a stop rule"
+      ],
+      "outputs": [
+        "user decision recorded in the ledger"
+      ],
+      "guards": [
+        {
+          "text": "User decides; a resume carries a new cap and a reason",
+          "kind": "script",
+          "script": "process:ledger"
+        }
+      ]
+    }
   ],
-
   "edges": [
-    ["intake", "baseline", "no docs/architecture.md"],
-    ["intake", "brief", "architecture exists"],
-    ["baseline", "brief", "approved"],
-    ["brief", "design", "approved"],
-    ["design", "design-review", "specs pass spec:lint", "A"],
-    ["design-review", "design", "serious finding", "A"],
-    ["design-review", "tests", "approved; dispatch stories whose needs are merged"],
-    ["design-review", "build", "approved; story changes no behavior"],
-    ["tests", "build", "tests fail as expected"],
-    ["build", "tests", "dispute approved", "B"],
-    ["build", "review", "CI green"],
-    ["review", "build", "FAIL verdict", "C"],
-    ["review", "merge", "PASS verdict"],
-    ["merge", "tests", "next story", "I"],
-    ["merge", "hand-test", "all stories merged"],
-    ["hand-test", "fix", "defect", "D"],
-    ["hand-test", "validation", "no defect"],
-    ["fix", "validation", "merged"],
-    ["validation", "fix", "regression", "E"],
-    ["validation", "acceptance", "each check has evidence"],
-    ["acceptance", "tests", "reject: a failing check becomes a story", "F"],
-    ["acceptance", "brief", "second rejection for the same reason", "F"],
-    ["acceptance", "retrospective", "accept, merge to main"],
-    ["retrospective", "intake", "follow-ups and rules", "G"],
-    ["acceptance", "hotfix", "defect found after acceptance"],
-    ["retrospective", "process-change", "approved rule"],
-    ["merge", "milestone-sync", "main moved while the milestone is open"],
-    ["*", "waiting", "question or prompt", "W"],
-    ["waiting", "*", "answered", "W"],
-    ["*", "stopped", "loop cap or stop rule", "H"],
-    ["stopped", "*", "user resumes with a new cap", "H"]
+    [
+      "intake",
+      "baseline",
+      "no docs/architecture.md"
+    ],
+    [
+      "intake",
+      "brief",
+      "architecture exists"
+    ],
+    [
+      "baseline",
+      "brief",
+      "approved"
+    ],
+    [
+      "brief",
+      "design",
+      "approved"
+    ],
+    [
+      "design",
+      "design-review",
+      "specs pass spec:lint",
+      "A"
+    ],
+    [
+      "design-review",
+      "design",
+      "serious finding",
+      "A"
+    ],
+    [
+      "design-review",
+      "tests",
+      "approved; dispatch stories whose needs are merged"
+    ],
+    [
+      "design-review",
+      "build",
+      "approved; story changes no behavior"
+    ],
+    [
+      "tests",
+      "build",
+      "tests fail as expected"
+    ],
+    [
+      "build",
+      "tests",
+      "dispute approved",
+      "B"
+    ],
+    [
+      "build",
+      "review",
+      "CI green"
+    ],
+    [
+      "review",
+      "build",
+      "FAIL verdict",
+      "C"
+    ],
+    [
+      "review",
+      "merge",
+      "PASS verdict"
+    ],
+    [
+      "merge",
+      "tests",
+      "next story",
+      "I"
+    ],
+    [
+      "merge",
+      "hand-test",
+      "all stories merged"
+    ],
+    [
+      "hand-test",
+      "fix",
+      "defect",
+      "D"
+    ],
+    [
+      "hand-test",
+      "validation",
+      "no defect"
+    ],
+    [
+      "fix",
+      "validation",
+      "merged; validation reruns",
+      "E"
+    ],
+    [
+      "validation",
+      "fix",
+      "regression",
+      "E"
+    ],
+    [
+      "validation",
+      "acceptance",
+      "each check has evidence"
+    ],
+    [
+      "acceptance",
+      "tests",
+      "reject: a failing check becomes a story",
+      "F"
+    ],
+    [
+      "acceptance",
+      "brief",
+      "second rejection for the same reason",
+      "F"
+    ],
+    [
+      "acceptance",
+      "retrospective",
+      "accept, merge to main"
+    ],
+    [
+      "retrospective",
+      "intake",
+      "follow-ups and rules",
+      "G"
+    ],
+    [
+      "acceptance",
+      "hotfix",
+      "defect found after acceptance"
+    ],
+    [
+      "retrospective",
+      "process-change",
+      "approved rule"
+    ],
+    [
+      "merge",
+      "milestone-sync",
+      "main moved while the milestone is open"
+    ],
+    [
+      "*",
+      "waiting",
+      "question or prompt",
+      "W"
+    ],
+    [
+      "waiting",
+      "*",
+      "answered",
+      "W"
+    ],
+    [
+      "*",
+      "stopped",
+      "loop cap or stop rule",
+      "H"
+    ],
+    [
+      "stopped",
+      "*",
+      "user resumes with a new cap",
+      "H"
+    ]
   ],
-
   "loops": [
-    { "id": "A", "name": "design review", "verifier": "reviewer run", "iteration": "one FAIL verdict on the spec set",
-      "cap": 2, "same_item_cap": 2, "on_cap": "stopped", "data": "m3: 5 FAIL runs. m1b: 1 FAIL." },
-    { "id": "B", "name": "test dispute", "verifier": "coordinator, then test author", "iteration": "one approved dispute on one test",
-      "cap": 1, "same_item_cap": 1, "on_cap": "waiting", "data": "0 disputes in m0 and m1." },
-    { "id": "C", "name": "rework", "verifier": "reviewer", "iteration": "one FAIL verdict on one story",
-      "cap": 3, "same_item_cap": 2, "on_cap": "stopped", "data": "m0: 9 FAIL over 8 stories, max 3 (S5). m1: max 3 (S4, S9)." },
-    { "id": "D", "name": "hand test", "verifier": "user", "iteration": "one hand-test session",
-      "cap": 1, "on_cap": "acceptance", "data": "m1: 4 changes, 2 new stories added to the milestone." },
-    { "id": "E", "name": "regression", "verifier": "full acceptance suite", "iteration": "one failing validation run",
-      "cap": 2, "same_item_cap": 2, "on_cap": "stopped", "data": "m1: 2 validation rounds." },
-    { "id": "F", "name": "rejection", "verifier": "user", "iteration": "one rejection",
-      "cap": 2, "on_cap": "brief", "data": "0 rejections." },
-    { "id": "G", "name": "learning", "verifier": "user", "iteration": "one milestone",
-      "cap": 3, "unit": "new text rules per milestone", "on_cap": "next milestone", "data": "m0 proposed 4 rules; several rules came from one case." },
-    { "id": "H", "name": "breaker", "verifier": "user", "iteration": "one resume",
-      "cap": 1, "unit": "resumes per loop per story", "on_cap": "brief", "data": "7 budget raises in m0, m1 and m1b." },
-    { "id": "I", "name": "dispatch", "verifier": "coordinator", "iteration": "one story started",
-      "cap": 3, "unit": "stories building at once", "on_cap": "wait for a merge", "data": "m1: 6 rebuilds from stacked branches." },
-    { "id": "W", "name": "interrupt", "verifier": "user", "iteration": "one open question",
-      "cap": 1, "unit": "questions per batch: all open questions go together", "on_cap": "park the story", "data": "Prompts moved to gh to avoid waits." }
+    {
+      "id": "A",
+      "name": "design review",
+      "verifier": "reviewer run",
+      "iteration": "one FAIL verdict on the spec set",
+      "cap": 2,
+      "same_item_cap": 2,
+      "on_cap": "stopped",
+      "data": "m3: 5 FAIL runs. m1b: 1 FAIL."
+    },
+    {
+      "id": "B",
+      "name": "test dispute",
+      "verifier": "coordinator, then test author",
+      "iteration": "one approved dispute on one test",
+      "cap": 1,
+      "same_item_cap": 1,
+      "on_cap": "waiting",
+      "data": "0 disputes in m0 and m1."
+    },
+    {
+      "id": "C",
+      "name": "rework",
+      "verifier": "reviewer",
+      "iteration": "one FAIL verdict on one story",
+      "cap": 3,
+      "same_item_cap": 2,
+      "on_cap": "stopped",
+      "data": "m0: 9 FAIL over 8 stories, max 3 (S5). m1: max 3 (S4, S9)."
+    },
+    {
+      "id": "D",
+      "name": "hand test",
+      "verifier": "user",
+      "iteration": "one hand-test session",
+      "cap": 1,
+      "on_cap": "validation",
+      "data": "m1: 4 changes, 2 new stories added to the milestone."
+    },
+    {
+      "id": "E",
+      "name": "regression",
+      "verifier": "full acceptance suite",
+      "iteration": "one failing validation run",
+      "cap": 2,
+      "same_item_cap": 2,
+      "on_cap": "stopped",
+      "data": "m1: 2 validation rounds."
+    },
+    {
+      "id": "F",
+      "name": "rejection",
+      "verifier": "user",
+      "iteration": "one rejection",
+      "cap": 2,
+      "on_cap": "brief",
+      "data": "0 rejections."
+    },
+    {
+      "id": "G",
+      "name": "learning",
+      "verifier": "user",
+      "iteration": "one milestone",
+      "cap": 3,
+      "unit": "new text rules per milestone",
+      "on_cap": "next milestone",
+      "data": "m0 proposed 4 rules; several rules came from one case."
+    },
+    {
+      "id": "H",
+      "name": "breaker",
+      "verifier": "user",
+      "iteration": "one resume",
+      "cap": 1,
+      "unit": "resumes per loop per story",
+      "on_cap": "brief",
+      "data": "7 budget raises in m0, m1 and m1b."
+    },
+    {
+      "id": "I",
+      "name": "dispatch",
+      "verifier": "coordinator",
+      "iteration": "one story started",
+      "cap": 3,
+      "unit": "stories building at once",
+      "on_cap": "wait for a merge",
+      "data": "m1: 6 rebuilds from stacked branches."
+    },
+    {
+      "id": "W",
+      "name": "interrupt",
+      "verifier": "user",
+      "iteration": "one open question",
+      "cap": 1,
+      "unit": "questions per batch: all open questions go together",
+      "on_cap": "park the story",
+      "data": "Prompts moved to gh to avoid waits."
+    }
   ],
-
   "budgets": {
     "loops": "Each loop has a cap in 'loops'. Linear and per-story nodes have fixed runs and no budget.",
     "forecast": "process:estimate gives runs = sum of node runs per story + design review + validation + the mean loop iterations of past ledgers. It informs; it does not stop.",
@@ -195,9 +885,28 @@
         "../../.claude/agents/*.md": 150,
         "../user-preferences.md": 600
       },
-      "read_set": { "default": 1500, "coordinator": 3500, "starting-session": 2500 },
-      "baseline_2026_11_28": { "builder": 6265, "reviewer": 6044, "test-author": 6007, "validator": 5857, "note": "CLAUDE.md + process.md + models.md + user-preferences.md + role file, on origin/main 0f49c99" },
-      "draft_2_0": { "builder": 855, "test-author": 869, "reviewer": 978, "validator": 822, "starting-session": 1263, "coordinator": 1989, "advisor": 2273, "note": "Read sets of this draft, without CLAUDE.md. The advisor is over its cap until user-preferences.md splits into patterns and user-answers.jsonl." }
+      "read_set": {
+        "default": 1500,
+        "coordinator": 3500,
+        "starting-session": 2500
+      },
+      "baseline_2026_11_28": {
+        "builder": 6265,
+        "reviewer": 6044,
+        "test-author": 6007,
+        "validator": 5857,
+        "note": "CLAUDE.md + process.md + models.md + user-preferences.md + role file, on origin/main 0f49c99"
+      },
+      "draft_2_0": {
+        "builder": 1984,
+        "test-author": 1740,
+        "reviewer": 1886,
+        "validator": 1543,
+        "starting-session": 1538,
+        "coordinator": 2269,
+        "advisor": 2273,
+        "note": "Read sets of this draft with CLAUDE.md and today's role files. Role files over 150 words and user-preferences.md over 600 words keep the sets over their caps until the cutover shrinks them."
+      }
     },
     "learnings": {
       "rules_per_node": 8,
@@ -209,31 +918,136 @@
       "preference_patterns": 15
     }
   },
-
   "scripts": [
-    { "name": "typecheck", "state": "built", "file": "scripts/typecheck.mjs" },
-    { "name": "lint", "state": "built", "file": "scripts/lint-gate.mjs" },
-    { "name": "architecture", "state": "built", "file": "scripts/architecture-gate.mjs" },
-    { "name": "lock", "state": "built", "file": "scripts/check-lock.mjs" },
-    { "name": "acceptance:story", "state": "built", "file": "scripts/acceptance-scope.mjs" },
-    { "name": "acceptance", "state": "built", "file": "scripts/acceptance-scope.mjs" },
-    { "name": "ci", "state": "built", "file": ".github/workflows/ci.yml" },
-    { "name": "process:check", "state": "planned", "does": "Validate process.json with zod; files exist; rule ids unique; instruction and learning budgets hold." },
-    { "name": "process:intake", "state": "planned", "does": "Fetch; compare heads; list open milestones and their areas; extract open items from the last retrospective and validation; print the forecast." },
-    { "name": "process:estimate", "state": "planned", "does": "Forecast runs from plan.md and past ledgers." },
-    { "name": "process:ledger", "state": "planned", "does": "Append one run record; count loop iterations; exit 3 when a cap is reached." },
-    { "name": "process:verdict", "state": "planned", "does": "Write the reviewer verdict file for a head SHA, with finding ids." },
-    { "name": "process:prepush", "state": "planned", "does": "Run typecheck, lint, architecture, unit and lock in one command." },
-    { "name": "brief:lint", "state": "planned", "does": "Check brief sections, check ids, carried-over decisions, tool probes." },
-    { "name": "spec:lint", "state": "planned", "does": "Check spec sections, the coverage map, areas and needs, renamed terms." },
-    { "name": "tests:lint", "state": "planned", "does": "Check that each acceptance test names a check id." },
-    { "name": "merge:guard", "state": "planned", "does": "Refuse a merge without a PASS verdict for the head SHA, green CI and a milestone base; then squash." },
-    { "name": "sync:check", "state": "planned", "does": "Check that a sync commit's tree equals the source for the synced paths." },
-    { "name": "validation:lint", "state": "planned", "does": "Check that each brief check has a verdict and evidence in validation.md." },
-    { "name": "decisions:collect", "state": "planned", "does": "Collect 'Advisor decisions' from merged PRs into decisions-to-review.md; fail on a story without the section." },
-    { "name": "decisions:check", "state": "planned", "does": "Check decision numbers and statuses." },
-    { "name": "acceptance:packet", "state": "planned", "does": "Build one acceptance file: checks, deviations, advisor decisions, ledger totals." },
-    { "name": "worktree:check", "state": "planned", "does": "Refuse a checkout of a branch that another worktree holds." },
-    { "name": "rules:usage", "state": "planned", "does": "Count rule id citations in verdicts and PRs; list rules to remove." }
+    {
+      "name": "typecheck",
+      "state": "built",
+      "file": "scripts/typecheck.mjs"
+    },
+    {
+      "name": "lint",
+      "state": "built",
+      "file": "scripts/lint-gate.mjs"
+    },
+    {
+      "name": "architecture",
+      "state": "built",
+      "file": "scripts/architecture-gate.mjs"
+    },
+    {
+      "name": "lock",
+      "state": "built",
+      "file": "scripts/check-lock.mjs"
+    },
+    {
+      "name": "acceptance:story",
+      "state": "built",
+      "file": "scripts/acceptance-scope.mjs"
+    },
+    {
+      "name": "acceptance",
+      "state": "built",
+      "file": "scripts/acceptance-scope.mjs"
+    },
+    {
+      "name": "ci",
+      "state": "built",
+      "file": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "process:check",
+      "state": "planned",
+      "does": "Validate process.json with zod; files exist; rule ids unique; instruction and learning budgets hold."
+    },
+    {
+      "name": "process:render",
+      "state": "planned",
+      "does": "Copy the inputs, outputs and guards of each node from process.json into its node file."
+    },
+    {
+      "name": "process:intake",
+      "state": "planned",
+      "does": "Fetch; compare heads; list open milestones and their areas; extract open items from the last retrospective and validation; print the forecast."
+    },
+    {
+      "name": "process:estimate",
+      "state": "planned",
+      "does": "Forecast runs from plan.md and past ledgers."
+    },
+    {
+      "name": "process:ledger",
+      "state": "planned",
+      "does": "Append one run record; count loop iterations; exit 3 when a cap is reached."
+    },
+    {
+      "name": "process:verdict",
+      "state": "planned",
+      "does": "Write the reviewer verdict file for a head SHA, with finding ids."
+    },
+    {
+      "name": "process:prepush",
+      "state": "planned",
+      "does": "Run typecheck, lint, architecture, unit and lock in one command."
+    },
+    {
+      "name": "brief:lint",
+      "state": "planned",
+      "does": "Check brief sections, check ids, carried-over decisions, tool probes."
+    },
+    {
+      "name": "spec:lint",
+      "state": "planned",
+      "does": "Check spec sections, the coverage map, areas and needs, renamed terms."
+    },
+    {
+      "name": "tests:red",
+      "state": "planned",
+      "does": "Run the new tests of a story and confirm that each one fails."
+    },
+    {
+      "name": "tests:lint",
+      "state": "planned",
+      "does": "Check that each acceptance test names a check id."
+    },
+    {
+      "name": "merge:guard",
+      "state": "planned",
+      "does": "Refuse a merge without a PASS verdict for the head SHA, green CI and a milestone base; then squash."
+    },
+    {
+      "name": "sync:check",
+      "state": "planned",
+      "does": "Check that a sync commit's tree equals the source for the synced paths."
+    },
+    {
+      "name": "validation:lint",
+      "state": "planned",
+      "does": "Check that each brief check has a verdict and evidence in validation.md."
+    },
+    {
+      "name": "decisions:collect",
+      "state": "planned",
+      "does": "Collect 'Advisor decisions' from merged PRs into decisions-to-review.md; fail on a story without the section."
+    },
+    {
+      "name": "decisions:check",
+      "state": "planned",
+      "does": "Check decision numbers and statuses."
+    },
+    {
+      "name": "acceptance:packet",
+      "state": "planned",
+      "does": "Build one acceptance file: checks, deviations, advisor decisions, ledger totals."
+    },
+    {
+      "name": "worktree:check",
+      "state": "planned",
+      "does": "Refuse a checkout of a branch that another worktree holds."
+    },
+    {
+      "name": "rules:usage",
+      "state": "planned",
+      "does": "Count rule id citations in verdicts and PRs; list rules to remove."
+    }
   ]
 }

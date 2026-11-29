@@ -10,3 +10,4 @@ Settle the choices the user would question before execution starts.
 - DES-4: List each open choice with options, a recommendation, the impact of each, and whether it is hard to revert.
 - DES-5: An architecture change is part of the plan. Update `docs/architecture.md` in the same PR.
 - DES-6: When the user renames a term, search every spec for the old term before the test author starts.
+- DES-7: The first stories form a walking skeleton. After it merges, the coordinator sends the user a demo and continues.
