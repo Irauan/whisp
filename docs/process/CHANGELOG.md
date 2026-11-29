@@ -2,6 +2,16 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.3.0 (2026-11-29)
+
+- No coordinator session. The engine is a script: it owns backlog, merge, regression and milestone sync. `engine:run` is planned.
+- Retrospective and process change move to the starting session. Test disputes go to the test author, escalations to the user (DEC-4, DEC-6, loop B).
+- Loops cap executions only. Each agent stage has a token cap per run; `process:ledger` stops a run over it (BUD-1, BUD-3, BUD-4).
+- The ledger and the review verdicts stay in the engine's copy; the validation PR commits them to `release/<id>`.
+- Regression: the full suite runs locally at validation and is signed; CI checks the evidence. A nightly run is optional (REG-1, REG-2).
+- A spike branch never merges (PROTO-2), now decided.
+- Approved by the user on 2026-11-29.
+
 ## 2.2.0, 2026-11-29
 
 - Conventional branch names (user, 2026-11-29, option A): `release/<milestone>` collects stories; `feature/<milestone>-<story>` and `bugfix/<milestone>-<story>` for stories; `hotfix/`, `chore/`, and `spike/<milestone>` for prototypes. `process.json` lists them under `branches`.

@@ -24,7 +24,7 @@ import { openDecisions, stoppedLoops } from '../../scripts/process/intake.mjs'
 // @ts-expect-error
 import { checkBacklog, main as backlog, readBacklog } from '../../scripts/process/backlog.mjs'
 // @ts-expect-error
-import { loopStatus } from '../../scripts/process/ledger.mjs'
+import { loopStatus, stageStatus } from '../../scripts/process/ledger.mjs'
 // @ts-expect-error
 import { areasAndNeeds, next } from '../../scripts/process/engine.mjs'
 // @ts-expect-error
@@ -386,17 +386,20 @@ describe('process:map', () => {
   })
 })
 
-describe('process:ledger tokens', () => {
-  it('stops a loop at its token cap, and a resume can raise it', () => {
-    const g = { loops: [{ id: 'C', cap: 3, token_cap: 1000 }] }
+describe('process:ledger stage token caps', () => {
+  it('stops a stage when one run goes over its token cap, and a resume raises it', () => {
+    const g = { loops: [{ id: 'C', cap: 3 }], nodes: [{ id: 'build', token_cap: 1000 }, { id: 'review', token_cap: null }] }
     const runs = [
-      { run: 1, node: 'build', story: 's1', loop: 'C', verdict: 'PASS', tokens: 600 },
-      { run: 2, node: 'review', story: 's1', loop: 'C', verdict: 'FAIL', tokens: 500, findings: ['F1'] }
+      { run: 1, node: 'build', story: 's1', tokens: 900 },
+      { run: 2, node: 'review', story: 's1', loop: 'C', verdict: 'FAIL', tokens: 99999, findings: ['F1'] },
+      { run: 3, node: 'build', story: 's1', tokens: 1200 }
     ]
-    const [r] = loopStatus(g, runs)
-    expect(r).toMatchObject({ iterations: 1, tokens: 1100, overTokens: true, stop: true })
-    const [after] = loopStatus(g, [...runs, { kind: 'resume', loop: 'C', story: 's1', cap: 3, token_cap: 5000 }])
-    expect(after).toMatchObject({ tokens: 1100, tokenCap: 5000, stop: false })
+    expect(stageStatus(g, runs.slice(0, 2)).some((s) => s.over)).toBe(false)
+    expect(stageStatus(g, runs).find((s) => s.stage === 'build')).toMatchObject({ tokens: 1200, over: true })
+    const [loop] = loopStatus(g, runs)
+    expect(loop).toMatchObject({ iterations: 1, stop: false })
+    const after = stageStatus(g, [...runs, { kind: 'resume', stage: 'build', story: 's1', token_cap: 2000 }])
+    expect(after.find((s) => s.stage === 'build')).toMatchObject({ tokenCap: 2000, over: false, resumes: 1 })
   })
 })
 

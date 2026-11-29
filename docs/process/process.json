@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -36,27 +36,9 @@
         "nodes/brief.md",
         "nodes/design.md",
         "nodes/prototype.md",
-        "nodes/design-review.md"
-      ]
-    },
-    "coordinator": {
-      "model": "opus",
-      "effort": "high",
-      "reads": [
-        "../../CLAUDE.md",
-        "README.md",
-        "decisions.md",
-        "milestones.md",
-        "budgets.md",
-        "scripts.md",
-        "nodes/backlog.md",
-        "nodes/merge.md",
-        "nodes/regression.md",
-        "nodes/acceptance.md",
+        "nodes/design-review.md",
         "nodes/retrospective.md",
-        "nodes/milestone-sync.md",
-        "nodes/waiting.md",
-        "nodes/stopped.md"
+        "nodes/process-change.md"
       ]
     },
     "test-author": {
@@ -154,7 +136,8 @@
           "script": "backlog"
         }
       ],
-      "lane": "milestone"
+      "lane": "milestone",
+      "token_cap": null
     },
     {
       "id": "baseline",
@@ -182,7 +165,8 @@
           "kind": "human"
         }
       ],
-      "lane": "milestone"
+      "lane": "milestone",
+      "token_cap": null
     },
     {
       "id": "brief",
@@ -212,7 +196,8 @@
           "kind": "human"
         }
       ],
-      "lane": "milestone"
+      "lane": "milestone",
+      "token_cap": null
     },
     {
       "id": "design",
@@ -242,7 +227,8 @@
           "script": "spec:lint"
         }
       ],
-      "lane": "milestone"
+      "lane": "milestone",
+      "token_cap": null
     },
     {
       "id": "prototype",
@@ -268,7 +254,8 @@
           "kind": "human"
         }
       ],
-      "lane": "milestone"
+      "lane": "milestone",
+      "token_cap": null
     },
     {
       "id": "design-review",
@@ -297,12 +284,13 @@
           "kind": "human"
         }
       ],
-      "lane": "milestone"
+      "lane": "milestone",
+      "token_cap": null
     },
     {
       "id": "backlog",
       "file": "nodes/backlog.md",
-      "owner": "coordinator",
+      "owner": "engine",
       "kind": "hub",
       "runs": 0,
       "inputs": [
@@ -360,7 +348,8 @@
           "kind": "judgment"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "token_cap": null
     },
     {
       "id": "build",
@@ -400,7 +389,8 @@
           "script": "ci"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "token_cap": null
     },
     {
       "id": "review",
@@ -427,12 +417,13 @@
           "kind": "judgment"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "token_cap": null
     },
     {
       "id": "merge",
       "file": "nodes/merge.md",
-      "owner": "coordinator",
+      "owner": "engine",
       "kind": "per-story",
       "runs": 0,
       "inputs": [
@@ -455,23 +446,24 @@
     {
       "id": "regression",
       "file": "nodes/regression.md",
-      "owner": "coordinator",
+      "owner": "engine",
       "kind": "auto",
       "runs": 0,
       "inputs": [
         "release branch head"
       ],
       "outputs": [
-        "a backlog story for each regression"
+        "a bugfix story in the backlog for each failing test"
       ],
       "guards": [
         {
-          "text": "The full suite passes on the release branch",
+          "text": "The full suite passes on the release branch head",
           "kind": "script",
           "script": "process:regression"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "when": "a nightly run is scheduled"
     },
     {
       "id": "validation",
@@ -505,7 +497,8 @@
           "script": "acceptance"
         }
       ],
-      "lane": "release"
+      "lane": "release",
+      "token_cap": null
     },
     {
       "id": "acceptance",
@@ -531,7 +524,7 @@
     {
       "id": "retrospective",
       "file": "nodes/retrospective.md",
-      "owner": "coordinator",
+      "owner": "starting-session",
       "kind": "linear",
       "runs": 0,
       "inputs": [
@@ -555,7 +548,8 @@
           "kind": "human"
         }
       ],
-      "lane": "release"
+      "lane": "release",
+      "token_cap": null
     },
     {
       "id": "hotfix",
@@ -581,12 +575,13 @@
           "kind": "human"
         }
       ],
-      "lane": "release"
+      "lane": "release",
+      "token_cap": null
     },
     {
       "id": "process-change",
       "file": "nodes/process-change.md",
-      "owner": "coordinator",
+      "owner": "starting-session",
       "kind": "lane",
       "runs": 1,
       "inputs": [
@@ -607,12 +602,13 @@
           "kind": "human"
         }
       ],
-      "lane": "release"
+      "lane": "release",
+      "token_cap": null
     },
     {
       "id": "milestone-sync",
       "file": "nodes/milestone-sync.md",
-      "owner": "coordinator",
+      "owner": "engine",
       "kind": "lane",
       "runs": 0,
       "inputs": [
@@ -766,7 +762,7 @@
     [
       "merge",
       "regression",
-      "every N merges"
+      "nightly, when scheduled"
     ],
     [
       "regression",
@@ -775,7 +771,7 @@
       "E"
     ],
     [
-      "regression",
+      "merge",
       "validation",
       "every story of the milestone is done"
     ],
@@ -861,19 +857,17 @@
       "cap": 2,
       "same_item_cap": 2,
       "on_cap": "stopped",
-      "data": "m3: 5 FAIL runs. m1b: 1 FAIL.",
-      "token_cap": null
+      "data": "m3: 5 FAIL runs. m1b: 1 FAIL."
     },
     {
       "id": "B",
       "name": "test dispute",
-      "verifier": "coordinator, then test author",
+      "verifier": "test author; the user at the cap",
       "iteration": "one approved dispute on one test",
       "cap": 1,
       "same_item_cap": 1,
       "on_cap": "waiting",
-      "data": "0 disputes in m0 and m1.",
-      "token_cap": null
+      "data": "0 disputes in m0 and m1."
     },
     {
       "id": "C",
@@ -883,19 +877,17 @@
       "cap": 3,
       "same_item_cap": 2,
       "on_cap": "stopped",
-      "data": "m0: 9 FAIL over 8 stories, max 3 (S5). m1: max 3 (S4, S9).",
-      "token_cap": null
+      "data": "m0: 9 FAIL over 8 stories, max 3 (S5). m1: max 3 (S4, S9)."
     },
     {
       "id": "E",
-      "name": "regression",
-      "verifier": "full acceptance suite",
-      "iteration": "one failing full run on a milestone branch",
+      "name": "full suite",
+      "verifier": "full acceptance suite, run locally and signed",
+      "iteration": "one failing full run on the release branch",
       "cap": 2,
       "same_item_cap": 2,
       "on_cap": "stopped",
-      "data": "m1: 2 validation rounds.",
-      "token_cap": null
+      "data": "m1: 2 validation rounds."
     },
     {
       "id": "F",
@@ -904,8 +896,7 @@
       "iteration": "one rejection",
       "cap": 2,
       "on_cap": "brief",
-      "data": "0 rejections.",
-      "token_cap": null
+      "data": "0 rejections."
     },
     {
       "id": "G",
@@ -915,8 +906,7 @@
       "cap": 3,
       "unit": "new text rules per milestone",
       "on_cap": "next milestone",
-      "data": "m0 proposed 4 rules; several rules came from one case.",
-      "token_cap": null
+      "data": "m0 proposed 4 rules; several rules came from one case."
     },
     {
       "id": "H",
@@ -926,8 +916,7 @@
       "cap": 1,
       "unit": "resumes per loop per story",
       "on_cap": "brief",
-      "data": "7 budget raises in m0, m1 and m1b.",
-      "token_cap": null
+      "data": "7 budget raises in m0, m1 and m1b."
     },
     {
       "id": "I",
@@ -937,8 +926,7 @@
       "cap": 6,
       "unit": "stories building at once, from any milestone",
       "on_cap": "wait for a free slot",
-      "data": "m1: 6 rebuilds from stacked branches. engine:next never starts two stories that share an area.",
-      "token_cap": null
+      "data": "m1: 6 rebuilds from stacked branches. engine:next never starts two stories that share an area."
     },
     {
       "id": "W",
@@ -948,12 +936,11 @@
       "cap": 1,
       "unit": "questions per batch: all open questions go together",
       "on_cap": "park the story",
-      "data": "Prompts moved to gh to avoid waits.",
-      "token_cap": null
+      "data": "Prompts moved to gh to avoid waits."
     }
   ],
   "budgets": {
-    "loops": "Each loop has an iteration cap and a token cap in \"loops\". Linear and per-story nodes have fixed runs and no budget. A token cap of null is not set yet.",
+    "loops": "Each loop has an execution cap in \"loops\". Each agent stage has a token cap per run (node token_cap). A cap of null is not set yet. Linear and per-story nodes have fixed runs.",
     "forecast": "process:estimate runs at the design review, when the stories are known. It informs; it does not stop.",
     "instructions": {
       "unit": "words",
@@ -970,7 +957,6 @@
       },
       "read_set": {
         "default": 1500,
-        "coordinator": 3500,
         "starting-session": 2500
       },
       "baseline_2026_11_28": {
@@ -1136,7 +1122,7 @@
     {
       "name": "merge:guard",
       "state": "built",
-      "does": "Refuse a merge without a PASS verdict for the head SHA, green CI and a milestone base; then squash.",
+      "does": "Refuse a merge without a PASS verdict for the head SHA, green CI, a release/<id> base and a feature/ or bugfix/ head; then squash.",
       "file": "scripts/process/merge-guard.mjs"
     },
     {
@@ -1180,6 +1166,11 @@
       "state": "built",
       "does": "Count rule id citations in verdicts and PRs; list rules to remove.",
       "file": "scripts/process/rules-usage.mjs"
+    },
+    {
+      "name": "engine:run",
+      "state": "planned",
+      "does": "Run the engine: start the story engine:next names with headless agent runs, record each run, merge through merge:guard, stop at a cap."
     }
   ],
   "milestones": {

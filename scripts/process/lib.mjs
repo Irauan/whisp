@@ -136,6 +136,9 @@ export function checkProcess(root) {
     }
   }
   for (const l of p.loops) if (!usedLoops.has(l.id)) errors.push(`loop ${l.id}: no edge belongs to it`)
+  // BUD-1: loops cap executions; each agent stage caps its tokens per run.
+  for (const l of p.loops) if ('token_cap' in l) errors.push(`loop ${l.id}: a loop has an execution cap only; put the token cap on its nodes`)
+  for (const n of p.nodes) if (p.roles[n.owner] && !('token_cap' in n)) errors.push(`node ${n.id}: an agent stage needs a token_cap (null until set)`)
   const states = new Set(p.milestones.states)
   for (const s of Object.keys(p.milestones.limits)) if (!states.has(s)) errors.push(`milestones: limit for unknown state ${s}`)
   if (!existsSync(join(root, repoPath(p.milestones.file)))) errors.push(`milestones: file ${repoPath(p.milestones.file)} is missing`)

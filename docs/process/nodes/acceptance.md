@@ -12,7 +12,7 @@ Guards:
 - You decide and you merge to main (human)
 <!-- /contract -->
 
-- ACC-1: The coordinator builds one packet with `acceptance:packet`: check verdicts, deviations, advisor decisions, loop counts.
+- ACC-1: The engine builds one packet with `acceptance:packet`: check verdicts, deviations, advisor decisions, loop counts.
 - ACC-2: The user accepts, accepts with deviations, or rejects. On accept, the user merges `release/<id>` to `main`.
 - ACC-3: Each accepted deviation becomes a backlog item.
 - ACC-4: A rejection becomes new stories of the same milestone in the backlog. A second rejection for the same reason returns to the brief.

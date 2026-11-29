@@ -1,6 +1,6 @@
 # Milestone sync
 
-Owner: coordinator. Contract: `process.json`, node `milestone-sync`.
+Owner: the engine, by script. Contract: `process.json`, node `milestone-sync`.
 
 Story PRs squash to `release/*`. A release merges to `main` with a merge commit (rulesets in `.github/rulesets/`).
 

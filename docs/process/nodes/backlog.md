@@ -1,6 +1,6 @@
 # Backlog and engine
 
-Owner: coordinator (the engine). Contract: `process.json`, node `backlog`. Loop I.
+Owner: the engine, by script. Contract: `process.json`, node `backlog`. Loop I.
 
 Development sees only stories. A milestone groups stories for specification and release.
 

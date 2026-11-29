@@ -2,17 +2,17 @@
 
 ## Loop budgets
 
-A milestone budget over all work failed: the cap rose seven times in m0, m1 and m1b. Linear work costs a known number of runs. Only loops vary, so only loops get budgets.
+A milestone budget over all work failed: the cap rose seven times in m0, m1 and m1b. Linear work costs a known number of runs. Only loops vary, so loops get execution caps. Each agent stage gets a token cap per run.
 
-- BUD-1: Each loop in `process.json` has a verifier, an iteration, a cap, and a token cap.
+- BUD-1: Each loop has a verifier, an iteration and an execution cap. Each agent node has a `token_cap` per run.
 - BUD-2: An iteration is one failing verdict of the loop's verifier, as `process.json` defines it.
-- BUD-3: `process:ledger` records each run with its tokens (`--tokens`). It sums iterations and tokens per loop and per story.
-- BUD-4: At either cap, the story goes to `stopped`. The user resumes it with a new cap and a reason, or stops it.
+- BUD-3: `process:ledger` records each run with its tokens (`--tokens`). It counts iterations per loop and story, and stops a run over its stage token cap.
+- BUD-4: At a loop cap or a stage token cap, the story goes to `stopped`. The user resumes it with a new cap and a reason, or stops it.
 - BUD-5: A finding id that fails twice in one loop goes to the advisor, then to `stopped` (`same_item_cap`).
 
 ## Ledger
 
-One file per milestone: `docs/milestones/<id>/ledger.jsonl`. The coordinator writes it with `process:ledger`. `docs/**` is outside the evidence fingerprint, so the ledger never breaks evidence. Who commits it is README open point 5.
+One file per milestone: `docs/milestones/<id>/ledger.jsonl`. The engine writes it with `process:ledger`, next to the review verdicts. The validation PR commits both to `release/<id>`. `docs/**` is outside the evidence fingerprint.
 
 One line per run:
 

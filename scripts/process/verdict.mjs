@@ -4,7 +4,7 @@
 //                   [--findings S3-F1,S3-F2] [--checks A1=pass,A2=fail] [--root <folder>]
 //
 // The file is docs/milestones/<id>/reviews/<story>-<sha12>.json. The reviewer cannot write files,
-// so the coordinator runs this with the reviewer's report.
+// so the engine runs this with the reviewer's report.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { repoRoot } from './lib.mjs'

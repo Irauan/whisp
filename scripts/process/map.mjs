@@ -9,7 +9,7 @@ import { isMain, options } from './md.mjs'
 
 export const MAP_OUT = `${PROCESS_DIR}/map.html`
 
-const color = (n) => (n.kind === 'hub' ? 'hub' : n.kind === 'auto' ? 'auto' : n.owner === 'user' ? 'human' : n.owner === 'coordinator' ? 'coord' : 'agent')
+const color = (n) => (n.kind === 'hub' ? 'hub' : n.kind === 'auto' ? 'auto' : n.owner === 'user' ? 'human' : n.owner === 'engine' ? 'coord' : 'agent')
 const tags = { interrupt: 'interrupt', breaker: 'breaker', auto: 'automatic', lane: 'lane' }
 
 export function mapData(root) {

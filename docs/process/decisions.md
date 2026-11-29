@@ -20,11 +20,11 @@
 
 - DEC-2: Ask the advisor first. Give the choice, the options, your recommendation and the files that apply.
 - DEC-3: The advisor answers with a decision, a reason, whether it is hard to revert, and whether the user likely disagrees.
-- DEC-4: Escalate to the coordinator when the item is in the user column, hard to revert, a likely disagreement, or the advisor is missing.
+- DEC-4: Escalate to the user (`waiting`) when the item is in the user column, hard to revert, a likely disagreement, or the advisor is missing.
 - DEC-5: Otherwise apply the decision. Record it in the PR under "Advisor decisions".
 
 ## Questions to the user
 
-- DEC-6: The coordinator sends all waiting questions together.
+- DEC-6: Send all waiting questions to the user together.
 - DEC-7: Each question gives the options, the advisor's pick, and the impact of each option in one line.
 - DEC-8: Each answer goes to `docs/user-answers.jsonl`. The advisor reads only the patterns in `docs/user-preferences.md`.
