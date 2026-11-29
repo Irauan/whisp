@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "fingerprint": "28f934654eacf085becb94d5bce1dfdb931b3044f0644da1c6e334d8d9ef94ac",
-  "commit": "ce36e3cdfdb0f638ec8d32cfc706a2b2d657adc3",
+  "fingerprint": "67be6f47e1a9998f1743891f778846cbf37df7f0d83db7161a4cc3386b368ee0",
+  "commit": "07adf28697bf41e96b475c4afb2b3119cbc51230",
   "branch": "story/m1b-s3-tool-groups",
   "scope": {
     "all": false,
@@ -11,8 +11,8 @@
       "tests/acceptance/m1b-next-step/s3"
     ]
   },
-  "startedAt": "2026-11-29T00:04:45.993Z",
-  "endedAt": "2026-11-29T00:06:42.097Z",
+  "startedAt": "2026-11-29T00:12:25.153Z",
+  "endedAt": "2026-11-29T00:14:20.885Z",
   "node": "v24.22.3",
   "playwright": "1.65.1",
   "os": "win32 x64",
@@ -22,266 +22,266 @@
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2794
+      "durationMs": 2785
     },
     {
       "id": "m1-chat/s4/chat.spec.ts › A1, A2, A3, G11 and G12: chat in a session › A2: \"Say it again\" gets its reply in the same agent session",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2604
+      "durationMs": 2614
     },
     {
       "id": "m1-chat/s4/chat.spec.ts › A1, A2, A3, G11 and G12: chat in a session › A3: Stop during a long reply with an open tool call shows \"Stopped.\", the tool call failed, and a ready composer",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2765
+      "durationMs": 2766
     },
     {
       "id": "m1-chat/s4/chat.spec.ts › A1, A2, A3, G11 and G12: chat in a session › G12: the app shows \"Working\" while the agent waits at a gate, and the reply after the gate opens",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2756
+      "durationMs": 2664
     },
     {
       "id": "m1-chat/s4/environment.spec.ts › A16: the agent environment comes from an allow list › A16: the agent gets neither ANTHROPIC_API_KEY nor FOO of Aether, and GH_TOKEN of the GitHub account of the profile",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2652
+      "durationMs": 2616
     },
     {
       "id": "m1-chat/s4/mode.spec.ts › S4 defect \"no permission mode\": Aether sets the mode before the first message › S4 permission mode: a session in mode Ask sends session/set_mode \"default\" on its agent session before the first prompt",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2507
+      "durationMs": 2553
     },
     {
       "id": "m1-chat/s4/processes.spec.ts › A7: two sessions that start at the same time each get their own process › A7: two sessions in two folders that send before any process is ready both get replies, each from its own process",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3324
+      "durationMs": 3316
     },
     {
       "id": "m1-chat/s4/provider-snapshot.spec.ts › Decision 0013: a session resumes with the provider settings of its first start › Decision 0013 provider snapshot: after a change of the Claude folder from F1 to F2 and a restart, the old session resumes with F1 and a new session starts with F2",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 5308
+      "durationMs": 5428
     },
     {
       "id": "m1-chat/s4/restart.spec.ts › A6 and A20: a new agent process resumes the agent session › A20: when the agent process exits during a turn, a notice shows the exit code and the last log lines, and the next message starts a new process that resumes",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2983
+      "durationMs": 2907
     },
     {
       "id": "m1-chat/s4/restart.spec.ts › A6 and A20: a new agent process resumes the agent session › A6: after a restart, the session shows both turns, and the next message resumes the same agent session",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 4704
+      "durationMs": 4754
     },
     {
       "id": "m1-chat/s4/sign-in.spec.ts › A8: a missing sign-in shows a notice with the sign-in steps › A8: \"auth required\" shows \"Claude Code is not signed in.\" and the sign-in steps, and Aether goes on",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2742
+      "durationMs": 2749
     },
     {
       "id": "m1-chat/s8/composer.spec.ts › S8 composer › Composer: \"Prompt\" grows from 2 lines up to 8 lines and then scrolls inside, \"Add context\" is disabled, no mic, and the controls sit in a row inside the box",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2914
+      "durationMs": 2868
     },
     {
       "id": "m1-chat/s8/failed-turn.spec.ts › S8 failed turn › S8-8: the agent exits with exit code 7 and a log line: a muted line with an info icon shows \"exit code 7\", and the log line is in the fold-out \"Show log\"",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 1709
+      "durationMs": 1512
     },
     {
       "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): the log \"Transcript\" is the scroll element, no wrapper and no page scrolls, and the header and the composer stay in view",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2610
+      "durationMs": 2656
     },
     {
       "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): the transcript follows new entries only at the bottom, and keeps the position when the user scrolled up",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3147
+      "durationMs": 3062
     },
     {
       "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame (Conditions for the locked tests): with a tall dock, the list of the plan scrolls inside, the log keeps a height above zero, and the composer stays in view",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2902
+      "durationMs": 2990
     },
     {
       "id": "m1-chat/s8/frame.spec.ts › S8 session frame › Frame, header: the title strip holds only the title and \"Session options\", with no facts row",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2622
+      "durationMs": 2539
     },
     {
       "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-6: in a draft, the user picks Opus 5.5 with the model button, and the first start sends that model to the agent",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2553
+      "durationMs": 2593
     },
     {
       "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-7: after the first message, sessions.set-model answers session-started, and the saved model stays",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2600
+      "durationMs": 2540
     },
     {
       "id": "m1-chat/s8/model.spec.ts › S8 model button › S8-7: after the first message, the model button shows the model of the session and is disabled",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2646
+      "durationMs": 2586
     },
     {
       "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-3: a new plan replaces the old one in the widget, and the transcript shows one \"Updated the plan\" at that point",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3004
+      "durationMs": 2870
     },
     {
       "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-4: a change of the step states only adds no \"Updated the plan\", also after a restart",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3450
+      "durationMs": 3491
     },
     {
       "id": "m1-chat/s8/plan-updates.spec.ts › Plan widget: updates of the plan › S8-5: a plan with no steps clears the widget and shows \"Updated the plan\", also after a restart",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3457
+      "durationMs": 3460
     },
     {
       "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › A11: the widget shows \"Plan 1 of 3\" with a completed step, a step in progress and a pending step, and the same plan after a restart",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 4024
+      "durationMs": 4081
     },
     {
       "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › S8-1: the widget is in the dock, outside the transcript, below it and above the composer, and later replies come above it",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2991
+      "durationMs": 3110
     },
     {
       "id": "m1-chat/s8/plan-widget.spec.ts › A11 and the plan widget › S8-2: the widget stays after the turn ends, and the user can fold and unfold it",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3140
+      "durationMs": 3137
     },
     {
       "id": "m1b-next-step/s3/groups.spec.ts › T1, T2, T3, T4, T6 and T19: the tool groups › T1: two completed execute calls in a row, then \"Done.\": when the turn ends, one closed group line \"Ran 2 commands\" shows above \"Done.\", and no call row is visible",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2615
+      "durationMs": 2603
     },
     {
       "id": "m1b-next-step/s3/groups.spec.ts › T1, T2, T3, T4, T6 and T19: the tool groups › T19: calls that arrive already completed while the turn runs show in an open group, each row with \"Completed\"; the group closes when the turn ends",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2702
+      "durationMs": 2723
     },
     {
       "id": "m1b-next-step/s3/groups.spec.ts › T1, T2, T3, T4, T6 and T19: the tool groups › T2: a click on the closed group line \"Ran 2 commands\" opens it: aria-expanded=\"true\", two rows with their labels and \"Completed\"; Enter and Space close and open it",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2635
+      "durationMs": 2739
     },
     {
       "id": "m1b-next-step/s3/groups.spec.ts › T1, T2, T3, T4, T6 and T19: the tool groups › T3: the row of a call with a description shows the description as its label; a click on it shows the command \"echo hello-probe\" and the output \"hello-probe\", in monospace, without the fence",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2691
+      "durationMs": 2633
     },
     {
       "id": "m1b-next-step/s3/groups.spec.ts › T1, T2, T3, T4, T6 and T19: the tool groups › T4: a read, a failed execute and a search call: when the turn ends, the line is \"Read a file, ran a command, searched once (1 failed)\"",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2543
+      "durationMs": 2540
     },
     {
       "id": "m1b-next-step/s3/groups.spec.ts › T1, T2, T3, T4, T6 and T19: the tool groups › T6: two calls with a permission card between them make two groups, in the order tool A, card A, tool B, card B",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2703
+      "durationMs": 2687
     },
     {
       "id": "m1b-next-step/s3/restart.spec.ts › T7 and T13: the groups after a restart › T13: tool entries without a description and an output show in a group after a restart, and their rows have no chevron",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3322
+      "durationMs": 3344
     },
     {
       "id": "m1b-next-step/s3/restart.spec.ts › T7 and T13: the groups after a restart › T7: after a restart, the group line \"Ran 2 commands\" shows closed; opening it and a row shows the saved description and output",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3526
+      "durationMs": 3321
     },
     {
       "id": "m1b-next-step/s3/running.spec.ts › T5, T12 and T17: a running call, and the choice of the user › T12: the user closes the open group of a running call; when the call ends, the group stays closed, during the turn and after it",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2905
+      "durationMs": 2844
     },
     {
       "id": "m1b-next-step/s3/running.spec.ts › T5, T12 and T17: a running call, and the choice of the user › T17 (left closed): the user closes the group of a running call, opens it, then closes it; it stays closed when the call ends and when the turn ends",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2879
+      "durationMs": 2866
     },
     {
       "id": "m1b-next-step/s3/running.spec.ts › T5, T12 and T17: a running call, and the choice of the user › T17 (left open): the user closes the group of a running call, then opens it again; when the turn ends, the group stays open",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 2892
+      "durationMs": 2931
     },
     {
       "id": "m1b-next-step/s3/running.spec.ts › T5, T12 and T17: a running call, and the choice of the user › T5: while an execute call runs, its open group line shows a spinner, \"Running a command\" and a time in seconds that grows",
       "outcome": "expected",
       "status": "passed",
       "retries": 0,
-      "durationMs": 3635
+      "durationMs": 3625
     }
   ]
 }
