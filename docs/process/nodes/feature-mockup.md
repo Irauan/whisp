@@ -1,6 +1,6 @@
 # Feature mockup
 
-Owner: starting session, then you. Contract: `process.json`, node `feature-mockup`. Once per milestone, when the feature has screens.
+Owner: starting session, then you. Contract: `process.json`, node `feature-mockup`. Once per milestone, when static screens are enough to decide. Otherwise the brief routes to the prototype.
 
 You decide on screens, not on prose. The mockups are the approved record of what you saw.
 
@@ -11,7 +11,7 @@ Out: mockups/<screen>.mockup.html: every screen and state of the feature, on fak
 
 Guards:
 
-- You try the screens, or the prototype, and approve (human)
+- You look at the screens and approve (human)
 <!-- /contract -->
 
 - FM-1: Mock every screen and state of the feature as static HTML in `mockups/`. Use fake data and existing components.

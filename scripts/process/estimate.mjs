@@ -10,7 +10,9 @@ import { readLedger } from './ledger.mjs'
 export function estimate(graph, { stories, noTests = 0, ledgers = [] }) {
   const node = (id) => graph.nodes.find((n) => n.id === id)?.runs ?? 0
   const perStory = graph.nodes.filter((n) => n.kind === 'per-story' && !n.when).reduce((t, n) => t + n.runs, 0)
-  const linear = graph.nodes.filter((n) => n.kind === 'linear').reduce((t, n) => t + n.runs, 0)
+  // Conditional linear nodes are alternatives, such as the mockup or the prototype: count the largest.
+  const linearNodes = graph.nodes.filter((n) => n.kind === 'linear')
+  const linear = linearNodes.filter((n) => !n.when).reduce((t, n) => t + n.runs, 0) + Math.max(0, ...linearNodes.filter((n) => n.when).map((n) => n.runs))
   const storyRuns = stories * perStory - noTests * node('tests')
 
   const entries = ledgers.flatMap((f) => readLedger(f))

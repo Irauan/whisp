@@ -7,8 +7,10 @@
 // - Every brief check maps to a story, and every check of a story is in the brief.
 // - Needs name a story of the file or `<milestone>/<story>`, and form no cycle.
 // - feature.spec.md has a "Glossary" table with a term, and each `docs/adr/NNNN` link exists.
-// - "Screens" links mockups that exist in mockups/, or says why there are none. With mockups, each
+// - "Screens" links screens that exist in mockups/, or says why there are none. A screen is a mockup
+//   (`*.mockup.html`) or a prototype snapshot (`*.snapshot.html`, ADR 0019). With screens, each
 //   glossary term is in their final text: text outside `data-placeholder` elements (FM-2).
+// - stories.json may name the prototype paths of a story (`prototype`); the story deletes them.
 // - With --approved: each row of "Hidden behavior" has the user's answer.
 // --summary prints the stories in build order and the hidden behavior: what the user approves (FD-4).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -23,9 +25,14 @@ const Story = z.object({
   checks: z.array(z.string()),
   areas: z.array(z.string()).min(1, 'lists no area'),
   needs: z.array(z.string()),
-  priority: z.number().int('must be a whole number')
+  priority: z.number().int('must be a whole number'),
+  prototype: z.array(z.string()).optional()
 }).strict()
 export const StoriesSchema = z.object({ stories: z.array(Story).min(1, 'has no story') }).strict()
+
+/** A screen file name: a static mockup or a prototype snapshot. */
+export const SCREEN_FILE = /^[\w.-]+\.(mockup|snapshot)\.html$/
+const SCREEN = /[\w.-]+\.(?:mockup|snapshot)\.html/g
 
 /** The stories of a stories.json text, or [] when it is absent or invalid. */
 export function readStories(text) {
@@ -135,7 +142,7 @@ export function lintDesign({ stories: text, design, brief, adrs = new Set(), moc
   const sec = sections(design)
   const screens = sec.get('Screens') ?? ''
   if (!sec.has('Screens') || /^\s*$/.test(screens)) errors.push('feature.spec.md: "Screens" links the mockups, or says why there are none')
-  const linked = [...new Set(screens.match(/[\w.-]+\.mockup\.html/g) ?? [])]
+  const linked = [...new Set(screens.match(SCREEN) ?? [])]
   for (const m of linked) if (!mockups.has(m)) errors.push(`feature.spec.md: mockup ${m} is not in mockups/`)
   if (linked.length) {
     const text = [...mockups.values()].map(mockupText).join(' ')
@@ -167,7 +174,7 @@ export function main(argv) {
   const adrs = new Set(existsSync(adrDir) ? readdirSync(adrDir).map((f) => f.slice(0, 4)) : [])
   const read = (f) => readFileSync(join(dir, f), 'utf8')
   const mdir = join(dir, 'mockups')
-  const mockups = new Map(existsSync(mdir) ? readdirSync(mdir).filter((f) => f.endsWith('.mockup.html')).map((f) => [f, readFileSync(join(mdir, f), 'utf8')]) : [])
+  const mockups = new Map(existsSync(mdir) ? readdirSync(mdir).filter((f) => SCREEN_FILE.test(f)).map((f) => [f, readFileSync(join(mdir, f), 'utf8')]) : [])
   const design = read('feature.spec.md')
   const { errors, stories } = lintDesign({ stories: read('stories.json'), design, brief: read('brief.md'), adrs, mockups, approved: Boolean(o.approved) })
   if (errors.length) {

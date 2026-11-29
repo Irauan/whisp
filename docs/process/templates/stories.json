@@ -10,7 +10,10 @@
         "src/features/example"
       ],
       "needs": [],
-      "priority": 1
+      "priority": 1,
+      "prototype": [
+        "src/prototypes/m9/example"
+      ]
     }
   ]
 }

@@ -9,7 +9,7 @@ The feature spec, for agents. The user reads only "Hidden behavior", through `de
 | Mockup | Shows |
 |---|---|
 
-Link each approved `mockups/<screen>.mockup.html`. Text outside `data-placeholder` is final. A feature without screens says why here.
+Link each approved `mockups/<screen>.mockup.html`, or each prototype snapshot `mockups/<screen>-<state>.snapshot.html`. Text outside `data-placeholder` is final. A feature without screens says why here.
 
 ## Glossary
 

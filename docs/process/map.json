@@ -22,8 +22,8 @@
       100
     ],
     "prototype": [
-      600,
-      56
+      480,
+      134
     ],
     "story-review": [
       1080,
@@ -86,8 +86,8 @@
       512
     ],
     "feature-mockup": [
-      460,
-      100
+      480,
+      68
     ]
   },
   "star": {
@@ -108,9 +108,13 @@
     "story-design>story-review": 36,
     "story-review>story-design": -34,
     "story-review>feature-design": -60,
-    "brief>feature-design": 78,
-    "feature-design>feature-mockup": -22,
-    "feature-mockup>feature-design": 0
+    "brief>feature-design": 0,
+    "feature-design>feature-mockup": -40,
+    "feature-mockup>feature-design": 0,
+    "feature-design>prototype": 40,
+    "prototype>feature-design": 0,
+    "brief>prototype": 0,
+    "brief>feature-mockup": 0
   },
   "lanes": {
     "milestone": {
@@ -119,7 +123,7 @@
     },
     "design": {
       "title": "Design",
-      "sub": "Mockups, feature design, then each story"
+      "sub": "Mockup or prototype, feature design, then each story"
     },
     "engine": {
       "title": "Story engine",
@@ -156,9 +160,12 @@
       ]
     },
     "prototype": {
-      "status": "ok",
+      "status": "open",
       "notes": [
-        "Reviewed 2026-11-29: only when a feature flow needs a working interaction; it ends by updating the mockups. The branch never merges."
+        "Reviewed 2026-11-29: instead of the mockup, in the real app. Its snapshots are the record; each story deletes its parts."
+      ],
+      "open": [
+        "ADR 0019 waits for your approval. Its dev route, fake store, proto:snapshot and proto:compare are not built."
       ]
     },
     "story-review": {
@@ -209,7 +216,7 @@
     "feature-mockup": {
       "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: you decide on screens; the mockups are the approved record. The glossary comes from their final text."
+        "Reviewed 2026-11-29: static screens, when looking is enough to decide. The glossary comes from their final text."
       ]
     }
   },
@@ -218,17 +225,18 @@
     "Development only sees stories, from a prioritized backlog.",
     "Each milestone has its branch; its stories merge there; you merge it into main.",
     "Up to engine.slots stories build at once (6).",
-    "Static mockups by default; a prototype only when a flow needs a working interaction.",
+    "The brief routes to a static mockup or a prototype in the real app; the prototype snapshots are the record.",
     "No hand test at release; you try the prototype before development.",
     "Token budget covers stage instructions only; no cap on outputs.",
     "Loop caps: rework 3, design review 2, full suite 2, same finding 2.",
     "Loops cap executions; each agent stage caps its tokens per run.",
     "No coordinator: the engine is a script. The builder guard hook is removed.",
     "New and changed scenarios per story; the full suite once, locally, before the release PR.",
-    "The ledger lives in the release branch. A spike branch never merges.",
+    "The ledger lives in the release branch. Each story deletes its prototype parts before validation.",
     "Design is a lane: feature design once, then design and review each story.",
     "Architecture changes are ADRs (docs/adr/); process and tooling decisions are records (docs/records/).",
-    "Mockups come before the feature design; you approve screens, then the story summary and the hidden behavior."
+    "Mockups come before the feature design; you approve screens, then the story summary and the hidden behavior.",
+    "Snapshots are reduced HTML, not screenshots: agents read them cheaply and exactly."
   ],
   "open": [
     "Decision 0018: a GitHub account for the agents.",

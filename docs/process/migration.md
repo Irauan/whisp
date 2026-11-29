@@ -135,6 +135,11 @@ Steps for each milestone:
 - New milestones name specs by level: `feature.spec.md` and `stories/<story>.story.spec.md`.
 - m0 to m3 keep `plan.md` and `stories/<story>.md`. The scripts read both names.
 
+## Version 2.8
+
+- No milestone has a prototype yet. Until ADR 0019 is accepted and its app work lands, milestones use mockups.
+- The `spike/<milestone>` branch name is retired. No such branch exists.
+
 ## Version 2.7
 
 - m2 and m3 are past design. They keep their per-story mockups and do not go back to a feature mockup.

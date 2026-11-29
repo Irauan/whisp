@@ -2,6 +2,16 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.8.0 (2026-11-29)
+
+- The brief routes to the mockup (static screens), the prototype (looks or behavior to see working), or the feature design (no screens). The prototype no longer updates mockups.
+- The prototype runs in the real app from `src/prototypes/<milestone>/`, on a fake store and fake data (ADR 0019, proposed). Its scenarios save each state as reduced HTML in `mockups/<screen>-<state>.snapshot.html`; no screenshots.
+- PROTO-1 to PROTO-3 are rewritten. The `spike/<milestone>` branch is gone: one `prototype/<milestone>` PR merges, and `merge:guard` lets it change only the prototype, its scenarios and the mockups.
+- Each story PR deletes the prototype paths `stories.json` gives it (optional field `prototype`). `validation:lint` fails while the prototype folder exists, so the signed evidence never needs a later commit.
+- The test author turns the scenarios of a story into its locked tests (TEST-2). `design:lint` and `spec:lint` accept snapshots as screens. Loop M also returns to the prototype.
+- Planned, not built: `proto:snapshot`, `proto:compare`, the dev-only route and fake store, and the dependency-cruiser rule. They wait for ADR 0019.
+- Approved by the user on 2026-11-29.
+
 ## 2.7.0 (2026-11-29)
 
 - Mockups come before the feature design. A new node, feature mockup (FM-1, FM-2), mocks every screen and state in `mockups/` on fake data. A prototype, when a flow needs one, ends by updating the mockups. A feature without screens goes from the brief to the feature design.

@@ -36,7 +36,7 @@ import { lintBrief } from '../../scripts/process/brief-lint.mjs'
 // @ts-expect-error
 import { lintSpecs } from '../../scripts/process/spec-lint.mjs'
 // @ts-expect-error
-import { buildOrder, lintDesign, mockupText, readStories, storyId, summary } from '../../scripts/process/design-lint.mjs'
+import { buildOrder, lintDesign, mockupText, readStories, SCREEN_FILE, storyId, summary } from '../../scripts/process/design-lint.mjs'
 // @ts-expect-error
 import { lintValidation } from '../../scripts/process/validation-lint.mjs'
 // @ts-expect-error
@@ -100,8 +100,7 @@ describe('merge:guard', () => {
   it('refuses a wrong base, a draft, a red check, and a missing or failing verdict', () => {
     expect(refusals({ ...pr, baseRefName: 'main' }, 'm9', pass)).toEqual(['base is main, not release/m9'])
     expect(refusals({ ...pr, isDraft: true }, 'm9', pass)).toEqual(['the PR is a draft'])
-    expect(refusals({ ...pr, headRefName: 'spike/m9' }, 'm9', pass)).toEqual(['a spike branch never merges (PROTO-2)'])
-    expect(refusals({ ...pr, headRefName: 'story/m9-s1' }, 'm9', pass)).toEqual(['head story/m9-s1 is not a feature/ or bugfix/ branch'])
+    expect(refusals({ ...pr, headRefName: 'story/m9-s1' }, 'm9', pass)).toEqual(['head story/m9-s1 is not a feature/, bugfix/ or prototype/ branch'])
     expect(refusals({ ...pr, headRefName: 'bugfix/m9-s2' }, 'm9', pass)).toEqual([])
     expect(isStoryBase('origin/release/m9')).toBe(true)
     expect(isStoryBase('origin/milestone/m2')).toBe(true)
@@ -110,6 +109,16 @@ describe('merge:guard', () => {
     expect(refusals({ ...pr, statusCheckRollup: [{ name: 'unit', conclusion: '' , state: '' }] }, 'm9', pass)).toEqual(['check unit is pending'])
     expect(refusals(pr, 'm9', null)).toEqual([`no review verdict for head ${SHA.slice(0, 12)}`])
     expect(refusals(pr, 'm9', { verdict: 'FAIL' })).toEqual([`the review verdict for head ${SHA.slice(0, 12)} is FAIL`])
+  })
+
+  it('merges a prototype PR without a verdict, only inside the prototype paths', () => {
+    const files = [{ path: 'src/prototypes/m9/orbs.tsx' }, { path: 'tests/scenarios/m9/chat.scenario.ts' }, { path: 'docs/milestones/m9/mockups/chat-idle.snapshot.html' }]
+    const proto = { ...pr, headRefName: 'prototype/m9', files }
+    expect(refusals(proto, 'm9', null)).toEqual([])
+    expect(refusals({ ...proto, files: [...files, { path: 'src/main/index.ts' }] }, 'm9', null)).toEqual(['a prototype PR may not change src/main/index.ts'])
+    expect(refusals({ ...proto, headRefName: 'prototype/m8' }, 'm9', null)).toEqual(['head prototype/m8 is not prototype/m9'])
+    expect(refusals({ ...proto, files: [] }, 'm9', null)).toEqual(['the prototype PR lists no files'])
+    expect(refusals({ ...proto, statusCheckRollup: [{ name: 'lint', conclusion: 'FAILURE' }] }, 'm9', null)).toEqual(['check lint is FAILURE'])
   })
 
   it('squashes with the head commit pinned, and never merges without a verdict', () => {
@@ -358,6 +367,11 @@ describe('design:lint', () => {
       'feature.spec.md: "Screens" links the mockups, or says why there are none',
       'feature.spec.md has no "Hidden behavior" section'
     ])
+    const snaps = new Map([['chat-idle.snapshot.html', '<main><h1>New session</h1></main>']])
+    const proto = design('| New session | starts one |', '| [chat](mockups/chat-idle.snapshot.html) | the chat, idle |', '| On restart | reopen | yes |')
+    expect(lintDesign({ stories: two, design: proto, brief: goodBrief(), mockups: snaps, approved: true }).errors).toEqual([])
+    expect(SCREEN_FILE.test('chat-idle.snapshot.html') && SCREEN_FILE.test('chat.mockup.html') && !SCREEN_FILE.test('chat.html')).toBe(true)
+    expect(readStories(json(st({ prototype: ['src/prototypes/m9/orbs.tsx'] })))[0].prototype).toEqual(['src/prototypes/m9/orbs.tsx'])
     expect(mockupText('<style>p{}</style><button aria-label="Close">x</button><div data-placeholder><div>Lorem</div></div>A &amp; B')).toBe('x A & B Close')
   })
 
@@ -407,6 +421,9 @@ describe('validation:lint', () => {
       'check A9 is not in the brief'
     ])
     expect(lintValidation(validation('| A1 | Pass | |\n| A2 | Pass | y |'), goodBrief(), template('validation.md')).errors).toEqual(['check A1: no evidence'])
+    expect(lintValidation(validation('| A1 | Pass | x |\n| A2 | Pass | y |'), goodBrief(), template('validation.md'), 'src/prototypes/m9/').errors).toEqual([
+      'src/prototypes/m9/ still exists; the stories delete the prototype before validation'
+    ])
   })
 })
 

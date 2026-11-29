@@ -1,15 +1,17 @@
-// validation:lint checks that validation.md gives every brief check a verdict and evidence.
+// validation:lint checks that validation.md gives every brief check a verdict and evidence, and that
+// no prototype folder src/prototypes/<milestone>/ remains: each story deletes its parts (ADR 0019).
 //
 //   validation:lint <milestone folder> [--root <folder>]
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { repoRoot } from './lib.mjs'
 import { headings, isEmpty, isMain, options, sections, table } from './md.mjs'
 
 const VERDICTS = /^(pass|partial|fail)\b/i
 
-export function lintValidation(validation, brief, template) {
+export function lintValidation(validation, brief, template, prototype = '') {
   const errors = []
+  if (prototype) errors.push(`${prototype} still exists; the stories delete the prototype before validation`)
   const s = sections(validation)
   for (const h of headings(template)) {
     if (!s.has(h)) errors.push(`missing section "${h}"`)
@@ -44,7 +46,8 @@ export function main(argv) {
   const { errors, counts } = lintValidation(
     readFileSync(join(dir, 'validation.md'), 'utf8'),
     readFileSync(join(dir, 'brief.md'), 'utf8'),
-    readFileSync(join(root, 'docs/process/templates/validation.md'), 'utf8')
+    readFileSync(join(root, 'docs/process/templates/validation.md'), 'utf8'),
+    existsSync(join(root, 'src/prototypes', basename(dir))) ? `src/prototypes/${basename(dir)}/` : ''
   )
   if (errors.length) {
     for (const e of errors) console.error(`validation:lint: ${e}`)

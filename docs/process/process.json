@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -216,7 +216,7 @@
       "kind": "linear",
       "runs": 1,
       "lane": "design",
-      "when": "the feature adds or changes screens",
+      "when": "the screens are static enough to decide by looking at them",
       "inputs": [
         "brief.md",
         "the existing screens and components"
@@ -227,7 +227,7 @@
       ],
       "guards": [
         {
-          "text": "You try the screens, or the prototype, and approve",
+          "text": "You look at the screens and approve",
           "kind": "human"
         }
       ],
@@ -242,7 +242,7 @@
       "lane": "design",
       "inputs": [
         "brief.md",
-        "approved mockups and mockups/decisions.md",
+        "approved mockups or prototype snapshots, and mockups/decisions.md",
         "docs/architecture.md",
         "docs/adr/"
       ],
@@ -296,20 +296,28 @@
       "id": "prototype",
       "file": "nodes/prototype.md",
       "owner": "builder",
-      "kind": "per-story",
+      "kind": "linear",
       "runs": 1,
-      "when": "a flow of the feature mockup needs a working interaction",
+      "when": "you need to see looks or behavior working: motion, navigation, paths, rules",
       "inputs": [
-        "feature mockups",
-        "brief.md"
+        "brief.md",
+        "the real components and styles",
+        "docs/adr/0019-dev-only-prototypes.md"
       ],
       "outputs": [
-        "spike/<milestone> branch with working screens on fake data",
-        "updated mockups and mockups/decisions.md"
+        "src/prototypes/<milestone>/: working screens in the real app, on a fake store and fake data",
+        "tests/scenarios/<milestone>/: each validated path, as steps and an expected result",
+        "mockups/<screen>-<state>.snapshot.html: each state a scenario reaches, as reduced HTML",
+        "mockups/decisions.md: each decision no screen shows"
       ],
       "guards": [
         {
-          "text": "The prototype branch never merges",
+          "text": "Each scenario passes on the prototype and saves its snapshots",
+          "kind": "script",
+          "script": "proto:snapshot"
+        },
+        {
+          "text": "The prototype PR changes only the prototype, its scenarios and the mockups",
           "kind": "script",
           "script": "merge:guard"
         },
@@ -434,6 +442,7 @@
       "skip_when": "the story changes no behavior",
       "inputs": [
         "story spec and mockups",
+        "prototype scenarios of the story",
         "brief checks"
       ],
       "outputs": [
@@ -470,12 +479,14 @@
         "story spec",
         "approved mockups",
         "feature.spec.md",
-        "docs/architecture.md"
+        "docs/architecture.md",
+        "src/prototypes/<milestone>/: copy from it, never import it"
       ],
       "outputs": [
         "code and unit tests",
         "story PR",
-        "tests/evidence/<branch>.json"
+        "tests/evidence/<branch>.json",
+        "the prototype paths of the story, deleted"
       ],
       "guards": [
         {
@@ -497,6 +508,11 @@
           "text": "CI is green",
           "kind": "script",
           "script": "ci"
+        },
+        {
+          "text": "Production code never imports src/prototypes/ (the dependency-cruiser rule waits for ADR 0019)",
+          "kind": "script",
+          "script": "architecture"
         }
       ],
       "lane": "engine",
@@ -524,6 +540,15 @@
         },
         {
           "text": "No open serious finding",
+          "kind": "judgment"
+        },
+        {
+          "text": "The production states match the prototype snapshots",
+          "kind": "script",
+          "script": "proto:compare"
+        },
+        {
+          "text": "The story deletes only its prototype paths from stories.json",
           "kind": "judgment"
         }
       ],
@@ -597,7 +622,7 @@
           "script": "backlog"
         },
         {
-          "text": "Each brief check has evidence",
+          "text": "Each brief check has evidence; no prototype folder remains",
           "kind": "script",
           "script": "validation:lint"
         },
@@ -797,7 +822,12 @@
     [
       "brief",
       "feature-mockup",
-      "approved; the feature has screens"
+      "approved; static screens"
+    ],
+    [
+      "brief",
+      "prototype",
+      "approved; looks or behavior to see working"
     ],
     [
       "brief",
@@ -806,23 +836,24 @@
     ],
     [
       "feature-mockup",
-      "prototype",
-      "a flow needs a working interaction"
-    ],
-    [
-      "prototype",
-      "feature-mockup",
-      "you tried it; the mockups are updated"
-    ],
-    [
-      "feature-mockup",
       "feature-design",
       "you approved the screens"
+    ],
+    [
+      "prototype",
+      "feature-design",
+      "you approved the prototype"
     ],
     [
       "feature-design",
       "feature-mockup",
       "a screen is missing, or the flow does not split",
+      "M"
+    ],
+    [
+      "feature-design",
+      "prototype",
+      "a state is missing, or the flow does not split",
       "M"
     ],
     [
@@ -998,12 +1029,12 @@
     },
     {
       "id": "M",
-      "name": "mockup",
+      "name": "screens",
       "verifier": "user",
-      "iteration": "one return from the feature design to the mockups",
+      "iteration": "one return from the feature design to the mockups or the prototype",
       "cap": 2,
       "on_cap": "waiting",
-      "data": "New in 2.7. m1: the hand test changed screens after the build."
+      "data": "New in 2.7; the prototype joins it in 2.8. m1: the hand test changed screens after the build."
     },
     {
       "id": "B",
@@ -1268,7 +1299,7 @@
     {
       "name": "merge:guard",
       "state": "built",
-      "does": "Refuse a merge without a PASS verdict for the head SHA, green CI, a release/<id> base and a feature/ or bugfix/ head; then squash.",
+      "does": "Refuse a merge without a release/<id> base and green CI. A feature/ or bugfix/ head needs a PASS verdict for its head SHA; a prototype/<id> head may change only the prototype, its scenarios and the mockups. Then squash.",
       "file": "scripts/process/merge-guard.mjs"
     },
     {
@@ -1328,6 +1359,16 @@
       "name": "ui:terms",
       "state": "planned",
       "does": "Fail when the UI code shows a label that is not on an approved mockup."
+    },
+    {
+      "name": "proto:snapshot",
+      "state": "planned",
+      "does": "Run the scenarios on the prototype; save each state as reduced HTML in mockups/<screen>-<state>.snapshot.html."
+    },
+    {
+      "name": "proto:compare",
+      "state": "planned",
+      "does": "Save the same states from production and compare them with the prototype snapshots."
     }
   ],
   "milestones": {
@@ -1359,6 +1400,6 @@
     "bugfix/<milestone>-<story>": "a regression or defect story",
     "hotfix/<name>": "a fix on main",
     "chore/<name>": "process and tooling changes",
-    "spike/<milestone>": "prototypes; never merges"
+    "prototype/<milestone>": "one prototype PR; only the prototype, its scenarios and the mockups"
   }
 }

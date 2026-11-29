@@ -11,6 +11,8 @@ Guards:
 
 - Verdict file exists for the head SHA (script: `process:verdict`)
 - No open serious finding (judgment)
+- The production states match the prototype snapshots (script: `proto:compare`)
+- The story deletes only its prototype paths from stories.json (judgment)
 <!-- /contract -->
 
 - REV-1: Review the story diff against the spec, its mockups, the architecture and the decisions.

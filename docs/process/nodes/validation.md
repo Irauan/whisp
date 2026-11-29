@@ -10,7 +10,7 @@ Out: tests/evidence/full.json and signature; validation.md.
 Guards:
 
 - Every story of the milestone is done (script: `backlog`)
-- Each brief check has evidence (script: `validation:lint`)
+- Each brief check has evidence; no prototype folder remains (script: `validation:lint`)
 - Full suite passes on the first try (script: `acceptance`)
 <!-- /contract -->
 

@@ -20,7 +20,7 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 | `tests:red` | tests | Each new acceptance test fails |
 | `process:prepush` | build | Typecheck, lint, architecture, process check, unit, lock |
 | `process:verdict` | review | Writes the review verdict for one commit |
-| `merge:guard` | merge, fix | PASS verdict for the head, green CI, milestone base, then squash |
+| `merge:guard` | merge, fix, prototype | PASS verdict for the head, green CI, milestone base, then squash; a prototype PR only inside its paths |
 | `worktree:check` | all | No checkout of a branch another worktree holds |
 | `process:ledger` | all loops | Run records; loop caps (exit 3 stop, exit 4 brief) |
 | `sync:check` | milestone sync | The sync tree equals the source |
