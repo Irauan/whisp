@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -34,8 +34,8 @@
         "nodes/intake.md",
         "nodes/baseline.md",
         "nodes/brief.md",
-        "nodes/breakdown.md",
-        "nodes/specify.md",
+        "nodes/feature-design.md",
+        "nodes/story-design.md",
         "nodes/prototype.md",
         "nodes/retrospective.md",
         "nodes/process-change.md"
@@ -210,8 +210,8 @@
       "token_cap": null
     },
     {
-      "id": "breakdown",
-      "file": "nodes/breakdown.md",
+      "id": "feature-design",
+      "file": "nodes/feature-design.md",
       "owner": "starting-session",
       "kind": "linear",
       "runs": 1,
@@ -222,32 +222,34 @@
         "docs/adr/"
       ],
       "outputs": [
-        "plan.md: stories with checks, areas, needs and priority; glossary; shared data and interfaces; open choices",
+        "stories.json: id, title, checks, areas, needs and priority of each story, for scripts",
+        "design.md: the feature, how the stories split it, shared data and interfaces, glossary, ADRs, open choices",
         "proposed ADRs in docs/adr/",
         "forecast from process:estimate"
       ],
       "guards": [
         {
-          "text": "Each brief check maps to a story; each story has areas and a priority; needs form no cycle; a glossary exists",
+          "text": "stories.json matches its schema; each brief check maps to a story; needs form no cycle; design.md has a glossary",
           "kind": "script",
-          "script": "plan:lint"
+          "script": "design:lint"
         },
         {
-          "text": "You approve the stories and set their priorities",
+          "text": "You approve the stories and their priorities from the summary of design:lint",
           "kind": "human"
         }
       ],
       "token_cap": null
     },
     {
-      "id": "specify",
-      "file": "nodes/specify.md",
+      "id": "story-design",
+      "file": "nodes/story-design.md",
       "owner": "starting-session",
       "kind": "per-story",
       "runs": 1,
       "lane": "design",
       "inputs": [
-        "plan.md",
+        "design.md",
+        "stories.json",
         "brief.md",
         "docs/adr/"
       ],
@@ -257,7 +259,7 @@
       ],
       "guards": [
         {
-          "text": "All sections filled; a row in plan.md; only glossary terms in quoted UI text; no renamed term; mockups exist",
+          "text": "All sections filled; a story in stories.json; only glossary terms in quoted UI text; no renamed term; mockups exist",
           "kind": "script",
           "script": "spec:lint"
         }
@@ -273,7 +275,7 @@
       "when": "the spec asks for a prototype",
       "inputs": [
         "story spec",
-        "plan.md glossary"
+        "design.md glossary"
       ],
       "outputs": [
         "spike/<milestone> branch with working screens on fake data"
@@ -302,7 +304,7 @@
       "inputs": [
         "spec",
         "visual",
-        "plan.md",
+        "design.md",
         "code",
         "docs/adr/"
       ],
@@ -439,6 +441,7 @@
       "inputs": [
         "locked tests",
         "story spec",
+        "design.md",
         "docs/architecture.md"
       ],
       "outputs": [
@@ -765,16 +768,16 @@
     ],
     [
       "brief",
-      "breakdown",
+      "feature-design",
       "approved"
     ],
     [
-      "breakdown",
-      "specify",
+      "feature-design",
+      "story-design",
       "you approved the stories"
     ],
     [
-      "specify",
+      "story-design",
       "prototype",
       "the flow needs working out"
     ],
@@ -784,19 +787,19 @@
       "you approved it"
     ],
     [
-      "specify",
+      "story-design",
       "story-review",
       "mockup for an obvious flow"
     ],
     [
       "story-review",
-      "specify",
+      "story-design",
       "serious finding",
       "A"
     ],
     [
       "story-review",
-      "breakdown",
+      "feature-design",
       "needs a shared change",
       "A"
     ],
@@ -1128,7 +1131,7 @@
     {
       "name": "process:milestones",
       "state": "built",
-      "does": "Read the State line of each plan.md; fail when more milestones are building than the limit allows.",
+      "does": "Read the State line of each design.md (plan.md before 2.5); fail when more milestones are building than the limit allows.",
       "file": "scripts/process/milestones.mjs"
     },
     {
@@ -1164,7 +1167,7 @@
     {
       "name": "process:estimate",
       "state": "built",
-      "does": "Forecast runs from the stories of plan.md and past ledgers. Runs at the design review.",
+      "does": "Forecast runs from the stories of stories.json and past ledgers. Runs at the design review.",
       "file": "scripts/process/estimate.mjs"
     },
     {
@@ -1263,10 +1266,10 @@
       "does": "Run the engine: start the story engine:next names with headless agent runs, record each run, merge through merge:guard, stop at a cap."
     },
     {
-      "name": "plan:lint",
+      "name": "design:lint",
       "state": "built",
-      "file": "scripts/process/plan-lint.mjs",
-      "does": "Stories table (checks, areas, needs, priority), coverage of the brief checks, need cycles, glossary, ADR links."
+      "file": "scripts/process/design-lint.mjs",
+      "does": "stories.json schema, coverage of the brief checks, need cycles, design.md glossary and ADR links; --summary prints the stories in build order."
     }
   ],
   "milestones": {

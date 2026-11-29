@@ -1,0 +1,16 @@
+{
+  "stories": [
+    {
+      "id": "s1-example-story",
+      "title": "Example story",
+      "checks": [
+        "A1"
+      ],
+      "areas": [
+        "src/features/example"
+      ],
+      "needs": [],
+      "priority": 1
+    }
+  ]
+}

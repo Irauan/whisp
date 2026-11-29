@@ -27,7 +27,7 @@
     "process:prepush": "node scripts/process/prepush.mjs",
     "brief:lint": "node scripts/process/brief-lint.mjs",
     "spec:lint": "node scripts/process/spec-lint.mjs",
-    "plan:lint": "node scripts/process/plan-lint.mjs",
+    "design:lint": "node scripts/process/design-lint.mjs",
     "tests:red": "node scripts/process/tests-red.mjs",
     "tests:lint": "node scripts/process/tests-lint.mjs",
     "merge:guard": "node scripts/process/merge-guard.mjs",

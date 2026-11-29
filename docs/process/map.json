@@ -13,11 +13,11 @@
       290,
       100
     ],
-    "breakdown": [
+    "feature-design": [
       470,
       100
     ],
-    "specify": [
+    "story-design": [
       640,
       100
     ],
@@ -101,9 +101,9 @@
     "acceptance>backlog": -30,
     "retrospective>backlog": 30,
     "milestone-sync>merge": -55,
-    "specify>story-review": 36,
-    "story-review>specify": -34,
-    "story-review>breakdown": -60
+    "story-design>story-review": 36,
+    "story-review>story-design": -34,
+    "story-review>feature-design": -60
   },
   "lanes": {
     "milestone": {
@@ -112,7 +112,7 @@
     },
     "design": {
       "title": "Design",
-      "sub": "Breakdown once; each story specified and reviewed"
+      "sub": "Feature design once; each story designed and reviewed"
     },
     "engine": {
       "title": "Story engine",
@@ -136,16 +136,16 @@
         "Reviewed 2026-11-29: screens move to specs; one table for assumptions and probes (to apply)."
       ]
     },
-    "breakdown": {
+    "feature-design": {
       "status": "ok",
       "notes": [
         "Reviewed 2026-11-29: splits the brief into stories; settles the glossary and shared contracts; never an architecture change (ADR)."
       ]
     },
-    "specify": {
+    "story-design": {
       "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: one spec per story; checks, areas and terms live in plan.md."
+        "Reviewed 2026-11-29: one spec per story; checks, areas and needs live in stories.json, for scripts; design.md is prose for you."
       ]
     },
     "prototype": {
@@ -213,7 +213,7 @@
     "No coordinator: the engine is a script. The builder guard hook is removed.",
     "New and changed scenarios per story; the full suite once, locally, before the release PR.",
     "The ledger lives in the release branch. A spike branch never merges.",
-    "Design is a lane: breakdown once, then specify and review each story.",
+    "Design is a lane: feature design once, then design and review each story.",
     "Architecture changes are ADRs (docs/adr/); process and tooling decisions are records (docs/records/)."
   ],
   "open": [

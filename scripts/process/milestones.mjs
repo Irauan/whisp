@@ -1,9 +1,10 @@
 // process:milestones reads the state of each milestone and enforces the limits of
-// docs/process/process.json (milestones.limits). The state is the line `State: <state>` in plan.md.
+// docs/process/process.json (milestones.limits). The state is the line `State: <state>` in design.md,
+// or in plan.md for milestones designed before 2.5.
 //
 //   process:milestones [--no-remote] [--root <folder>]
 //
-// It reads plan.md from the working tree, from origin/main and from each origin/release/<id>.
+// It reads design.md or plan.md from the working tree, from origin/main and from each origin/release/<id>.
 // A release branch wins for its own milestone. Exit 0 within the limits, 2 over a limit.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,10 +21,10 @@ const rank = (p) => (stateOf(p.text) === 'done' ? 4 : /^origin\/(release|milesto
 export function evaluate(plans, milestones) {
   const byId = new Map()
   for (const p of plans) if (!byId.has(p.id) || rank(p) >= rank(byId.get(p.id))) byId.set(p.id, p)
-  const rows = [...byId.values()].map((p) => ({ id: p.id, from: p.from, state: stateOf(p.text) }))
+  const rows = [...byId.values()].map((p) => ({ id: p.id, from: p.from, file: p.file, state: stateOf(p.text) }))
   const errors = []
   for (const r of rows) {
-    if (!r.state) errors.push(`${r.id}: plan.md has no State line`)
+    if (!r.state) errors.push(`${r.id}: ${r.file ?? 'design.md'} has no State line`)
     else if (!milestones.states.includes(r.state)) errors.push(`${r.id}: unknown state ${r.state}`)
   }
   const counts = {}
@@ -39,10 +40,12 @@ export function evaluate(plans, milestones) {
 function plansFromRef(root, ref, only) {
   const ls = git(['ls-tree', '-r', '--name-only', ref, 'docs/milestones'], root)
   if (ls.status !== 0) return []
-  return ls.stdout.split(/\r?\n/).filter((f) => /^docs\/milestones\/[^/]+\/plan\.md$/.test(f))
-    .map((f) => ({ id: f.split('/')[2], file: f }))
+  const all = ls.stdout.split(/\r?\n/).filter((f) => /^docs\/milestones\/[^/]+\/(design|plan)\.md$/.test(f))
+  // design.md wins over plan.md in the same milestone.
+  const files = all.filter((f) => f.endsWith('design.md') || !all.includes(f.replace(/plan\.md$/, 'design.md')))
+  return files.map((f) => ({ id: f.split('/')[2], file: f.split('/')[3] }))
     .filter((x) => !only || x.id === only)
-    .map((x) => ({ id: x.id, from: ref, text: git(['show', `${ref}:${x.file}`], root).stdout }))
+    .map((x) => ({ id: x.id, from: ref, file: x.file, text: git(['show', `${ref}:docs/milestones/${x.id}/${x.file}`], root).stdout }))
 }
 
 export function collect(root, remote = true) {
@@ -55,8 +58,8 @@ export function collect(root, remote = true) {
   const dir = join(root, 'docs/milestones')
   if (existsSync(dir)) {
     for (const id of readdirSync(dir)) {
-      const f = join(dir, id, 'plan.md')
-      if (existsSync(f)) plans.push({ id, from: 'working tree', text: readFileSync(f, 'utf8') })
+      const file = ['design.md', 'plan.md'].find((n) => existsSync(join(dir, id, n)))
+      if (file) plans.push({ id, from: 'working tree', file, text: readFileSync(join(dir, id, file), 'utf8') })
     }
   }
   return plans

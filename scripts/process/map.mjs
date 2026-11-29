@@ -39,7 +39,7 @@ export function mapData(root) {
     return { a: from, b: to, label, loop: loop ?? '', bend: m.bends?.[`${a}>${b}`] ?? 0, side }
   })
   for (const k of Object.keys(m.bends ?? {})) if (!p.edges.some(([a, b]) => `${a}>${b}` === k)) errors.push(`map.json: bend for unknown edge ${k}`)
-  const data = { version: p.version, slots: p.engine.slots, lanes: m.lanes, nodes, edges, loops: p.loops, decided: m.decided ?? [], open: m.open ?? [], start: m.start ?? 'breakdown' }
+  const data = { version: p.version, slots: p.engine.slots, lanes: m.lanes, nodes, edges, loops: p.loops, decided: m.decided ?? [], open: m.open ?? [], start: m.start ?? 'feature-design' }
   return { data, errors }
 }
 

@@ -18,7 +18,7 @@ import { main as prepush, steps } from '../../scripts/process/prepush.mjs'
 // @ts-expect-error
 import { holder, parseWorktrees } from '../../scripts/process/worktree.mjs'
 // @ts-expect-error
-import { evaluate, stateOf } from '../../scripts/process/milestones.mjs'
+import { collect, evaluate, stateOf } from '../../scripts/process/milestones.mjs'
 // @ts-expect-error
 import { openDecisions, stoppedLoops } from '../../scripts/process/intake.mjs'
 // @ts-expect-error
@@ -36,7 +36,7 @@ import { lintBrief } from '../../scripts/process/brief-lint.mjs'
 // @ts-expect-error
 import { lintSpecs } from '../../scripts/process/spec-lint.mjs'
 // @ts-expect-error
-import { lintPlan, planStories } from '../../scripts/process/plan-lint.mjs'
+import { buildOrder, lintDesign, readStories, summary } from '../../scripts/process/design-lint.mjs'
 // @ts-expect-error
 import { lintValidation } from '../../scripts/process/validation-lint.mjs'
 // @ts-expect-error
@@ -163,14 +163,24 @@ describe('process:milestones', () => {
     const plans = [
       { id: 'a', from: 'x', text: 'State: building' },
       { id: 'b', from: 'x', text: 'State: specifying' },
-      { id: 'c', from: 'x', text: 'no state' },
+      { id: 'c', from: 'x', file: 'plan.md', text: 'no state' },
+      { id: 'c2', from: 'x', text: 'no state' },
       { id: 'd', from: 'x', text: 'State: closing' }
     ]
-    expect(evaluate(plans, graph.milestones).errors).toEqual(['c: plan.md has no State line', 'd: unknown state closing'])
+    expect(evaluate(plans, graph.milestones).errors).toEqual(['c: plan.md has no State line', 'c2: design.md has no State line', 'd: unknown state closing'])
     const limited = { ...graph.milestones, limits: { ...graph.milestones.limits, building: 1 } }
     const over = evaluate([plans[0], plans[1], { id: 'e', from: 'x', text: 'State: building' }], limited)
     expect(over.errors).toEqual(['2 milestones are building, over the limit of 1: a, e'])
     expect(evaluate([plans[0], { id: 'e', from: 'x', text: 'State: building' }], graph.milestones).errors).toEqual([])
+  })
+
+  it('reads design.md, and plan.md only for a milestone without one', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ms-'))
+    for (const [id, file, state] of [['n1', 'design.md', 'ready'], ['n1', 'plan.md', 'done'], ['o1', 'plan.md', 'building']]) {
+      mkdirSync(join(root, 'docs/milestones', id), { recursive: true })
+      writeFileSync(join(root, 'docs/milestones', id, file), `# x\n\nState: ${state}\n`)
+    }
+    expect(collect(root, false).map((p: { id: string; file: string }) => `${p.id}:${p.file}`).sort()).toEqual(['n1:design.md', 'o1:plan.md'])
   })
 
   it('lets a milestone branch win over main for its own plan', () => {
@@ -289,39 +299,51 @@ describe('spec:lint', () => {
     ])
   })
 
-  it('with a plan, needs a plan row and glossary terms in quoted UI text', () => {
-    const plan = '## Stories\n\n| Story | Checks | Areas | Needs | Priority |\n|---|---|---|---|---|\n| s1 | A1, A2 | src/a | none | 1 |\n\n## Glossary\n\n| Term | Means |\n|---|---|\n| New session | starts a session |\n'
+  it('with stories.json, needs a story per spec and glossary terms in quoted UI text', () => {
+    const stories = JSON.stringify({ stories: [{ id: 's1', title: 'One', checks: ['A1', 'A2'], areas: ['src/a'], needs: [], priority: 1 }] })
+    const design = '## Glossary\n\n| Term | Means |\n|---|---|\n| New session | starts a session |\n'
     const ok = `${filled()}\nClick "New session". Code: \`"Not A Term"\`.\n`
-    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.md', text: ok }], template: template('spec.md'), mockups: new Set(), plan })).toEqual([])
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.md', text: ok }], template: template('spec.md'), mockups: new Set(), stories, design })).toEqual([])
     const bad = `${filled()}\nClick "Delete session".\n`
-    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's2.md', text: bad }], template: template('spec.md'), mockups: new Set(), plan })).toEqual([
-      's2.md: no row in the "Stories" table of plan.md',
-      's2.md: "Delete session" is not in the glossary of plan.md'
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's2.md', text: bad }], template: template('spec.md'), mockups: new Set(), stories, design })).toEqual([
+      's2.md: is not a story in stories.json',
+      's2.md: "Delete session" is not in the glossary of design.md'
     ])
   })
 })
 
-describe('plan:lint', () => {
-  const plan = (rows: string, glossaryRows = '| Chat | the chat pane |') =>
-    `State: specifying\n\n## Stories\n\n| Story | Checks | Areas | Needs | Priority |\n|---|---|---|---|---|\n${rows}\n\n## Glossary\n\n| Term | Means |\n|---|---|\n${glossaryRows}\n`
+describe('design:lint', () => {
+  const st = (over: object = {}) => ({ id: 's1', title: 'One', checks: ['A1'], areas: ['src/a'], needs: [], priority: 1, ...over })
+  const json = (...stories: object[]) => JSON.stringify({ stories })
+  const design = (terms = '| Chat | the chat pane |') => `# m: design\n\nState: specifying\n\n## Glossary\n\n| Term | Means |\n|---|---|\n${terms}\n`
 
-  it('passes a plan that maps every check, with areas, priorities and no cycle', () => {
-    expect(lintPlan({ plan: plan('| s1 | A1 | src/a | none | 1 |\n| s2 | A2 | src/b | s1, m1-chat/s3 | 2 |'), brief: goodBrief() })).toEqual([])
-    expect(planStories(plan('| s1 | A1 | src/a, src/b | none | 1 |'))[0]).toMatchObject({ story: 's1', checks: ['A1'], areas: ['src/a', 'src/b'], needs: [] })
+  it('passes stories that map every check, with areas, priorities and no cycle', () => {
+    const text = json(st(), st({ id: 's2', title: 'Two', checks: ['A2'], areas: ['src/b'], needs: ['s1', 'm1-chat/s3'], priority: 2 }))
+    expect(lintDesign({ stories: text, design: design(), brief: goodBrief() }).errors).toEqual([])
+    expect(readStories(text).map((s: { id: string }) => s.id)).toEqual(['s1', 's2'])
   })
 
-  it('reports coverage, areas, priorities, unknown needs, cycles, glossary and ADR links', () => {
-    const p = plan('| s1 | A1, Z9 | | s2 | x |\n| s2 | A1 | src/b | s1, s7 | 2 |', '') + '\nSee docs/adr/0099-x.md.\n'
-    expect(lintPlan({ plan: p, brief: goodBrief(), adrs: new Set(['0001']) })).toEqual([
+  it('reports schema, coverage, unknown needs, cycles, glossary and ADR links', () => {
+    expect(lintDesign({ stories: json(st({ areas: [], priority: 1.5 })), design: design(), brief: goodBrief() }).errors).toEqual([
+      'stories.json: stories.0.areas lists no area',
+      'stories.json: stories.0.priority must be a whole number'
+    ])
+    expect(lintDesign({ stories: '{', design: design(), brief: goodBrief() }).errors[0]).toMatch(/^stories.json: not JSON/)
+    const text = json(st({ checks: ['A1', 'Z9'], needs: ['s2'] }), st({ id: 's2', title: 'Two', needs: ['s1', 's7'], priority: 2 }))
+    expect(lintDesign({ stories: text, design: design('') + '\nSee docs/adr/0099-x.md.\n', brief: goodBrief(), adrs: new Set(['0001']) }).errors).toEqual([
       's1: check Z9 is not in the brief',
-      's1: lists no area',
-      's1: priority must be a whole number',
       's2: needs unknown story s7',
       'brief check A2 maps to no story',
       'needs form a cycle: s1 -> s2 -> s1',
-      'plan.md has no "Glossary" table with a term',
+      'design.md has no "Glossary" table with a term',
       'ADR 0099 does not exist in docs/adr/'
     ])
+  })
+
+  it('summarizes the stories in build order: needs first, then priority', () => {
+    const stories = [st({ id: 'a', title: 'Alpha', priority: 1, needs: ['b'] }), st({ id: 'b', title: 'Beta', priority: 2 }), st({ id: 'c', title: 'Gamma', priority: 3 })]
+    expect(buildOrder(stories).map((s: { id: string }) => s.id)).toEqual(['b', 'a', 'c'])
+    expect(summary(stories)[1]).toBe(' 2. Alpha (a, priority 1, after b)')
   })
 })
 

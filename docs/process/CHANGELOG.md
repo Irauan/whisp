@@ -2,6 +2,15 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.5.0 (2026-11-29)
+
+- Data for scripts lives in JSON; documents are prose for the user. The breakdown writes `stories.json` (id, title, checks, areas, needs, priority) and `design.md`, the feature spec. They replace plan.md.
+- `design:lint` replaces `plan:lint`. It checks the stories.json schema, coverage, needs and cycles, and the design.md glossary and ADR links. `--summary` prints the stories in build order for approval (BRK-4).
+- `spec:lint` and `engine:next` read stories.json. The builder gets design.md and the story spec, and writes no plan file.
+- Breakdown is now feature design (FD-1 to FD-5); specify is now story design (SD-1 to SD-3).
+- `process:milestones` reads the State line of design.md, or of plan.md for milestones designed before 2.5.
+- Approved by the user on 2026-11-29.
+
 ## 2.4.0 (2026-11-29)
 
 - Design is a lane. Breakdown runs once per milestone (BRK-1 to BRK-5); specify (SPEC-1 to SPEC-3) and story review (SRV-1 to SRV-4) run per story. They replace DES-1 to DES-7 and DR-1 to DR-6.
