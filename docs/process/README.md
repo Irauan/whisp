@@ -12,7 +12,7 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 - A **loop** is a cycle of edges. It has a verifier, an iteration, a cap and an action at the cap.
 - A **guard** is one of three kinds: `script`, `judgment` or `human`.
 - A deterministic guard is a script. Prose covers only judgment and human guards.
-- A script marked `planned` in `process.json` is not built yet. Until then its guard runs by hand.
+- A script marked `planned` in `process.json` is not built yet (`scripts.md`, SCR-1).
 
 ## Budgets
 
@@ -36,7 +36,6 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 ## Rules
 
 - Each rule has an id, such as `BUILD-2`. Cite the id in a verdict, a PR or a question.
-- A rule without a citation in two milestones is removed.
 - Change the process only through the node `process-change`. Each change adds a `CHANGELOG.md` entry.
 
 ## Open points
