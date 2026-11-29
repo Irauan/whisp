@@ -7,6 +7,12 @@ In: question or approval prompt.
 
 Out: answer recorded in user-answers.
 
+Steps:
+
+1. Park the story with its open question. Continue independent stories.
+2. Send all open questions together.
+3. When nothing can run, write a status note and stop.
+
 Guards:
 
 - Answer given (human)

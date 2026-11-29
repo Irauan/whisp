@@ -20,6 +20,10 @@ Contracts, ports, IPC names and events.
 
 ## Error and empty states
 
+## Not in this story
+
+What the story does not do, so the builder stays in scope.
+
 ## Open choices
 
 | Choice | Options | Recommendation | Impact | Hard to revert |

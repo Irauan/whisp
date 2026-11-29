@@ -7,11 +7,22 @@ In: feature.spec.md; stories.json; approved mockups; brief.md; docs/adr/.
 
 Out: stories/<story>.story.spec.md; stories/<story>.mockup.html, only for a screen the feature mockups lack.
 
+Steps:
+
+1. Read `feature.spec.md`, `stories.json`, the approved screens and the brief.
+2. Write `stories/<story>.story.spec.md` from the template.
+3. Link the approved screens. Mock only a screen the feature lacks.
+4. Write what the story does not do. Turn each hidden-behavior answer it touches into a spec rule.
+5. Return a need for a new shared term, contract or area to the feature design.
+6. Run `npm run spec:lint`.
+
 Guards:
 
 - All sections filled; a story in stories.json; only glossary terms in quoted UI text; no renamed term; mockups exist (script: `spec:lint`)
 <!-- /contract -->
 
 - SD-1: Write one spec per story in `stories/<story>.story.spec.md`. Link the approved screens. Mock only a screen the feature lacks.
-- SD-2: Quote UI text only with glossary terms. A rename changes the glossary first. `spec:lint` flags the old term.
+- SD-2: Quote UI text only with glossary terms. A rename changes the glossary first.
 - SD-3: A spec that needs a new shared term, contract or area returns to the feature design as a hot item. Keep data for scripts out of the spec.
+- SD-4: Write what the story does not do, in "Not in this story".
+- SD-5: Turn each hidden-behavior answer the story touches into a spec rule.

@@ -7,6 +7,14 @@ In: release branch head, all its stories done; brief; specs.
 
 Out: tests/evidence/full.json and signature; validation.md.
 
+Steps:
+
+1. Check that every story of the feature is done and no prototype folder remains.
+2. Run the full acceptance suite locally on the release head from a clean copy. The user signs it.
+3. Run the live checks of the brief in a temporary data folder.
+4. Write `validation.md`: a verdict and evidence for each brief check.
+5. Run `npm run validation:lint`. Report each regression with its likely story.
+
 Guards:
 
 - Every story of the feature is done (script: `backlog`)

@@ -9,6 +9,12 @@ In: defect on main.
 
 Out: hotfix/<name> PR to main; sync to each open release branch.
 
+Steps:
+
+1. Branch `hotfix/<name>` from `main`. Write a failing test, then the fix.
+2. A reviewer checks it. The user merges it to `main`.
+3. Sync `main` into each open release branch.
+
 Guards:
 
 - Failing test first, reviewer PASS (script: `merge:guard`)

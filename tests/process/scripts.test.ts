@@ -285,7 +285,10 @@ describe('brief:lint', () => {
 
   it('reports a duplicate check id and a probe without a result', () => {
     const brief = goodBrief().replace('| A2 |', '| A1 |').replace('| Assumption | Probe | Result |\n|---|---|---|', '| Assumption | Probe | Result |\n|---|---|---|\n| swc parses | run it | |')
-    expect(lintBrief(brief, template('feature.brief.md')).errors).toEqual(['check id A1 is used twice', 'tool probe "swc parses" has no result'])
+    expect(lintBrief(brief, template('feature.brief.md')).errors).toEqual(['check id A1 is used twice', 'assumption "swc parses" has no result'])
+    const unapproved = 'the brief is not approved: set "Status: approved" on the approval of the user'
+    expect(lintBrief(goodBrief(), template('feature.brief.md'), { approved: true }).errors).toEqual([unapproved])
+    expect(lintBrief(goodBrief().replace('Status: draft.', 'Status: approved.'), template('feature.brief.md'), { approved: true }).errors).toEqual([])
   })
 
   it('checks the goal and the later features of a feature brief, and skips them before 2.9', () => {
@@ -687,9 +690,9 @@ describe('rules:usage', () => {
 
 describe('process:render', () => {
   it('places the contract before the first rule, and is stable', () => {
-    const node = { inputs: ['a'], outputs: ['b'], guards: [{ text: 'g', kind: 'script', script: 'lock' }] }
+    const node = { inputs: ['a'], outputs: ['b'], steps: ['Do x.', 'Run `y`.'], guards: [{ text: 'g', kind: 'script', script: 'lock' }] }
     const once = withContract('# N\n\nIntro.\n\n- N-1: Rule.\n', node)
-    expect(once).toContain('In: a.\n\nOut: b.\n\nGuards:\n\n- g (script: `lock`)\n<!-- /contract -->\n\n- N-1: Rule.')
+    expect(once).toContain('In: a.\n\nOut: b.\n\nSteps:\n\n1. Do x.\n2. Run `y`.\n\nGuards:\n\n- g (script: `lock`)\n<!-- /contract -->\n\n- N-1: Rule.')
     expect(withContract(once, node)).toBe(once)
   })
 

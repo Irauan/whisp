@@ -7,12 +7,19 @@ In: acceptance packet.
 
 Out: accept and merge release/<id> to main, or reject; rejections and accepted deviations as backlog items.
 
+Steps:
+
+1. Run `npm run decisions:collect` and `npm run acceptance:packet`.
+2. The user accepts, accepts with deviations, or rejects.
+3. On accept, the user merges `release/<id>` to `main`. Open release branches sync.
+4. Deviations and rejections become backlog items.
+
 Guards:
 
 - You decide and you merge to main (human)
 <!-- /contract -->
 
-- ACC-1: The engine builds one packet with `acceptance:packet`: check verdicts, deviations, advisor decisions, loop counts.
+- ACC-1: The packet holds the check verdicts, the deviations, the advisor decisions and the loop counts.
 - ACC-2: The user accepts, accepts with deviations, or rejects. On accept, the user merges `release/<id>` to `main`.
 - ACC-3: Each accepted deviation becomes a backlog item.
 - ACC-4: A rejection becomes new stories of the same feature in the backlog. A second rejection for the same reason returns to the brief.

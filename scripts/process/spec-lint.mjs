@@ -36,7 +36,7 @@ export function lintSpecs({ brief, specs, template, mockups, renamed = [], stori
       if (!name.endsWith('.story.spec.md')) errors.push(`${name}: name it <story>.story.spec.md`)
       else if (!stories.has(storyId(name))) errors.push(`${name}: is not a story in stories.json`)
       for (const t of new Set(quotedTerms(text))) if (!terms.has(t)) errors.push(`${name}: "${t}" is not in the glossary of feature.spec.md`)
-      for (const m of text.match(/[\w.-]+\.mockup\.html/g) ?? []) if (!mockups.has(m)) errors.push(`${name}: mockup ${m} is missing`)
+      for (const m of text.match(SCREENS) ?? []) if (!mockups.has(m)) errors.push(`${name}: mockup ${m} is missing`)
       for (const [old] of renamed) if (new RegExp(`\\b${old}\\b`, 'i').test(text)) errors.push(`${name}: still uses the renamed term "${old}"`)
     }
     return errors
@@ -45,7 +45,8 @@ export function lintSpecs({ brief, specs, template, mockups, renamed = [], stori
   const covered = new Set()
   for (const { name, text } of specs) {
     const s = sections(text)
-    for (const h of headings(template)) {
+    // Specs from before 2.10 have no "Not in this story".
+    for (const h of headings(template).filter((x) => x !== 'Not in this story')) {
       if (!s.has(h)) errors.push(`${name}: missing section "${h}"`)
       else if (isEmpty(s.get(h))) errors.push(`${name}: section "${h}" is empty; say why it does not apply`)
     }
@@ -55,7 +56,7 @@ export function lintSpecs({ brief, specs, template, mockups, renamed = [], stori
     }
     const areas = table(s.get('Areas and needs') ?? '')
     if (s.has('Areas and needs') && !areas.some((r) => (r['Areas it touches'] ?? '').length > 0)) errors.push(`${name}: "Areas and needs" lists no area`)
-    for (const m of text.match(/[\w.-]+\.mockup\.html/g) ?? []) if (!mockups.has(m)) errors.push(`${name}: mockup ${m} is missing`)
+    for (const m of text.match(SCREENS) ?? []) if (!mockups.has(m)) errors.push(`${name}: mockup ${m} is missing`)
     for (const [old] of renamed) if (new RegExp(`\\b${old}\\b`, 'i').test(text)) errors.push(`${name}: still uses the renamed term "${old}"`)
   }
   for (const id of briefIds) if (!covered.has(id)) errors.push(`brief check ${id} is in no spec`)

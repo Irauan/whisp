@@ -48,12 +48,9 @@ Direction and rejected alternatives.
 | Decision | Who | Record |
 |---|---|---|
 
-## Assumptions and risks
+## Assumptions and probes
 
-| Item | How the feature tests it |
-|---|---|
-
-## Tool probes
+Each assumption or risk, the cheap probe or the test that settles it, and the result. A risk that a check settles later names the check.
 
 | Assumption | Probe | Result |
 |---|---|---|

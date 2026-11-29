@@ -34,6 +34,7 @@ function editGraph(root: string, change: (g: any) => void) {
   writeFileSync(graphFile(root), JSON.stringify(g, null, 2))
 }
 const errorsOf = (root: string): string[] => checkProcess(root).errors
+const warningsOf = (root: string): string[] => checkProcess(root).warnings
 
 describe('process:check', () => {
   it('passes on the repository', () => {
@@ -77,19 +78,29 @@ describe('process:check', () => {
     expect(errorsOf(root).join('\n')).toContain('rule BUILD-1 is in')
   })
 
-  it('fails when a file grows over its word cap', () => {
+  it('warns, and does not fail, when a file grows over its word mark', () => {
     const root = copy()
     const f = join(root, 'docs/process/nodes/waiting.md')
     writeFileSync(f, `${readFileSync(f, 'utf8')}\n${'word '.repeat(400)}\n`)
-    expect(errorsOf(root).join('\n')).toContain('docs/process/nodes/waiting.md has')
+    expect(warningsOf(root).join('\n')).toContain('docs/process/nodes/waiting.md has')
+    expect(errorsOf(root).join('\n')).not.toContain('waiting.md has')
   })
 
-  it('fails when a node has more rules than its budget', () => {
+  it('warns about too many rules, rules that repeat and rules that name a script', () => {
     const root = copy()
     const f = join(root, 'docs/process/nodes/waiting.md')
     const extra = Array.from({ length: 9 }, (_, i) => `- WAIT-${i + 10}: Rule.`).join('\n')
-    writeFileSync(f, `${readFileSync(f, 'utf8')}${extra}\n`)
-    expect(errorsOf(root).join('\n')).toContain('docs/process/nodes/waiting.md has 12 rules')
+    const more = [
+      '- WAIT-30: Park the story with its open question and continue the independent stories.',
+      '- WAIT-31: Park each story with its open question; continue the independent stories.',
+      '- WAIT-32: Run `npm run engine:next` first.'
+    ].join('\n')
+    writeFileSync(f, `${readFileSync(f, 'utf8')}${extra}\n${more}\n`)
+    const w = warningsOf(root).join('\n')
+    expect(w).toContain('docs/process/nodes/waiting.md has 15 rules')
+    expect(w).toContain('WAIT-30 and WAIT-31 say nearly the same')
+    expect(w).toContain('WAIT-32 names engine:next')
+    expect(errorsOf(root).join('\n')).not.toContain('15 rules')
   })
 
   it('fails when a milestone limit names an unknown state', () => {

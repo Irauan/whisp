@@ -242,7 +242,8 @@
     "Mockups come before the feature design; you approve screens, then the story summary and the hidden behavior.",
     "Snapshots are reduced HTML, not screenshots: agents read them cheaply and exactly.",
     "One feature owns the writes of each domain; other features only read it.",
-    "The brief drafts features and stories; the mockup or prototype confirms them."
+    "The brief drafts features and stories; the mockup or prototype confirms them.",
+    "Sizes are marks, not caps; each node lists ordered steps, and rules hold only judgment."
   ],
   "open": [
     "Decision 0018: a GitHub account for the agents.",

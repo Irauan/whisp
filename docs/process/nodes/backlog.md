@@ -9,6 +9,12 @@ In: ready stories; regressions; failed checks; rejections; follow-ups.
 
 Out: the next story to build.
 
+Steps:
+
+1. Run `npm run backlog` to check the backlog.
+2. Run `npm run engine:next`. Start the story it names.
+3. Turn each regression, failed check or rejection into a story.
+
 Guards:
 
 - The backlog is valid (script: `backlog`)
@@ -16,6 +22,6 @@ Guards:
 <!-- /contract -->
 
 - BL-2: A story is ready when its story review passes. It names its feature, its spec and a priority. A draft story never starts.
-- BL-3: Start the story that `engine:next` names. It picks the lowest priority number whose needs are done, with no area shared with a building story.
+- BL-3: Start only the story the engine names. It picks the lowest priority number whose needs are done, with no area shared with a building story.
 - BL-5: Only the user sets or changes a priority.
 - BL-6: A regression, a failed check or a rejection becomes a new story in the backlog. It goes through the story review when it changes a spec.

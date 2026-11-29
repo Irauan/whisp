@@ -1,6 +1,6 @@
 // brief:lint checks a project brief or a feature brief against its template.
 //
-//   brief:lint <path to brief.md> [--root <folder>]
+//   brief:lint <path to brief.md> [--approved] [--root <folder>]
 //
 // docs/project/brief.md is the project brief (templates/project.brief.md):
 // - Every section is present and not empty. "Goals" has unique ids such as G1.
@@ -11,7 +11,8 @@
 // - Each acceptance check has a unique id. "Goal" names a goal of the project brief.
 // - Each later feature of "Deferred" is a feature folder (a draft is enough).
 // - Each carried-over item is a backlog item taken by this feature, and each item it took is listed.
-// - Each tool probe has a result.
+// - Each row of "Assumptions and probes" has a result ("Tool probes" before 2.10).
+// - With --approved: the line `Status: approved` (BRIEF-10).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { itemFeature, repoRoot } from './lib.mjs'
@@ -19,8 +20,11 @@ import { readBacklog } from './backlog.mjs'
 import { headings, isEmpty, isMain, options, sections, table } from './md.mjs'
 
 export const PROJECT_BRIEF = 'docs/project/brief.md'
-export const FEATURE_ONLY = ['Acceptance checks', 'Skeleton', 'Deferred', 'Carried over', 'Tool probes']
-const SINCE_2_9 = ['Goal', 'Skeleton', 'Deferred']
+export const FEATURE_ONLY = ['Acceptance checks', 'Skeleton', 'Deferred', 'Carried over', 'Tool probes', 'Assumptions and probes']
+const SINCE_2_9 = ['Goal', 'Skeleton', 'Deferred', 'Assumptions and probes']
+
+/** Whether a brief says `Status: approved`. */
+export const isApproved = (text) => /^Status:\s*approved\b/im.test(text)
 
 const missing = (s, template, skip = []) => {
   const errors = []
@@ -40,9 +44,10 @@ export function featureIds(root) {
   return new Set(existsSync(dir) ? readdirSync(dir).filter((id) => existsSync(join(dir, id, 'feature.json'))) : [])
 }
 
-export function lintProjectBrief(text, template, features = null) {
+export function lintProjectBrief(text, template, features = null, { approved = false } = {}) {
   const s = sections(text)
   const errors = missing(s, template)
+  if (approved && !isApproved(text)) errors.push('the brief is not approved: set "Status: approved" on the approval of the user')
   for (const h of FEATURE_ONLY) if (s.has(h)) errors.push(`section "${h}" belongs in a feature brief`)
   const goals = goalsOf(text)
   if (s.has('Goals') && goals.length === 0) errors.push('"Goals" has no goal with an ID')
@@ -57,10 +62,11 @@ export function lintProjectBrief(text, template, features = null) {
   return { errors, ids: goals }
 }
 
-export function lintBrief(text, template, { backlog = null, feature = null, milestone = null, legacy = false, goals = null, features = null } = {}) {
+export function lintBrief(text, template, { backlog = null, feature = null, milestone = null, legacy = false, goals = null, features = null, approved = false } = {}) {
   feature = feature ?? milestone
   const s = sections(text)
   const errors = missing(s, template, legacy ? SINCE_2_9 : [])
+  if (approved && !isApproved(text)) errors.push('the brief is not approved: set "Status: approved" on the approval of the user')
   const checks = table(s.get('Acceptance checks') ?? '')
   const ids = checks.map((r) => r.ID).filter(Boolean)
   if (s.has('Acceptance checks') && ids.length === 0) errors.push('"Acceptance checks" has no check with an ID')
@@ -92,8 +98,8 @@ export function lintBrief(text, template, { backlog = null, feature = null, mile
       if (!carried.includes(b.id)) errors.push(`backlog ${b.id} is taken by ${feature} but not in "Carried over"`)
     }
   }
-  for (const r of table(s.get('Tool probes') ?? '')) {
-    if (!r.Result) errors.push(`tool probe "${r.Assumption || '?'}" has no result`)
+  for (const r of [...table(s.get('Assumptions and probes') ?? ''), ...table(s.get('Tool probes') ?? '')]) {
+    if (r.Assumption && !r.Result) errors.push(`assumption "${r.Assumption}" has no result`)
   }
   return { errors, ids }
 }
@@ -110,7 +116,8 @@ export function main(argv) {
   const tpl = (name) => readFileSync(join(root, 'docs/process/templates', name), 'utf8')
   const features = featureIds(root)
   let r
-  if (path.endsWith(PROJECT_BRIEF)) r = lintProjectBrief(readFileSync(file, 'utf8'), tpl('project.brief.md'), features)
+  const approved = Boolean(o.approved)
+  if (path.endsWith(PROJECT_BRIEF)) r = lintProjectBrief(readFileSync(file, 'utf8'), tpl('project.brief.md'), features, { approved })
   else {
     const project = join(root, PROJECT_BRIEF)
     r = lintBrief(readFileSync(file, 'utf8'), tpl('feature.brief.md'), {
@@ -118,7 +125,8 @@ export function main(argv) {
       feature: path.split('/').slice(-2, -1)[0] ?? null,
       legacy: path.includes('docs/milestones/'),
       goals: existsSync(project) ? goalsOf(readFileSync(project, 'utf8')) : null,
-      features
+      features,
+      approved
     })
   }
   if (r.errors.length) {

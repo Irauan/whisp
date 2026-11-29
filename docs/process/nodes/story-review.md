@@ -7,6 +7,13 @@ In: spec; approved mockups; feature.spec.md; code; docs/adr/.
 
 Out: verdict per criterion; hot items; a ready story in the backlog.
 
+Steps:
+
+1. Read the spec, the approved screens, `feature.spec.md`, the code and the ADRs.
+2. Give each criterion a verdict. Give each finding its rule, evidence and fix.
+3. Write the verdict with `npm run process:verdict`.
+4. On PASS and the user's approval of hot items, add the story: `npm run backlog -- add --story`.
+
 Guards:
 
 - A verdict on every criterion; PASS only when all pass (script: `process:verdict`)

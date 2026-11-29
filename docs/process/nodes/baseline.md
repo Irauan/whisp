@@ -7,6 +7,14 @@ In: code; docs/adr/.
 
 Out: docs/architecture.md; docs/adr/NNNN-*.md.
 
+Steps:
+
+1. Study the code, the stack and `docs/adr/`.
+2. Write `docs/architecture.md`: the architecture as it is, then the target.
+3. Record each choice with alternatives as an ADR in `docs/adr/`.
+4. Run `npm run decisions:check`.
+5. Show the user the architecture and the ADRs. Wait for the approval.
+
 Guards:
 
 - Decision numbers are contiguous and each has a status (script: `decisions:check`)

@@ -22,7 +22,8 @@ const Node = z.object({
   runs: z.number().int().min(0),
   inputs: z.array(z.string()).min(1),
   outputs: z.array(z.string()).min(1),
-  guards: z.array(Guard).min(1)
+  guards: z.array(Guard).min(1),
+  steps: z.array(z.string().min(1)).min(1)
 }).passthrough()
 
 const Loop = z.object({
@@ -118,15 +119,29 @@ export function expand(root, pattern) {
 
 const read = (root, path) => readFileSync(join(root, path), 'utf8')
 
-/** Every check of the graph and its budgets. Returns errors and a report; never throws on content. */
+/** The rules of a file: { id, text } for each line "- ID-n: text". */
+export const rulesOf = (text) => [...text.matchAll(/^- ([A-Z]+-\d+): (.+)$/gm)].map((m) => ({ id: m[1], text: m[2] }))
+
+const wordSet = (t) => new Set(t.toLowerCase().replace(/`[^`]*`/g, ' ').match(/[a-z]{3,}/g) ?? [])
+
+/** How alike two rule texts are: shared words over all words (0 to 1). */
+export function likeness(a, b) {
+  const x = wordSet(a)
+  const y = wordSet(b)
+  const shared = [...x].filter((w) => y.has(w)).length
+  return shared / (new Set([...x, ...y]).size || 1)
+}
+
+/** Every check of the graph. Errors fail; warnings report sizes and rule hygiene and never fail (2.10). */
 export function checkProcess(root) {
   const errors = []
+  const warnings = []
   const report = []
   let p
   try {
     p = loadProcess(root)
   } catch (e) {
-    return { errors: [e.message], report }
+    return { errors: [e.message], warnings, report }
   }
 
   const nodeIds = new Set(p.nodes.map((n) => n.id))
@@ -170,7 +185,7 @@ export function checkProcess(root) {
     for (const path of expand(root, pattern)) {
       capOf.set(path, cap)
       const n = words(read(root, path))
-      if (n > cap) errors.push(`instructions: ${path} has ${n} words, over its cap of ${cap}`)
+      if (n > cap) warnings.push(`instructions: ${path} has ${n} words, over its mark of ${cap}`)
     }
   }
 
@@ -186,8 +201,8 @@ export function checkProcess(root) {
       total += words(read(root, path))
     }
     const cap = read_set[role] ?? read_set.default
-    report.push(`read set ${role}: ${total} of ${cap} words`)
-    if (total > cap) errors.push(`instructions: role ${role} reads ${total} words, over its cap of ${cap}`)
+    report.push(`read set ${role}: ${total} words (mark ${cap})`)
+    if (total > cap) warnings.push(`instructions: role ${role} reads ${total} words, over its mark of ${cap}`)
   }
 
   // Learning budget: rule ids
@@ -199,22 +214,35 @@ export function checkProcess(root) {
     const ids = ruleIds(read(root, path))
     total += ids.length
     if (path.startsWith(`${PROCESS_DIR}/nodes/`) && ids.length > learn.rules_per_node) {
-      errors.push(`learnings: ${path} has ${ids.length} rules, over ${learn.rules_per_node}`)
+      warnings.push(`learnings: ${path} has ${ids.length} rules, over its mark of ${learn.rules_per_node}`)
     }
     for (const id of ids) {
       if (owner.has(id)) errors.push(`learnings: rule ${id} is in ${owner.get(id)} and ${path}`)
       owner.set(id, path)
     }
   }
-  report.push(`rules: ${total} of ${learn.rules_total}`)
-  if (total > learn.rules_total) errors.push(`learnings: ${total} rules, over ${learn.rules_total}`)
+  report.push(`rules: ${total} (mark ${learn.rules_total})`)
+  if (total > learn.rules_total) warnings.push(`learnings: ${total} rules, over the mark of ${learn.rules_total}`)
+
+  // Rule hygiene: near-duplicates, and rules that restate a script (move them into steps or the script's message).
+  const all = ruleFiles.flatMap((path) => rulesOf(read(root, path)).map((r) => ({ ...r, path })))
+  for (let i = 0; i < all.length; i++) {
+    for (let j = i + 1; j < all.length; j++) {
+      if (likeness(all[i].text, all[j].text) >= 0.7) warnings.push(`rules: ${all[i].id} and ${all[j].id} say nearly the same; keep one`)
+    }
+  }
+  const built = new Set(p.scripts.filter((s) => s.state === 'built').map((s) => s.name))
+  for (const r of all) {
+    const named = [...r.text.matchAll(/`(?:npm run )?([a-z]+:[a-z:]+)`/g)].map((m) => m[1]).filter((n) => built.has(n))
+    if (named.length) warnings.push(`rules: ${r.id} names ${named.join(', ')}; a script step belongs in "steps", its check in the script`)
+  }
 
   // Preference patterns
   const prefs = 'docs/user-preferences.md'
   if (existsSync(join(root, prefs))) {
     const patterns = [...read(root, prefs).matchAll(/^\d+\. /gm)].length
     report.push(`preference patterns: ${patterns} of ${learn.preference_patterns}`)
-    if (patterns > learn.preference_patterns) errors.push(`learnings: ${patterns} preference patterns, over ${learn.preference_patterns}`)
+    if (patterns > learn.preference_patterns) warnings.push(`learnings: ${patterns} preference patterns, over ${learn.preference_patterns}`)
   }
 
   // Changelog
@@ -223,9 +251,9 @@ export function checkProcess(root) {
     errors.push(`CHANGELOG.md has no entry for version ${p.version}`)
   }
 
-  const built = p.scripts.filter((s) => s.state === 'built').length
-  report.push(`scripts: ${built} built, ${p.scripts.length - built} planned`)
-  return { errors, report }
+  const builtCount = p.scripts.filter((s) => s.state === 'built').length
+  report.push(`scripts: ${builtCount} built, ${p.scripts.length - builtCount} planned`)
+  return { errors, warnings, report }
 }
 
 /** The repository root: two folders above this file. */

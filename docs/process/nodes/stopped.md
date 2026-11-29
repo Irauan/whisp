@@ -9,6 +9,11 @@ In: a loop cap reached, or a stop rule.
 
 Out: user decision recorded in the ledger.
 
+Steps:
+
+1. Tell the user the loop, the iterations, the repeating findings and one proposal.
+2. Record the user's decision with `npm run process:ledger`.
+
 Guards:
 
 - User decides; a resume carries a new cap and a reason (script: `process:ledger`)
@@ -16,4 +21,4 @@ Guards:
 
 - STOP-1: Tell the user the loop, the iterations, the findings that repeat, and one proposal.
 - STOP-2: The user resumes with a new cap and a reason, changes the approach, or drops the story.
-- STOP-3: `process:ledger` records the decision. A second resume of the same loop returns to the brief.
+- STOP-3: The ledger records the decision. A second resume of the same loop returns to the brief.

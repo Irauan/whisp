@@ -7,6 +7,13 @@ In: approved rule or structure change.
 
 Out: PR to main; CHANGELOG.md entry.
 
+Steps:
+
+1. Get the user's approval of the change.
+2. Change `process.json` and the node files. Run `npm run process:render` and `npm run process:map`.
+3. Add a `CHANGELOG.md` entry. Run `npm run process:check`.
+4. Open one `chore/<name>` PR to `main`.
+
 Guards:
 
 - process:check passes, CHANGELOG has an entry for the version (script: `process:check`)
@@ -15,4 +22,4 @@ Guards:
 
 - PROC-1: Change the process only after the user approves the rule.
 - PROC-2: Change `process.json` and the node file in one `chore/<name>` PR to `main`. Add a `CHANGELOG.md` entry with the rule id, the reason and the cases.
-- PROC-3: `process:check` must pass. A rule that breaks a budget replaces another rule.
+- PROC-3: The process check must pass. Act on its warnings: remove duplicates, move script checks out of the prose.

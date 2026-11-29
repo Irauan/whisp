@@ -19,8 +19,7 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 ## Budgets
 
 - Only loops have budgets. Linear work has fixed runs. See `budgets.md`.
-- Instructions have budgets in words, per file and per role.
-- Learnings have budgets in rules, per node, per feature and in total.
+- Instruction sizes and rule counts are marks: `process:check` warns above them. Each node lists ordered steps; rules hold the judgment.
 
 ## What each role reads
 
@@ -28,11 +27,11 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 
 | Role | Reads |
 |---|---|
-| Builder | this file, `escalation.md`, `nodes/build.md`, `nodes/prototype.md` |
-| Test author | this file, `escalation.md`, `nodes/tests.md` |
-| Reviewer | this file, `escalation.md`, `nodes/review.md` |
-| Story reviewer | this file, `escalation.md`, `nodes/story-review.md` |
-| Validator | this file, `escalation.md`, `nodes/validation.md` |
+| Builder | `escalation.md`, `nodes/build.md`, `nodes/prototype.md` |
+| Test author | `escalation.md`, `nodes/tests.md`, `nodes/prototype.md` |
+| Reviewer | `escalation.md`, `nodes/review.md` |
+| Story reviewer | `escalation.md`, `nodes/story-review.md` |
+| Validator | `escalation.md`, `nodes/validation.md` |
 | Starting session | this file, `escalation.md`, intake to story design (feature mockup included), retrospective, process change |
 | Engine | a script: no read set (`engine:run`) |
 

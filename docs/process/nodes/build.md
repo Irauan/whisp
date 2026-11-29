@@ -7,6 +7,16 @@ In: locked tests; story spec; approved mockups; feature.spec.md; docs/architectu
 
 Out: code and unit tests; story PR; tests/evidence/<branch>.json; the prototype paths stories.json gives the story: brought only when needed, then deleted.
 
+Steps:
+
+1. Read the locked tests, the spec, the screens, `feature.spec.md` and the architecture.
+2. Copy what you need from the prototype branch. Never import it.
+3. Make the locked tests pass through TDD, unit tests first.
+4. Delete the prototype paths the story brought.
+5. Run `npm run process:prepush`. Review your diff against the spec once.
+6. Run the story scope of the acceptance tests from a clean copy. Commit the evidence last.
+7. Open or update the story PR. Record each advisor decision in it.
+
 Guards:
 
 - typecheck, lint, architecture, unit pass locally (script: `process:prepush`)
@@ -18,6 +28,6 @@ Guards:
 
 - BUILD-1: Make the locked tests pass through TDD. Write unit tests first.
 - BUILD-2: Never change a locked file. Dispute a test with the test author (loop B).
-- BUILD-3: Before you open or update the PR, run `process:prepush`. Then review your own diff against the spec once.
+- BUILD-3: Before you open or update the PR, review your own diff against the spec once.
 - BUILD-4: Run the story scope of the acceptance tests from a clean working copy. Commit the evidence last.
 - BUILD-5: Ask the advisor when the documents do not settle a choice (`escalation.md`). Record each decision in the PR.

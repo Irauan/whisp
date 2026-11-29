@@ -9,10 +9,15 @@ In: release branch head.
 
 Out: a bugfix story in the backlog for each failing test.
 
+Steps:
+
+1. Run `npm run process:regression -- --feature <id>` on the release head.
+2. Each failure becomes a `bugfix/` story at the top priority.
+
 Guards:
 
 - The full suite passes on the release branch head (script: `process:regression`)
 <!-- /contract -->
 
-- REG-1: Run `process:regression` nightly on each building release branch, only when a schedule is set.
+- REG-1: Run the regression nightly on each building release branch, only when a schedule is set.
 - REG-2: A failing run adds one `bugfix/` story per failing test, at the top priority of its feature.

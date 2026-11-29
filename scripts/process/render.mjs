@@ -1,4 +1,4 @@
-// process:render copies the contract of each node (inputs, outputs, guards) from process.json
+// process:render copies the contract of each node (inputs, outputs, steps, guards) from process.json
 // into its node file, between <!-- contract --> and <!-- /contract -->. Edit the JSON, not the block.
 //
 //   process:render [--check] [--root <folder>]
@@ -19,6 +19,10 @@ export function contract(node) {
     `In: ${node.inputs.join('; ')}.`,
     '',
     `Out: ${node.outputs.join('; ')}.`,
+    '',
+    'Steps:',
+    '',
+    ...node.steps.map((s, i) => `${i + 1}. ${s}`),
     '',
     'Guards:',
     '',

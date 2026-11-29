@@ -9,11 +9,17 @@ In: a merge to main while release branches are open.
 
 Out: one sync commit on a branch from the target.
 
+Steps:
+
+1. Make a branch from the target. Commit the source tree in one commit.
+2. Run `npm run sync:check`.
+3. Record the runs in the ledger of the later feature.
+
 Guards:
 
 - git diff against the source tree is empty for the synced paths (script: `sync:check`)
 <!-- /contract -->
 
 - SYNC-1: To sync, make a branch from the target and commit the source tree in one commit.
-- SYNC-2: `sync:check` must show no difference against the source for the synced paths.
+- SYNC-2: The sync check must show no difference against the source for the synced paths.
 - SYNC-3: Record the runs of a sync in the ledger of the later feature.

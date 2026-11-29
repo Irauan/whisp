@@ -9,6 +9,17 @@ In: origin/main; docs/backlog.jsonl; open decisions; feature ledgers; open relea
 
 Out: brief.md sections "Carried over" and "Tool probes"; backlog items taken by this feature.
 
+Steps:
+
+1. Run `npm run process:intake`. Work on a branch that contains the latest `origin/main`.
+2. Read `docs/project/brief.md` and the feature states that `process:features` prints.
+3. List the draft features and draft stories. The user confirms, changes or drops each one.
+4. List the open features and the areas they touch. Name the merge order where areas overlap.
+5. Take each open backlog item the feature handles: `npm run backlog -- take <id> --feature <id>`.
+6. Turn each open decision and stopped loop that intake lists into a backlog item or a brief decision.
+7. Probe each tool assumption once, cheaply. Record each result in "Assumptions and probes".
+8. Run `npm run backlog` to check the backlog.
+
 Guards:
 
 - The branch contains the latest origin/main (script: `process:intake`)
@@ -17,8 +28,9 @@ Guards:
 - The backlog is valid (script: `backlog`)
 <!-- /contract -->
 
-- INT-1: Run `process:intake` first. Work on a branch that contains the latest `origin/main`.
+- INT-1: Work on a branch that contains the latest `origin/main`.
 - INT-2: Take each open backlog item this feature handles (`npm run backlog -- take`). List it in "Carried over" by its id.
 - INT-3: List the open features and the areas they touch. A new feature that touches the same areas names its merge order.
-- INT-4: Probe each tool assumption of the brief once, cheaply. Record the result in "tool probes".
-- INT-5: Each open decision and each stopped loop that `process:intake` lists becomes a backlog item or a brief decision.
+- INT-4: Probe each tool assumption of the brief once, cheaply. Record the result in "Assumptions and probes".
+- INT-5: Each open decision and each stopped loop that intake lists becomes a backlog item or a brief decision.
+- INT-6: List the draft features and draft stories. The user confirms, changes or drops each one, with a reason.

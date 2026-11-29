@@ -9,6 +9,17 @@ In: brief.md; the real components and styles; docs/adr/0019-dev-only-prototypes.
 
 Out: prototype/<feature> branch: src/prototypes/<feature>/ in the real app, on a fake store and fake data; it never merges; tests/scenarios/<feature>/, by the test author: each path you validated, as steps and an expected result; mockups/<screen>-<state>.snapshot.html: each state a scenario reaches, as reduced HTML; mockups/decisions.md: each decision no screen shows; a full brief and feature.json for each feature found.
 
+Steps:
+
+1. Read the feature brief and ADR 0019. Branch `prototype/<feature>` from the base.
+2. Build the skeleton and what the user asks to see in `src/prototypes/<feature>/`.
+3. Open it with `npm run proto -- <feature>`. The user tries it.
+4. Record each behavior the user sees that no snapshot shows in `mockups/decisions.md`.
+5. Write a full brief and `feature.json` for each feature found. A brief that fails `brief:lint` goes to the brief.
+6. The test author writes a scenario for each validated path in `tests/scenarios/<feature>/`.
+7. Run `npm run proto:snapshot -- <feature>`. Commit the snapshots with the design.
+8. The user approves. Never merge the prototype branch.
+
 Guards:
 
 - Each scenario passes on the prototype and saves its snapshots (script: `proto:snapshot`)
@@ -19,3 +30,5 @@ Guards:
 - PROTO-1: Build in `src/prototypes/<feature>/` on `prototype/<feature>`, with the real components, a fake store and fake data. It only has to work. Never merge it.
 - PROTO-2: The test author writes each path you validated as a scenario, with the test ids and fake data of production.
 - PROTO-3: A story copies from the prototype, never imports it. Prototype code a story PR brings, a story PR deletes.
+- PROTO-4: Build only the skeleton and what the user asks to see. Each new idea becomes a found feature with its own brief.
+- PROTO-5: Record each behavior the user sees that no snapshot shows in `mockups/decisions.md`.

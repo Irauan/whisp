@@ -7,6 +7,13 @@ In: story spec and mockups; prototype scenarios of the story; brief checks.
 
 Out: tests/acceptance/<feature>/<story>/*; tests/locks.json entries.
 
+Steps:
+
+1. Read the story spec, its screens, the prototype scenarios of the story and the brief checks.
+2. Write one acceptance test per check or spec rule. Name its id in the title.
+3. Run `npm run tests:lint` and `npm run tests:red`. Each test fails for the expected reason.
+4. Lock the tests. Commit tests and lock entries before any code. Put each failure message in the PR.
+
 Guards:
 
 - Each test names a check id (script: `tests:lint`)

@@ -1,5 +1,5 @@
 {
-  "version": "2.9.1",
+  "version": "2.10.0",
   "status": "active from the merge of this version to main. Each open feature then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -47,7 +47,6 @@
       "reads": [
         "../../CLAUDE.md",
         "../../.claude/agents/test-author.md",
-        "README.md",
         "escalation.md",
         "nodes/tests.md",
         "nodes/prototype.md"
@@ -59,7 +58,6 @@
       "reads": [
         "../../CLAUDE.md",
         "../../.claude/agents/builder.md",
-        "README.md",
         "escalation.md",
         "nodes/build.md",
         "nodes/prototype.md"
@@ -71,7 +69,6 @@
       "reads": [
         "../../CLAUDE.md",
         "../../.claude/agents/reviewer.md",
-        "README.md",
         "escalation.md",
         "nodes/review.md"
       ]
@@ -82,7 +79,6 @@
       "reads": [
         "../../CLAUDE.md",
         "../../.claude/agents/validator.md",
-        "README.md",
         "escalation.md",
         "nodes/validation.md"
       ]
@@ -101,7 +97,6 @@
       "reads": [
         "../../CLAUDE.md",
         "../../.claude/agents/story-reviewer.md",
-        "README.md",
         "escalation.md",
         "nodes/story-review.md"
       ]
@@ -148,7 +143,17 @@
         }
       ],
       "lane": "project",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Run `npm run process:intake`. Work on a branch that contains the latest `origin/main`.",
+        "Read `docs/project/brief.md` and the feature states that `process:features` prints.",
+        "List the draft features and draft stories. The user confirms, changes or drops each one.",
+        "List the open features and the areas they touch. Name the merge order where areas overlap.",
+        "Take each open backlog item the feature handles: `npm run backlog -- take <id> --feature <id>`.",
+        "Turn each open decision and stopped loop that intake lists into a backlog item or a brief decision.",
+        "Probe each tool assumption once, cheaply. Record each result in \"Assumptions and probes\".",
+        "Run `npm run backlog` to check the backlog."
+      ]
     },
     {
       "id": "baseline",
@@ -177,7 +182,14 @@
         }
       ],
       "lane": "project",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Study the code, the stack and `docs/adr/`.",
+        "Write `docs/architecture.md`: the architecture as it is, then the target.",
+        "Record each choice with alternatives as an ADR in `docs/adr/`.",
+        "Run `npm run decisions:check`.",
+        "Show the user the architecture and the ADRs. Wait for the approval."
+      ]
     },
     {
       "id": "brief",
@@ -218,12 +230,24 @@
           "kind": "judgment"
         },
         {
-          "text": "You approve the briefs and the skeleton",
+          "text": "You approve the briefs and the skeleton; `brief:lint --approved` checks the status",
           "kind": "human"
         }
       ],
       "lane": "project",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Study the code, the documents, the project brief and past decisions.",
+        "Update `docs/project/brief.md`: goals, constraints, non-goals and the features table.",
+        "Write `feature.json` for each feature, drafts included, with the domains it owns.",
+        "Add the draft stories: `npm run backlog -- add --story --draft --feature <id>`.",
+        "Write `docs/features/<id>/brief.md` for the feature that starts, from `templates/feature.brief.md`.",
+        "Propose the skeleton and the deferred items, each with its default and its draft feature.",
+        "Recommend the route: mockup, prototype, or none. Give the reason.",
+        "Each turn, raise the open points. Repeat until none is left.",
+        "Run `npm run brief:lint` on both briefs and `npm run process:features`.",
+        "On the user's approval, set `Status: approved`. Run `npm run brief:lint -- <brief> --approved`."
+      ]
     },
     {
       "id": "feature-mockup",
@@ -247,7 +271,15 @@
           "kind": "human"
         }
       ],
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Read the feature brief: skeleton, deferred items, user experience.",
+        "Mock each screen and state in `mockups/<screen>.mockup.html`, with existing components and fake data.",
+        "Add the states screens miss: empty, loading, error, long text, many items.",
+        "Mark placeholder text with `data-placeholder`. Name each new visual element for approval.",
+        "Record decisions no screen shows in `mockups/decisions.md`.",
+        "Show the user the screens. Change them until the user approves."
+      ]
     },
     {
       "id": "feature-design",
@@ -279,7 +311,17 @@
           "kind": "human"
         }
       ],
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Read the brief, the approved screens, `mockups/decisions.md`, the architecture and the ADRs.",
+        "Cut the stories as vertical slices along the screens. A walking skeleton comes first.",
+        "Write `stories.json`: id, title, checks, areas, needs, priority, and `writes` for each story that writes data.",
+        "Make each draft story of the feature a story here, or drop it with a reason.",
+        "Write `feature.spec.md` from the template: screens, glossary, shared data and interfaces, ADRs, hidden behavior.",
+        "Propose an ADR for each architecture change. Stories that need it wait.",
+        "Run `npm run design:lint`. Show the user `npm run design:lint -- <folder> --summary`.",
+        "The user sets the priorities and answers the hidden behavior. Run `design:lint` with `--approved`."
+      ]
     },
     {
       "id": "story-design",
@@ -306,7 +348,15 @@
           "script": "spec:lint"
         }
       ],
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Read `feature.spec.md`, `stories.json`, the approved screens and the brief.",
+        "Write `stories/<story>.story.spec.md` from the template.",
+        "Link the approved screens. Mock only a screen the feature lacks.",
+        "Write what the story does not do. Turn each hidden-behavior answer it touches into a spec rule.",
+        "Return a need for a new shared term, contract or area to the feature design.",
+        "Run `npm run spec:lint`."
+      ]
     },
     {
       "id": "prototype",
@@ -344,7 +394,17 @@
         }
       ],
       "lane": "design",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Read the feature brief and ADR 0019. Branch `prototype/<feature>` from the base.",
+        "Build the skeleton and what the user asks to see in `src/prototypes/<feature>/`.",
+        "Open it with `npm run proto -- <feature>`. The user tries it.",
+        "Record each behavior the user sees that no snapshot shows in `mockups/decisions.md`.",
+        "Write a full brief and `feature.json` for each feature found. A brief that fails `brief:lint` goes to the brief.",
+        "The test author writes a scenario for each validated path in `tests/scenarios/<feature>/`.",
+        "Run `npm run proto:snapshot -- <feature>`. Commit the snapshots with the design.",
+        "The user approves. Never merge the prototype branch."
+      ]
     },
     {
       "id": "story-review",
@@ -418,7 +478,13 @@
           "fails": "With its needs done, a builder would still ask a question."
         }
       ],
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Read the spec, the approved screens, `feature.spec.md`, the code and the ADRs.",
+        "Give each criterion a verdict. Give each finding its rule, evidence and fix.",
+        "Write the verdict with `npm run process:verdict`.",
+        "On PASS and the user's approval of hot items, add the story: `npm run backlog -- add --story`."
+      ]
     },
     {
       "id": "backlog",
@@ -448,7 +514,12 @@
           "script": "engine:next"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "steps": [
+        "Run `npm run backlog` to check the backlog.",
+        "Run `npm run engine:next`. Start the story it names.",
+        "Turn each regression, failed check or rejection into a story."
+      ]
     },
     {
       "id": "tests",
@@ -483,7 +554,13 @@
         }
       ],
       "lane": "engine",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Read the story spec, its screens, the prototype scenarios of the story and the brief checks.",
+        "Write one acceptance test per check or spec rule. Name its id in the title.",
+        "Run `npm run tests:lint` and `npm run tests:red`. Each test fails for the expected reason.",
+        "Lock the tests. Commit tests and lock entries before any code. Put each failure message in the PR."
+      ]
     },
     {
       "id": "build",
@@ -533,7 +610,16 @@
         }
       ],
       "lane": "engine",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Read the locked tests, the spec, the screens, `feature.spec.md` and the architecture.",
+        "Copy what you need from the prototype branch. Never import it.",
+        "Make the locked tests pass through TDD, unit tests first.",
+        "Delete the prototype paths the story brought.",
+        "Run `npm run process:prepush`. Review your diff against the spec once.",
+        "Run the story scope of the acceptance tests from a clean copy. Commit the evidence last.",
+        "Open or update the story PR. Record each advisor decision in it."
+      ]
     },
     {
       "id": "review",
@@ -570,7 +656,13 @@
         }
       ],
       "lane": "engine",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Read the story diff, the spec, its screens and the ADRs.",
+        "Check what the story changed against its checks and the architecture.",
+        "Run `npm run proto:compare` when the feature has a prototype.",
+        "Report each finding with an id and evidence. Write the verdict with `npm run process:verdict`."
+      ]
     },
     {
       "id": "merge",
@@ -593,7 +685,12 @@
           "script": "merge:guard"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "steps": [
+        "Run `npm run merge:guard -- --pr <n> --feature <id>`.",
+        "Mark the story done: `npm run backlog -- done <id> --by <PR>`.",
+        "Update each open story PR to the same branch."
+      ]
     },
     {
       "id": "regression",
@@ -615,7 +712,11 @@
         }
       ],
       "lane": "engine",
-      "when": "a nightly run is scheduled"
+      "when": "a nightly run is scheduled",
+      "steps": [
+        "Run `npm run process:regression -- --feature <id>` on the release head.",
+        "Each failure becomes a `bugfix/` story at the top priority."
+      ]
     },
     {
       "id": "validation",
@@ -650,7 +751,14 @@
         }
       ],
       "lane": "release",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Check that every story of the feature is done and no prototype folder remains.",
+        "Run the full acceptance suite locally on the release head from a clean copy. The user signs it.",
+        "Run the live checks of the brief in a temporary data folder.",
+        "Write `validation.md`: a verdict and evidence for each brief check.",
+        "Run `npm run validation:lint`. Report each regression with its likely story."
+      ]
     },
     {
       "id": "acceptance",
@@ -671,7 +779,13 @@
           "kind": "human"
         }
       ],
-      "lane": "release"
+      "lane": "release",
+      "steps": [
+        "Run `npm run decisions:collect` and `npm run acceptance:packet`.",
+        "The user accepts, accepts with deviations, or rejects.",
+        "On accept, the user merges `release/<id>` to `main`. Open release branches sync.",
+        "Deviations and rejections become backlog items."
+      ]
     },
     {
       "id": "retrospective",
@@ -701,7 +815,14 @@
         }
       ],
       "lane": "release",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Report the ledger totals: runs per node, iterations per loop, caps reached.",
+        "Turn each failure into a script, a test or a lint rule.",
+        "Run `npm run rules:usage`. Propose removing rules with no citation in two features.",
+        "Propose new text rules, each with its cases and a replay.",
+        "Add each follow-up to the backlog."
+      ]
     },
     {
       "id": "hotfix",
@@ -728,7 +849,12 @@
         }
       ],
       "lane": "release",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Branch `hotfix/<name>` from `main`. Write a failing test, then the fix.",
+        "A reviewer checks it. The user merges it to `main`.",
+        "Sync `main` into each open release branch."
+      ]
     },
     {
       "id": "process-change",
@@ -755,7 +881,13 @@
         }
       ],
       "lane": "release",
-      "token_cap": null
+      "token_cap": null,
+      "steps": [
+        "Get the user's approval of the change.",
+        "Change `process.json` and the node files. Run `npm run process:render` and `npm run process:map`.",
+        "Add a `CHANGELOG.md` entry. Run `npm run process:check`.",
+        "Open one `chore/<name>` PR to `main`."
+      ]
     },
     {
       "id": "release-sync",
@@ -776,7 +908,12 @@
           "script": "sync:check"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "steps": [
+        "Make a branch from the target. Commit the source tree in one commit.",
+        "Run `npm run sync:check`.",
+        "Record the runs in the ledger of the later feature."
+      ]
     },
     {
       "id": "waiting",
@@ -796,7 +933,12 @@
           "kind": "human"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "steps": [
+        "Park the story with its open question. Continue independent stories.",
+        "Send all open questions together.",
+        "When nothing can run, write a status note and stop."
+      ]
     },
     {
       "id": "stopped",
@@ -817,7 +959,11 @@
           "script": "process:ledger"
         }
       ],
-      "lane": "engine"
+      "lane": "engine",
+      "steps": [
+        "Tell the user the loop, the iterations, the repeating findings and one proposal.",
+        "Record the user's decision with `npm run process:ledger`."
+      ]
     }
   ],
   "edges": [
@@ -1146,9 +1292,9 @@
       "files": {
         "README.md": 450,
         "escalation.md": 450,
-        "budgets.md": 400,
+        "budgets.md": 500,
         "scripts.md": 500,
-        "nodes/*.md": 300,
+        "nodes/*.md": 450,
         "../../CLAUDE.md": 250,
         "../../.claude/agents/*.md": 150,
         "../user-preferences.md": 600,
@@ -1156,7 +1302,7 @@
       },
       "read_set": {
         "default": 1500,
-        "starting-session": 2500
+        "starting-session": 3500
       },
       "baseline_2026_11_28": {
         "builder": 6265,
@@ -1177,8 +1323,8 @@
       }
     },
     "learnings": {
-      "rules_per_node": 8,
-      "rules_total": 120,
+      "rules_per_node": 10,
+      "rules_total": 150,
       "rules_total_baseline_2026_11_28": 111,
       "rule_needs": "two independent cases and one replay, or it becomes a script, a test or a lint rule instead",
       "expiry": "a rule with no citation in two features is removed",

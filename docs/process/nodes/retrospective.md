@@ -7,6 +7,14 @@ In: ledger; validation.md; rule citations.
 
 Out: retrospective.md; proposed rules; follow-ups as backlog items.
 
+Steps:
+
+1. Report the ledger totals: runs per node, iterations per loop, caps reached.
+2. Turn each failure into a script, a test or a lint rule.
+3. Run `npm run rules:usage`. Propose removing rules with no citation in two features.
+4. Propose new text rules, each with its cases and a replay.
+5. Add each follow-up to the backlog.
+
 Guards:
 
 - Learning budget holds (script: `process:check`)
@@ -16,5 +24,5 @@ Guards:
 - RETRO-1: Report the ledger totals: runs per node, iterations per loop, caps reached.
 - RETRO-2: Turn each failure into a script, a test or a lint rule first. Add those without asking.
 - RETRO-3: Propose a text rule only with two independent cases and one replay with and without the rule.
-- RETRO-4: Propose at most three text rules. Run `rules:usage` and remove rules with no citation in two features.
+- RETRO-4: Propose at most three text rules. Remove rules with no citation in two features.
 - RETRO-5: Add each follow-up to the backlog (`npm run backlog -- add`). The next intake reads it there.

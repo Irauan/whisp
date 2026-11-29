@@ -14,7 +14,7 @@ A project has goals (`docs/project/brief.md`). A feature serves one and ships us
 
 Limits live in `features.limits` in `process.json`; null means none. `engine.slots` limits the stories across all features.
 
-- MS-1: A feature is a folder `docs/features/<id>/` with `feature.json`: id, title, goal, state, owns. `process:features` reads it.
+- MS-1: A feature is a folder `docs/features/<id>/` with `feature.json`: id, title, goal, state, owns.
 - MS-2: A release branch `release/<id>` starts from `main` when the first story of the feature starts.
 - MS-3: Each story works on `feature/<id>-<story>`, or `bugfix/<id>-<story>`. It merges into `release/<id>`.
 - MS-4: When every story is done, the feature enters `releasing`: regression, release check, acceptance.

@@ -9,13 +9,26 @@ In: intake output; docs/project/brief.md; docs/user-preferences.md; the prototyp
 
 Out: docs/project/brief.md, updated; docs/features/<id>/feature.json for each feature, drafts included; docs/features/<id>/brief.md for the feature that starts; draft stories in the backlog.
 
+Steps:
+
+1. Study the code, the documents, the project brief and past decisions.
+2. Update `docs/project/brief.md`: goals, constraints, non-goals and the features table.
+3. Write `feature.json` for each feature, drafts included, with the domains it owns.
+4. Add the draft stories: `npm run backlog -- add --story --draft --feature <id>`.
+5. Write `docs/features/<id>/brief.md` for the feature that starts, from `templates/feature.brief.md`.
+6. Propose the skeleton and the deferred items, each with its default and its draft feature.
+7. Recommend the route: mockup, prototype, or none. Give the reason.
+8. Each turn, raise the open points. Repeat until none is left.
+9. Run `npm run brief:lint` on both briefs and `npm run process:features`.
+10. On the user's approval, set `Status: approved`. Run `npm run brief:lint -- <brief> --approved`.
+
 Guards:
 
 - Project brief: goals, every feature, no feature-level section (script: `brief:lint`)
 - Feature brief: a goal, check ids, a draft for each deferred item (script: `brief:lint`)
 - One owner per domain; state limits hold (script: `process:features`)
 - Each check is testable (judgment)
-- You approve the briefs and the skeleton (human)
+- You approve the briefs and the skeleton; `brief:lint --approved` checks the status (human)
 <!-- /contract -->
 
 - BRIEF-1: Study the code, the documents and past decisions before you ask anything.
@@ -24,3 +37,7 @@ Guards:
 - BRIEF-4: Update the project brief. Draft each feature and its stories. Propose the skeleton; the user decides it.
 - BRIEF-5: Judge the user's reasoning. Challenge it and complete it.
 - BRIEF-6: A change after approval needs a new approval. A new story reruns the forecast at the feature design.
+- BRIEF-7: Recommend the route and give the reason: a mockup for static screens, a prototype for motion, navigation or rules. The user decides.
+- BRIEF-8: Challenge each skeleton item: can a user use the feature without it? If yes, defer it with a default.
+- BRIEF-9: Write each check so that a user or a test can observe it. No check about internals.
+- BRIEF-10: Set `Status: approved` only on the user's approval.

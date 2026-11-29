@@ -9,6 +9,15 @@ In: brief.md; the existing screens and components.
 
 Out: mockups/<screen>.mockup.html: every screen and state of the feature, on fake data; mockups/decisions.md: each decision made while trying the screens that no screen shows.
 
+Steps:
+
+1. Read the feature brief: skeleton, deferred items, user experience.
+2. Mock each screen and state in `mockups/<screen>.mockup.html`, with existing components and fake data.
+3. Add the states screens miss: empty, loading, error, long text, many items.
+4. Mark placeholder text with `data-placeholder`. Name each new visual element for approval.
+5. Record decisions no screen shows in `mockups/decisions.md`.
+6. Show the user the screens. Change them until the user approves.
+
 Guards:
 
 - You look at the screens and approve (human)
@@ -16,3 +25,5 @@ Guards:
 
 - FM-1: Mock every screen and state of the feature as static HTML in `mockups/`. Use fake data and existing components.
 - FM-2: Mark placeholder text with `data-placeholder`; the rest is final. Record decisions no screen shows in `mockups/decisions.md`.
+- FM-3: Show the states screens usually miss: empty, loading, error, long text and many items.
+- FM-4: Use the existing components and design tokens. Name each new visual element, so the user approves it on purpose.

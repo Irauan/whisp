@@ -2,6 +2,16 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.10.0 (2026-11-29)
+
+- Sizes are marks, not caps. Word counts per file and per read set, and rule counts per node and in total, are warnings in `process:check`; it never fails on size. Caps pushed rules to compress, and compressed rules lose meaning. The marks now sit above today's sizes; the retrospective reports the trend and the user decides when a node splits (BUD-7 to BUD-10).
+- Each node lists ordered `steps` in `process.json`; `process:render` copies them into the node's contract. Rules keep only the judgment that steps cannot express.
+- Rule hygiene: `process:check` warns about near-duplicate rules and about rules that name a built script. Eighteen rules lost their script commands, which now live in the steps (ACC-1, BL-3, BUILD-3, INT-1, INT-5, MERGE-1, MERGE-2, PROC-3, REG-1, SYNC-2, RETRO-4, STOP-3, SD-2, BUD-3, BUD-9, BUD-12, MS-1).
+- Agent roles no longer read `README.md`; each reads its role file, `escalation.md` and its node files.
+- New judgment rules: INT-6 (confirm drafts), BRIEF-7 to BRIEF-10 (route, skeleton challenge, observable checks, approval status), FM-3 and FM-4 (missed states, design tokens), PROTO-4 and PROTO-5 (no hidden scope, behavior record), FD-6 to FD-9 (vertical slices, `writes`, drafts resolved, deferred items), SD-4 and SD-5 (not in this story, hidden-behavior rules).
+- The feature brief has one "Assumptions and probes" table; each row needs a result. `brief:lint --approved` checks `Status: approved`. The story spec has "Not in this story". `spec:lint` now accepts prototype snapshots in specs.
+- Approved by the user on 2026-11-29.
+
 ## 2.9.1 (2026-11-29)
 
 - A feature found while prototyping gets a full feature brief, written from what the prototype settled. When `brief:lint` fails, the feature goes to the brief node with the prototype as input; the brief completes only the gaps. Its screens are already prototype snapshots, so it goes from the brief to the feature design. The parent feature does not wait for it.

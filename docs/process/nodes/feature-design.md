@@ -9,6 +9,17 @@ In: brief.md; approved mockups or prototype snapshots, and mockups/decisions.md;
 
 Out: stories.json: id, title, checks, areas, needs and priority of each story, for scripts; feature.spec.md, for agents: screens and what is final, glossary from the mockup labels, hidden behavior, shared data and interfaces, ADRs; proposed ADRs in docs/adr/; forecast from process:estimate.
 
+Steps:
+
+1. Read the brief, the approved screens, `mockups/decisions.md`, the architecture and the ADRs.
+2. Cut the stories as vertical slices along the screens. A walking skeleton comes first.
+3. Write `stories.json`: id, title, checks, areas, needs, priority, and `writes` for each story that writes data.
+4. Make each draft story of the feature a story here, or drop it with a reason.
+5. Write `feature.spec.md` from the template: screens, glossary, shared data and interfaces, ADRs, hidden behavior.
+6. Propose an ADR for each architecture change. Stories that need it wait.
+7. Run `npm run design:lint`. Show the user `npm run design:lint -- <folder> --summary`.
+8. The user sets the priorities and answers the hidden behavior. Run `design:lint` with `--approved`.
+
 Guards:
 
 - stories.json matches its schema; each brief check maps to a story; needs form no cycle; each glossary term is on an approved screen; each hidden behavior has your answer (script: `design:lint`)
@@ -20,3 +31,7 @@ Guards:
 - FD-3: Never put an architecture change in the design. Propose an ADR in `docs/adr/`. Stories that need it wait.
 - FD-4: Propose a walking skeleton first. Show the user only `design:lint --summary`. Only the user sets priorities.
 - FD-5: List under "Hidden behavior" what no screen shows: errors, restarts, limits, missing data. Recommend an answer for each.
+- FD-6: Cut stories as vertical slices that each change something a user or a test can see. No layer-only story.
+- FD-7: Give each story that writes data its `writes` domains.
+- FD-8: Make each draft story of the feature ready through the story design, or drop it with a reason. None stays a draft.
+- FD-9: A deferred item becomes no story of this feature.
