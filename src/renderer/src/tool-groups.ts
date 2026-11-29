@@ -53,10 +53,10 @@ export function groupEntries(entries: readonly EntryView[], marked: ReadonlySet<
 export const turnRuns = (status: Status): boolean => status === 'starting' || status === 'working'
 
 /**
- * True for a call that runs: `pending` or `in_progress`, in a session that starts or works. A call that stays open after
- * a crash of Aether runs no more, because no turn runs.
+ * True for a call that runs: `pending` or `in_progress`, in a group of the turn that runs (`live`, see `liveGroupIds`).
+ * A call that stays open after a crash of Aether runs no more, in the next turn too: no turn marked it.
  */
-export const isRunningTool = (tool: Tool, status: Status): boolean => (tool.status === 'pending' || tool.status === 'in_progress') && turnRuns(status)
+export const isRunningTool = (tool: Tool, live: boolean): boolean => live && (tool.status === 'pending' || tool.status === 'in_progress')
 
 /** The IDs of the groups of the turn that runs: the groups after the last `user` entry, while the turn runs. */
 export function liveGroupIds(blocks: readonly Block[], status: Status): Set<string> {
@@ -89,7 +89,7 @@ const WORDS: Readonly<Record<string, Words>> = {
 }
 
 /** The kinds of the table. Any other kind (`think`, `switch_mode`, `other`, a new one) counts as one bucket. */
-const bucketOf = (toolKind: string): string => (toolKind in WORDS ? toolKind : 'other')
+const bucketOf = (toolKind: string): string => (Object.hasOwn(WORDS, toolKind) ? toolKind : 'other')
 const wordsOf = (bucket: string): Words => WORDS[bucket] ?? OTHER
 
 const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
@@ -99,8 +99,8 @@ const capitalized = (text: string): string => text.charAt(0).toUpperCase() + tex
  * "Running N tools" for two or more). Else it counts the calls by kind, in the order of their first call, and adds the
  * count of failed calls: "Ran 2 commands, read a file (1 failed)".
  */
-export function summaryOf(calls: readonly Tool[], status: Status): string {
-  const running = calls.filter((call) => isRunningTool(call, status))
+export function summaryOf(calls: readonly Tool[], live: boolean): string {
+  const running = calls.filter((call) => isRunningTool(call, live))
   if (running.length === 1 && running[0] !== undefined) return wordsOf(bucketOf(running[0].toolKind)).running
   if (running.length > 1) return `Running ${running.length} tools`
 

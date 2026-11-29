@@ -52,23 +52,35 @@ describe('groupEntries', () => {
 })
 
 describe('isRunningTool', () => {
-  it('is true for a pending or in progress call while the session starts or works', () => {
-    for (const status of ['starting', 'working'] as const) {
-      expect(isRunningTool(toolOf(tool('a', 'read', 'pending')), status)).toBe(true)
-      expect(isRunningTool(toolOf(tool('a', 'read', 'in_progress')), status)).toBe(true)
-      expect(isRunningTool(toolOf(tool('a', 'read', 'completed')), status)).toBe(false)
-      expect(isRunningTool(toolOf(tool('a', 'read', 'failed')), status)).toBe(false)
-    }
+  it('is true for a pending or in progress call in a group of the turn that runs', () => {
+    expect(isRunningTool(toolOf(tool('a', 'read', 'pending')), true)).toBe(true)
+    expect(isRunningTool(toolOf(tool('a', 'read', 'in_progress')), true)).toBe(true)
+    expect(isRunningTool(toolOf(tool('a', 'read', 'completed')), true)).toBe(false)
+    expect(isRunningTool(toolOf(tool('a', 'read', 'failed')), true)).toBe(false)
   })
 
-  it('is false when the session is idle, also for a call that stays in progress (T18)', () => {
-    expect(isRunningTool(toolOf(tool('a', 'execute', 'in_progress')), 'idle')).toBe(false)
-    expect(isRunningTool(toolOf(tool('a', 'execute', 'pending')), 'idle')).toBe(false)
+  it('is false outside a group of the turn that runs, also for a call that stays in progress (T18)', () => {
+    expect(isRunningTool(toolOf(tool('a', 'execute', 'in_progress')), false)).toBe(false)
+    expect(isRunningTool(toolOf(tool('a', 'execute', 'pending')), false)).toBe(false)
+  })
+
+  it('is false for a call that a crash left in progress in an earlier turn, while a later turn runs (review S-1)', () => {
+    const blocks = groupEntries([tool('old', 'execute', 'in_progress'), user('u'), tool('a', 'read', 'completed')], none)
+    const live = liveGroupIds(blocks, 'working')
+    const [first, second] = blocks.filter((block): block is ToolGroupBlock => block.kind === 'tools')
+    expect(first && summaryOf(first.calls.map((call) => call.entry), live.has(first.id))).toBe('Ran a command')
+    expect(second && summaryOf(second.calls.map((call) => call.entry), live.has(second.id))).toBe('Read a file')
+  })
+})
+
+describe('a kind named like a property of Object', () => {
+  it('counts as a tool (review M-1)', () => {
+    expect(summaryOf(tools(tool('a', 'constructor'), tool('b', 'toString')), false)).toBe('Used 2 tools')
   })
 })
 
 describe('summaryOf, no call runs', () => {
-  const say = (kinds: string[], status: Tool['status'][] = []) => summaryOf(tools(...kinds.map((kind, index) => tool(`t${index}`, kind, status[index] ?? 'completed'))), 'idle')
+  const say = (kinds: string[], status: Tool['status'][] = []) => summaryOf(tools(...kinds.map((kind, index) => tool(`t${index}`, kind, status[index] ?? 'completed'))), false)
 
   it('counts the calls of each kind, in the order of their first call', () => {
     expect(say(['execute', 'execute'])).toBe('Ran 2 commands')
@@ -126,15 +138,15 @@ describe('summaryOf, a call runs', () => {
       ['other', 'Using a tool'],
       ['whatever', 'Using a tool']
     ]
-    for (const [kind, text] of table) expect(summaryOf(tools(running(kind)), 'working')).toBe(text)
+    for (const [kind, text] of table) expect(summaryOf(tools(running(kind)), true)).toBe(text)
   })
 
   it('also names a pending call, and uses the running call only, not the finished ones', () => {
-    expect(summaryOf(tools(tool('a', 'read'), running('execute', 'pending')), 'starting')).toBe('Running a command')
+    expect(summaryOf(tools(tool('a', 'read'), running('execute', 'pending')), true)).toBe('Running a command')
   })
 
   it('says "Running N tools" for two or more running calls', () => {
-    expect(summaryOf(tools(running('execute'), tool('b', 'read', 'pending'), tool('c', 'read')), 'working')).toBe('Running 2 tools')
+    expect(summaryOf(tools(running('execute'), tool('b', 'read', 'pending'), tool('c', 'read')), true)).toBe('Running 2 tools')
   })
 })
 

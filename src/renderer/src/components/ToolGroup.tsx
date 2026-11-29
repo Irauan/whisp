@@ -1,6 +1,5 @@
 import { Check, ChevronDown, ChevronRight, CircleDashed, Loader, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { SessionSnapshot } from '../session-view'
 import { elapsedText, hasDetails, isRunningTool, labelOf, summaryOf, type Tool, type ToolCall } from '../tool-groups'
 
 const TOOL_STATUS: Record<Tool['status'], string> = {
@@ -10,14 +9,15 @@ const TOOL_STATUS: Record<Tool['status'], string> = {
   failed: 'Failed'
 }
 
-function ToolIcon({ status }: { status: Tool['status'] }) {
+function ToolIcon({ status, running }: { status: Tool['status']; running: boolean }) {
   switch (status) {
     case 'completed':
       return <Check size={14} aria-hidden="true" />
     case 'failed':
       return <X size={14} aria-hidden="true" />
     case 'in_progress':
-      return <Loader size={14} className="spin" aria-hidden="true" />
+      // A call that no turn runs (left open by a crash) shows no spinner.
+      return running ? <Loader size={14} className="spin" aria-hidden="true" /> : <CircleDashed size={14} aria-hidden="true" />
     case 'pending':
       return <CircleDashed size={14} aria-hidden="true" />
   }
@@ -28,7 +28,7 @@ function ToolIcon({ status }: { status: Tool['status'] }) {
  * title finds only this element. A row with a description or an output is a button that opens its details under it:
  * the title (for a command, the command) and the output, both in monospace.
  */
-function ToolRow({ call }: { call: ToolCall }) {
+function ToolRow({ call, live }: { call: ToolCall; live: boolean }) {
   const [open, setOpen] = useState(false)
   const { entry } = call
   const label = labelOf(entry)
@@ -36,7 +36,7 @@ function ToolRow({ call }: { call: ToolCall }) {
   const content = (
     <>
       {expandable ? open ? <ChevronDown size={14} className="tool-chevron" aria-hidden="true" /> : <ChevronRight size={14} className="tool-chevron" aria-hidden="true" /> : <span className="tool-chevron" aria-hidden="true" />}
-      <ToolIcon status={entry.status} />
+      <ToolIcon status={entry.status} running={isRunningTool(entry, live)} />
       <span className={label === entry.title ? 'tool-title' : 'tool-label'}>{label}</span>
       <span className="tool-status">{TOOL_STATUS[entry.status]}</span>
     </>
@@ -94,16 +94,16 @@ function useRunningTime(running: boolean): string | null {
  * and the time. The line is a button with `aria-expanded`. The rows stay in the page when the group is closed, with the
  * attribute `hidden`, so they are out of the accessibility tree. The group wrapper has no role and no name.
  */
-export function ToolGroup({ calls, status, open, onToggle }: { calls: ToolCall[]; status: SessionSnapshot['status']; open: boolean; onToggle(open: boolean): void }) {
+export function ToolGroup({ calls, live, open, onToggle }: { calls: ToolCall[]; live: boolean; open: boolean; onToggle(open: boolean): void }) {
   const entries = calls.map((call) => call.entry)
-  const running = entries.some((entry) => isRunningTool(entry, status))
+  const running = entries.some((entry) => isRunningTool(entry, live))
   const time = useRunningTime(running)
   return (
     <div className="tool-group">
       <button type="button" className="tool-group-line" aria-expanded={open} onClick={() => onToggle(!open)}>
         {open ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
         {running && <Loader size={14} className="spin" aria-hidden="true" />}
-        <span>{summaryOf(entries, status)}</span>
+        <span>{summaryOf(entries, live)}</span>
         {time !== null && (
           <>
             {' '}
@@ -113,7 +113,7 @@ export function ToolGroup({ calls, status, open, onToggle }: { calls: ToolCall[]
       </button>
       <div className="tool-group-body" hidden={!open}>
         {calls.map((call) => (
-          <ToolRow key={call.id} call={call} />
+          <ToolRow key={call.id} call={call} live={live} />
         ))}
       </div>
     </div>

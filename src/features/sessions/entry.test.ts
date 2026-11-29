@@ -171,7 +171,7 @@ describe('tool entries, the description and the output (S3)', () => {
   })
 
   it('keeps text that is no whole fence', () => {
-    for (const text of ['```\nopen only', 'before\n```\nx\n```', '```\nx\n````', '````\nx\n```', 'plain `code` text', '```js\nx\n``` after']) {
+    for (const text of ['```\nopen only', 'before\n```\nx\n```', '```\nx\n````', '````\nx\n```', 'plain `code` text', '```js\nx\n``` after', '```\na\n```\nb\n```', '```\na\n```\n\n```\nb\n```']) {
       expect(mergeTool(tool, update({ output: text })).output).toBe(text)
     }
   })

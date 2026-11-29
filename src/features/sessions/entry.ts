@@ -232,10 +232,15 @@ export const answeredNextStep = (entry: NextStepEntry, label: string): NextStepE
 /** A text that Markdown fences as a whole: three or more backticks and an optional language, then the same backticks on the last line. */
 const WHOLE_FENCE = /^(`{3,})[^`\r\n]*\r?\n(?:([\s\S]*?)\r?\n)?\1[ \t]*$/
 
-/** The text of a whole fence without the fence lines. Any other text stays as it is. */
+/**
+ * The text of a whole fence without the fence lines. Any other text stays as it is, also a text with a line of the
+ * same backticks inside: that is two fences with text between them, not one.
+ */
 function withoutFence(text: string): string {
   const fenced = WHOLE_FENCE.exec(text.trimEnd())
-  return fenced === null ? text : (fenced[2] ?? '')
+  if (fenced === null) return text
+  const body = fenced[2] ?? ''
+  return body.split(/\r?\n/).some((line) => line.trimEnd() === fenced[1]) ? text : body
 }
 
 /** The first `length` characters, without a lone half of a surrogate pair at the cut. */

@@ -278,7 +278,7 @@ export function Transcript({
           <ToolGroup
             key={block.id}
             calls={block.calls}
-            status={status}
+            live={live.has(block.id)}
             open={chosen.get(block.id) ?? live.has(block.id)}
             onToggle={(open) => setChosen((before) => new Map(before).set(block.id, open))}
           />
