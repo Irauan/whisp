@@ -45,8 +45,7 @@ These are the user's to decide.
 1. A GitHub account for the agents, and with it the commit path (decision 0018).
 2. When the coordinator may build a story, and which roles stay separate then.
 3. The builder guard hook: prove it once, or remove it.
-4. The building limit: 1 is proposed (`milestones.md`).
-5. A cost limit in tokens or money, next to the loop caps.
-6. Who writes the ledger. The reviewer cannot write files, the coordinator does not hold the story branch, and loops A, D and E are not per story.
+4. A cost limit in tokens or money, next to the loop caps.
+5. Who writes the ledger. The reviewer cannot write files, the coordinator does not hold the story branch, and loops A, D and E are not per story.
 
 A node file holds only judgment rules. Its inputs, outputs and guards are in `process.json` until `process:render` copies them in.

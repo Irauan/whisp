@@ -12,6 +12,6 @@ Each entry: version, date, what changed, why, and who approved it.
 - Every rule gets an id.
 - Built: process:check, process:ledger, process:estimate, with tests in tests/process/.
 - Cutover: CLAUDE.md and the role files point to docs/process/. docs/process.md is removed. user-preferences.md keeps the patterns; the answers move to user-answers.jsonl.
-- Milestone states: many specifying, one building (proposed), any closing. Asked by the user on 2026-11-29.
+- Milestone states: many specifying, one building, any closing. The user set the building limit to 1 on 2026-11-29, as one line of config (`milestones.limits.building`).
 - Every open milestone migrates to 2.0. Asked by the user on 2026-11-29.
 - Asked by the user on 2026-11-28. Active when the user merges it to main.
