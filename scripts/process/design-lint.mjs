@@ -1,13 +1,16 @@
-// design:lint checks the feature design of a milestone (FD-1 to FD-4).
+// design:lint checks the feature design of a milestone (FD-1 to FD-5).
 //
-//   design:lint <milestone folder> [--summary] [--root <folder>]
+//   design:lint <milestone folder> [--summary] [--approved] [--root <folder>]
 //
-// stories.json is for scripts; feature.spec.md is for the user. It checks:
+// stories.json is for scripts; feature.spec.md is for agents. It checks:
 // - stories.json matches its schema: id, title, checks, areas, needs, priority per story.
 // - Every brief check maps to a story, and every check of a story is in the brief.
 // - Needs name a story of the file or `<milestone>/<story>`, and form no cycle.
 // - feature.spec.md has a "Glossary" table with a term, and each `docs/adr/NNNN` link exists.
-// --summary prints one line per story in build order: the view the user approves (FD-4).
+// - "Screens" links mockups that exist in mockups/, or says why there are none. With mockups, each
+//   glossary term is in their final text: text outside `data-placeholder` elements (FM-2).
+// - With --approved: each row of "Hidden behavior" has the user's answer.
+// --summary prints the stories in build order and the hidden behavior: what the user approves (FD-4).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -41,6 +44,42 @@ export const storyId = (path) => path.split(/[\\/]/).pop().replace(/(\.story\.sp
 /** The terms of the "Glossary" table of feature.spec.md. */
 export const glossary = (design) => table(sections(design).get('Glossary') ?? '').map((r) => (r.Term ?? '').replace(/^`|`$/g, '').trim()).filter(Boolean)
 
+const INLINE = /^(a|b|i|em|strong|span|code|small|mark|kbd|label|u|s|sub|sup)$/i
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" }
+
+/** Remove each element marked data-placeholder, with its nested elements. */
+function dropPlaceholders(html) {
+  const open = /<(\w+)\b[^>]*\bdata-placeholder\b[^>]*>/i
+  for (let m = open.exec(html); m; m = open.exec(html)) {
+    const tag = new RegExp(`<(/?)${m[1]}\\b[^>]*>`, 'gi')
+    tag.lastIndex = m.index + m[0].length
+    let depth = 1
+    let end = html.length
+    for (let t = tag.exec(html); t; t = tag.exec(html)) {
+      depth += t[1] ? -1 : 1
+      if (depth === 0) {
+        end = t.index + t[0].length
+        break
+      }
+    }
+    html = `${html.slice(0, m.index)} ${html.slice(end)}`
+  }
+  return html
+}
+
+/** The final text of a mockup: text and labels outside script, style and data-placeholder elements. */
+export function mockupText(html) {
+  let h = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
+  h = dropPlaceholders(h)
+  const attrs = [...h.matchAll(/\b(?:aria-label|title|placeholder|alt|value)="([^"]*)"/gi)].map((m) => m[1])
+  const text = h.replace(/<\/?(\w+)\b[^>]*>/g, (_, tag) => (INLINE.test(tag) ? '' : ' '))
+  return [text, ...attrs].join(' ').replace(/&(\w+|#39);/g, (m, e) => ENTITIES[e] ?? m).replace(/\s+/g, ' ').trim()
+}
+
+/** The rows of the "Hidden behavior" table: { behavior, recommendation, answer }. */
+export const hiddenBehavior = (design) => table(sections(design).get('Hidden behavior') ?? '').filter((r) => r.Behavior)
+  .map((r) => ({ behavior: r.Behavior, recommendation: r.Recommendation ?? '', answer: (r['Your answer'] ?? '').trim() }))
+
 /** Stories in build order: needs first, then priority, then id. */
 export function buildOrder(stories) {
   const byId = new Map(stories.map((s) => [s.id, s]))
@@ -57,7 +96,7 @@ export function buildOrder(stories) {
   return order
 }
 
-export function lintDesign({ stories: text, design, brief, adrs = new Set() }) {
+export function lintDesign({ stories: text, design, brief, adrs = new Set(), mockups = new Map(), approved = false }) {
   const errors = []
   let stories = []
   try {
@@ -93,12 +132,27 @@ export function lintDesign({ stories: text, design, brief, adrs = new Set() }) {
   for (const s of names) visit(s, [])
   if (glossary(design).length === 0) errors.push('feature.spec.md has no "Glossary" table with a term')
   for (const m of design.matchAll(/docs\/adr\/(\d{4})/g)) if (!adrs.has(m[1])) errors.push(`ADR ${m[1]} does not exist in docs/adr/`)
+  const sec = sections(design)
+  const screens = sec.get('Screens') ?? ''
+  if (!sec.has('Screens') || /^\s*$/.test(screens)) errors.push('feature.spec.md: "Screens" links the mockups, or says why there are none')
+  const linked = [...new Set(screens.match(/[\w.-]+\.mockup\.html/g) ?? [])]
+  for (const m of linked) if (!mockups.has(m)) errors.push(`feature.spec.md: mockup ${m} is not in mockups/`)
+  if (linked.length) {
+    const text = [...mockups.values()].map(mockupText).join(' ')
+    for (const t of glossary(design)) if (!text.includes(t)) errors.push(`glossary term "${t}" is on no approved screen`)
+  }
+  if (!sec.has('Hidden behavior')) errors.push('feature.spec.md has no "Hidden behavior" section')
+  if (approved) for (const h of hiddenBehavior(design)) if (!h.answer) errors.push(`hidden behavior "${h.behavior}" has no answer from the user`)
   return { errors, stories }
 }
 
-/** One line per story in build order, for the user to approve. */
-export const summary = (stories) =>
-  buildOrder(stories).map((s, i) => `${String(i + 1).padStart(2)}. ${s.title} (${s.id}, priority ${s.priority}${s.needs.length ? `, after ${s.needs.join(', ')}` : ''})`)
+/** What the user approves: one line per story in build order, then each hidden behavior. */
+export function summary(stories, design = '') {
+  const lines = buildOrder(stories).map((s, i) => `${String(i + 1).padStart(2)}. ${s.title} (${s.id}, priority ${s.priority}${s.needs.length ? `, after ${s.needs.join(', ')}` : ''})`)
+  const hidden = hiddenBehavior(design)
+  if (hidden.length) lines.push('', 'Hidden behavior:', ...hidden.map((h) => `- ${h.behavior}: ${h.answer || `${h.recommendation} (recommended)`}`))
+  return lines
+}
 
 export function main(argv) {
   const o = options(argv)
@@ -112,12 +166,15 @@ export function main(argv) {
   const adrDir = join(root, 'docs/adr')
   const adrs = new Set(existsSync(adrDir) ? readdirSync(adrDir).map((f) => f.slice(0, 4)) : [])
   const read = (f) => readFileSync(join(dir, f), 'utf8')
-  const { errors, stories } = lintDesign({ stories: read('stories.json'), design: read('feature.spec.md'), brief: read('brief.md'), adrs })
+  const mdir = join(dir, 'mockups')
+  const mockups = new Map(existsSync(mdir) ? readdirSync(mdir).filter((f) => f.endsWith('.mockup.html')).map((f) => [f, readFileSync(join(mdir, f), 'utf8')]) : [])
+  const design = read('feature.spec.md')
+  const { errors, stories } = lintDesign({ stories: read('stories.json'), design, brief: read('brief.md'), adrs, mockups, approved: Boolean(o.approved) })
   if (errors.length) {
     for (const e of errors) console.error(`design:lint: ${e}`)
     return 1
   }
-  if (o.summary) for (const line of summary(stories)) console.log(line)
+  if (o.summary) for (const line of summary(stories, design)) console.log(line)
   console.log('design:lint: passed')
   return 0
 }

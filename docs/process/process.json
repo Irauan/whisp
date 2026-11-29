@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -34,9 +34,9 @@
         "nodes/intake.md",
         "nodes/baseline.md",
         "nodes/brief.md",
+        "nodes/feature-mockup.md",
         "nodes/feature-design.md",
         "nodes/story-design.md",
-        "nodes/prototype.md",
         "nodes/retrospective.md",
         "nodes/process-change.md"
       ]
@@ -210,6 +210,30 @@
       "token_cap": null
     },
     {
+      "id": "feature-mockup",
+      "file": "nodes/feature-mockup.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 1,
+      "lane": "design",
+      "when": "the feature adds or changes screens",
+      "inputs": [
+        "brief.md",
+        "the existing screens and components"
+      ],
+      "outputs": [
+        "mockups/<screen>.mockup.html: every screen and state of the feature, on fake data",
+        "mockups/decisions.md: each decision made while trying the screens that no screen shows"
+      ],
+      "guards": [
+        {
+          "text": "You try the screens, or the prototype, and approve",
+          "kind": "human"
+        }
+      ],
+      "token_cap": null
+    },
+    {
       "id": "feature-design",
       "file": "nodes/feature-design.md",
       "owner": "starting-session",
@@ -218,23 +242,24 @@
       "lane": "design",
       "inputs": [
         "brief.md",
+        "approved mockups and mockups/decisions.md",
         "docs/architecture.md",
         "docs/adr/"
       ],
       "outputs": [
         "stories.json: id, title, checks, areas, needs and priority of each story, for scripts",
-        "feature.spec.md: the feature, how the stories split it, shared data and interfaces, glossary, ADRs, open choices",
+        "feature.spec.md, for agents: screens and what is final, glossary from the mockup labels, hidden behavior, shared data and interfaces, ADRs",
         "proposed ADRs in docs/adr/",
         "forecast from process:estimate"
       ],
       "guards": [
         {
-          "text": "stories.json matches its schema; each brief check maps to a story; needs form no cycle; feature.spec.md has a glossary",
+          "text": "stories.json matches its schema; each brief check maps to a story; needs form no cycle; each glossary term is on an approved screen; each hidden behavior has your answer",
           "kind": "script",
           "script": "design:lint"
         },
         {
-          "text": "You approve the stories and their priorities from the summary of design:lint",
+          "text": "You approve the summary of design:lint: the stories, their priorities and the hidden behavior",
           "kind": "human"
         }
       ],
@@ -250,12 +275,13 @@
       "inputs": [
         "feature.spec.md",
         "stories.json",
+        "approved mockups",
         "brief.md",
         "docs/adr/"
       ],
       "outputs": [
         "stories/<story>.story.spec.md",
-        "stories/<story>.mockup.html, for an obvious flow"
+        "stories/<story>.mockup.html, only for a screen the feature mockups lack"
       ],
       "guards": [
         {
@@ -272,13 +298,14 @@
       "owner": "builder",
       "kind": "per-story",
       "runs": 1,
-      "when": "the spec asks for a prototype",
+      "when": "a flow of the feature mockup needs a working interaction",
       "inputs": [
-        "story spec",
-        "feature.spec.md glossary"
+        "feature mockups",
+        "brief.md"
       ],
       "outputs": [
-        "spike/<milestone> branch with working screens on fake data"
+        "spike/<milestone> branch with working screens on fake data",
+        "updated mockups and mockups/decisions.md"
       ],
       "guards": [
         {
@@ -303,7 +330,7 @@
       "lane": "design",
       "inputs": [
         "spec",
-        "visual",
+        "approved mockups",
         "feature.spec.md",
         "code",
         "docs/adr/"
@@ -320,7 +347,7 @@
           "script": "process:verdict"
         },
         {
-          "text": "You approve the visual and hot items",
+          "text": "You approve the hot items and any gap mockup",
           "kind": "human"
         }
       ],
@@ -352,8 +379,8 @@
         },
         {
           "id": "SR-6",
-          "name": "True to the breakdown",
-          "fails": "It redefines a glossary term or contract, or touches an undeclared area."
+          "name": "True to the feature design",
+          "fails": "It breaks an approved screen, answer, term or contract, or touches an undeclared area."
         },
         {
           "id": "SR-7",
@@ -441,6 +468,7 @@
       "inputs": [
         "locked tests",
         "story spec",
+        "approved mockups",
         "feature.spec.md",
         "docs/architecture.md"
       ],
@@ -768,8 +796,34 @@
     ],
     [
       "brief",
+      "feature-mockup",
+      "approved; the feature has screens"
+    ],
+    [
+      "brief",
       "feature-design",
-      "approved"
+      "approved; no screens"
+    ],
+    [
+      "feature-mockup",
+      "prototype",
+      "a flow needs a working interaction"
+    ],
+    [
+      "prototype",
+      "feature-mockup",
+      "you tried it; the mockups are updated"
+    ],
+    [
+      "feature-mockup",
+      "feature-design",
+      "you approved the screens"
+    ],
+    [
+      "feature-design",
+      "feature-mockup",
+      "a screen is missing, or the flow does not split",
+      "M"
     ],
     [
       "feature-design",
@@ -778,18 +832,8 @@
     ],
     [
       "story-design",
-      "prototype",
-      "the flow needs working out"
-    ],
-    [
-      "prototype",
       "story-review",
-      "you approved it"
-    ],
-    [
-      "story-design",
-      "story-review",
-      "mockup for an obvious flow"
+      "spec written"
     ],
     [
       "story-review",
@@ -951,6 +995,15 @@
       "same_item_cap": 2,
       "on_cap": "stopped",
       "data": "m3: 5 FAIL runs of one review over the whole set, while stories were added. m1b: 1 FAIL."
+    },
+    {
+      "id": "M",
+      "name": "mockup",
+      "verifier": "user",
+      "iteration": "one return from the feature design to the mockups",
+      "cap": 2,
+      "on_cap": "waiting",
+      "data": "New in 2.7. m1: the hand test changed screens after the build."
     },
     {
       "id": "B",
@@ -1269,7 +1322,12 @@
       "name": "design:lint",
       "state": "built",
       "file": "scripts/process/design-lint.mjs",
-      "does": "stories.json schema, coverage of the brief checks, need cycles, feature.spec.md glossary and ADR links; --summary prints the stories in build order."
+      "does": "stories.json schema, coverage, need cycles; glossary terms on the approved mockups; hidden-behavior answers; ADR links. --summary prints the stories and the hidden behavior."
+    },
+    {
+      "name": "ui:terms",
+      "state": "planned",
+      "does": "Fail when the UI code shows a label that is not on an approved mockup."
     }
   ],
   "milestones": {

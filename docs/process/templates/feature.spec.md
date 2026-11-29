@@ -2,17 +2,18 @@
 
 State: specifying
 
-The feature spec, for the user. `design:lint` checks the glossary and the ADR links. The data for scripts lives in `stories.json`.
+The feature spec, for agents. The user reads only "Hidden behavior", through `design:lint --summary`. The data for scripts lives in `stories.json`.
 
-## The feature
+## Screens
 
-What the milestone delivers, in a few paragraphs.
+| Mockup | Shows |
+|---|---|
 
-## Stories
-
-How the stories split the feature, and why in this order. Prose only: `design:lint --summary` lists them.
+Link each approved `mockups/<screen>.mockup.html`. Text outside `data-placeholder` is final. A feature without screens says why here.
 
 ## Glossary
+
+Terms come from the final text of the mockups.
 
 | Term | Means |
 |---|---|
@@ -23,7 +24,9 @@ How the stories split the feature, and why in this order. Prose only: `design:li
 
 The ADRs the stories need, with their status.
 
-## Open choices
+## Hidden behavior
 
-| Choice | Options | Recommendation | Impact | Hard to revert |
-|---|---|---|---|---|
+What no screen shows: errors, restarts, limits, missing data. The user fills "Your answer"; `design:lint --approved` checks it.
+
+| Behavior | Recommendation | Your answer |
+|---|---|---|

@@ -122,11 +122,11 @@ Steps for each milestone:
 
 - Branches made before 2.4 link `docs/decisions/`. The sync to each release branch moves those links to `docs/adr/` or `docs/records/`.
 - m2 and m3 keep their specs. `spec:lint` and `engine:next` read their "Checks" and "Areas and needs" sections.
-- m4 is still specifying. It starts the design lane at the breakdown.
+- m4 is still specifying. It starts the design lane at the feature mockup.
 
 ## Version 2.5
 
-- New milestones get `feature.spec.md` and `stories.json` at the breakdown. m4 is the first.
+- New milestones get `feature.spec.md` and `stories.json` at the feature design. m4 is the first.
 - m0 to m3 keep their `plan.md`. Records cite it by name and line. `process:milestones` reads its State line.
 - m2 and m3 keep checks, areas and needs in their specs until they get a `stories.json`.
 
@@ -134,3 +134,8 @@ Steps for each milestone:
 
 - New milestones name specs by level: `feature.spec.md` and `stories/<story>.story.spec.md`.
 - m0 to m3 keep `plan.md` and `stories/<story>.md`. The scripts read both names.
+
+## Version 2.7
+
+- m2 and m3 are past design. They keep their per-story mockups and do not go back to a feature mockup.
+- m4 starts at the feature mockup.

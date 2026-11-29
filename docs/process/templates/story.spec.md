@@ -8,7 +8,7 @@ Flows and states.
 
 ## Screens
 
-A link to `<story>.mockup.html` for each screen and state.
+A link to each approved `mockups/<screen>.mockup.html` the story builds. A new `<story>.mockup.html` only for a screen the feature lacks.
 
 ## Data
 

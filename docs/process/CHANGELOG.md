@@ -2,6 +2,16 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.7.0 (2026-11-29)
+
+- Mockups come before the feature design. A new node, feature mockup (FM-1, FM-2), mocks every screen and state in `mockups/` on fake data. A prototype, when a flow needs one, ends by updating the mockups. A feature without screens goes from the brief to the feature design.
+- The feature spec is for agents. The user approves the screens, then `design:lint --summary`: the stories and the hidden behavior. `feature.spec.md` has "Screens", "Glossary", "Hidden behavior", shared data and interfaces, and ADRs.
+- `design:lint` checks that each glossary term is in the final text of the mockups (outside `data-placeholder`), that "Screens" links existing mockups or says why there are none, and, with `--approved`, that each hidden behavior has an answer.
+- Loop M: the feature design returns to the mockups when a screen is missing or the flow does not split (cap 2).
+- Story design links the approved screens and mocks only a missing one (SD-1). A story is ready when its review passes (BL-2). SR-6 checks the approved screens and answers. PROTO-3 is removed; FD-5 now lists the hidden behavior.
+- `ui:terms` is planned: fail when the UI code shows a label that is on no approved mockup.
+- Approved by the user on 2026-11-29.
+
 ## 2.6.0 (2026-11-29)
 
 - Each design writes the spec of its level: the feature design writes `feature.spec.md` (was design.md); the story design writes `stories/<story>.story.spec.md`.

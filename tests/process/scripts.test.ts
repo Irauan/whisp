@@ -36,7 +36,7 @@ import { lintBrief } from '../../scripts/process/brief-lint.mjs'
 // @ts-expect-error
 import { lintSpecs } from '../../scripts/process/spec-lint.mjs'
 // @ts-expect-error
-import { buildOrder, lintDesign, readStories, storyId, summary } from '../../scripts/process/design-lint.mjs'
+import { buildOrder, lintDesign, mockupText, readStories, storyId, summary } from '../../scripts/process/design-lint.mjs'
 // @ts-expect-error
 import { lintValidation } from '../../scripts/process/validation-lint.mjs'
 // @ts-expect-error
@@ -316,7 +316,8 @@ describe('spec:lint', () => {
 describe('design:lint', () => {
   const st = (over: object = {}) => ({ id: 's1', title: 'One', checks: ['A1'], areas: ['src/a'], needs: [], priority: 1, ...over })
   const json = (...stories: object[]) => JSON.stringify({ stories })
-  const design = (terms = '| Chat | the chat pane |') => `# m: design\n\nState: specifying\n\n## Glossary\n\n| Term | Means |\n|---|---|\n${terms}\n`
+  const design = (terms = '| Chat | the chat pane |', screens = 'None: the feature has no screen.', hidden = '') =>
+    `# m: feature spec\n\nState: specifying\n\n## Screens\n\n${screens}\n\n## Glossary\n\n| Term | Means |\n|---|---|\n${terms}\n\n## Hidden behavior\n\n| Behavior | Recommendation | Your answer |\n|---|---|---|\n${hidden}\n`
 
   it('passes stories that map every check, with areas, priorities and no cycle', () => {
     const text = json(st(), st({ id: 's2', title: 'Two', checks: ['A2'], areas: ['src/b'], needs: ['s1', 'm1-chat/s3'], priority: 2 }))
@@ -341,6 +342,25 @@ describe('design:lint', () => {
     ])
   })
 
+  it('checks screens, glossary terms on the mockups and hidden-behavior answers', () => {
+    const two = json(st(), st({ id: 's2', checks: ['A2'] }))
+    const mockups = new Map([['chat.mockup.html', '<main><h1><b>New</b> session</h1><p data-placeholder><span>Chat pane</span></p></main>']])
+    const ok = design('| New session | starts one |', '| [chat](mockups/chat.mockup.html) | the chat |', '| On restart | reopen the last session | yes |')
+    expect(lintDesign({ stories: two, design: ok, brief: goodBrief(), mockups, approved: true }).errors).toEqual([])
+    const bad = design('| New session | starts one |\n| Chat pane | the pane |', '| [x](mockups/gone.mockup.html) | x |\n| [chat](mockups/chat.mockup.html) | the chat |', '| On restart | reopen | |')
+    expect(lintDesign({ stories: two, design: bad, brief: goodBrief(), mockups, approved: true }).errors).toEqual([
+      'feature.spec.md: mockup gone.mockup.html is not in mockups/',
+      'glossary term "Chat pane" is on no approved screen',
+      'hidden behavior "On restart" has no answer from the user'
+    ])
+    expect(lintDesign({ stories: two, design: bad, brief: goodBrief(), mockups }).errors).not.toContain('hidden behavior "On restart" has no answer from the user')
+    expect(lintDesign({ stories: two, design: '## Glossary\n\n| Term | Means |\n|---|---|\n| A | b |\n', brief: goodBrief() }).errors).toEqual([
+      'feature.spec.md: "Screens" links the mockups, or says why there are none',
+      'feature.spec.md has no "Hidden behavior" section'
+    ])
+    expect(mockupText('<style>p{}</style><button aria-label="Close">x</button><div data-placeholder><div>Lorem</div></div>A &amp; B')).toBe('x A & B Close')
+  })
+
   it('reads a story id from either spec name', () => {
     expect(storyId('docs/milestones/m4/stories/s1-a.story.spec.md')).toBe('s1-a')
     expect(storyId(['docs', 'milestones', 'm2', 'stories', 's2-b.md'].join('\\'))).toBe('s2-b')
@@ -350,6 +370,8 @@ describe('design:lint', () => {
     const stories = [st({ id: 'a', title: 'Alpha', priority: 1, needs: ['b'] }), st({ id: 'b', title: 'Beta', priority: 2 }), st({ id: 'c', title: 'Gamma', priority: 3 })]
     expect(buildOrder(stories).map((s: { id: string }) => s.id)).toEqual(['b', 'a', 'c'])
     expect(summary(stories)[1]).toBe(' 2. Alpha (a, priority 1, after b)')
+    const hidden = design(undefined, undefined, '| On restart | reopen it | |\n| At the limit | warn | block |')
+    expect(summary(stories, hidden).slice(3)).toEqual(['', 'Hidden behavior:', '- On restart: reopen it (recommended)', '- At the limit: block'])
   })
 })
 

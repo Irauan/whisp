@@ -7,7 +7,7 @@
 //   ("Like This") is a term of the feature.spec.md glossary (SD-2). Check coverage is design:lint's job.
 // - Without it (milestones specified before 2.4): every brief check is in a spec's "Checks"
 //   section, and every spec lists the areas it touches.
-// - Every mockup that a spec names exists.
+// - Every mockup that a spec names exists, in stories/ or in the feature mockups/.
 // - No spec uses a renamed term (SD-2).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -76,7 +76,7 @@ export function main(argv) {
   const opt = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '')
   const errors = [
     ...lintBrief(brief, readFileSync(join(root, 'docs/process/templates/brief.md'), 'utf8')).errors.map((e) => `brief.md: ${e}`),
-    ...lintSpecs({ brief, specs, template: readFileSync(join(root, 'docs/process/templates/story.spec.md'), 'utf8'), mockups: new Set(files.filter((f) => f.endsWith('.mockup.html'))), renamed, stories: opt('stories.json'), design: opt('feature.spec.md') })
+    ...lintSpecs({ brief, specs, template: readFileSync(join(root, 'docs/process/templates/story.spec.md'), 'utf8'), mockups: new Set([...files, ...(existsSync(join(dir, 'mockups')) ? readdirSync(join(dir, 'mockups')) : [])].filter((f) => f.endsWith('.mockup.html'))), renamed, stories: opt('stories.json'), design: opt('feature.spec.md') })
   ]
   if (errors.length) {
     for (const e of errors) console.error(`spec:lint: ${e}`)

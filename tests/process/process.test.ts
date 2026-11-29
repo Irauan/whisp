@@ -166,11 +166,11 @@ describe('process:ledger', () => {
 describe('process:estimate', () => {
   it('forecasts from node runs and one rework per story by default', () => {
     const r = estimate(loadProcess(ROOT), { stories: 4 })
-    // 5 runs per story (story design, story review, tests, build, review), 2 linear runs (feature design,
-    // validation), rework 1 FAIL per story at 2 runs each, and 1 run each for loops A and E.
+    // 5 runs per story (story design, story review, tests, build, review), 3 linear runs (feature mockup,
+    // feature design, validation), rework 1 FAIL per story at 2 runs each, and 1 run each for loops A and E.
     expect(r.storyRuns).toBe(20)
-    expect(r.linear).toBe(2)
+    expect(r.linear).toBe(3)
     expect(r.loops).toEqual({ A: 1, C: 8, E: 1 })
-    expect(r.total).toBe(32)
+    expect(r.total).toBe(33)
   })
 })

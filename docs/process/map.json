@@ -14,19 +14,19 @@
       100
     ],
     "feature-design": [
-      470,
+      700,
       100
     ],
     "story-design": [
-      640,
+      890,
       100
     ],
     "prototype": [
-      810,
-      52
+      600,
+      56
     ],
     "story-review": [
-      980,
+      1080,
       100
     ],
     "backlog": [
@@ -84,6 +84,10 @@
     "process-change": [
       1080,
       512
+    ],
+    "feature-mockup": [
+      460,
+      100
     ]
   },
   "star": {
@@ -103,7 +107,10 @@
     "milestone-sync>merge": -55,
     "story-design>story-review": 36,
     "story-review>story-design": -34,
-    "story-review>feature-design": -60
+    "story-review>feature-design": -60,
+    "brief>feature-design": 78,
+    "feature-design>feature-mockup": -22,
+    "feature-mockup>feature-design": 0
   },
   "lanes": {
     "milestone": {
@@ -112,7 +119,7 @@
     },
     "design": {
       "title": "Design",
-      "sub": "Feature design once; each story designed and reviewed"
+      "sub": "Mockups, feature design, then each story"
     },
     "engine": {
       "title": "Story engine",
@@ -139,7 +146,7 @@
     "feature-design": {
       "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: splits the brief into stories; settles the glossary and shared contracts; never an architecture change (ADR)."
+        "Reviewed 2026-11-29: cuts stories along the approved screens. The spec is for agents; you read only the summary: stories and hidden behavior."
       ]
     },
     "story-design": {
@@ -149,9 +156,9 @@
       ]
     },
     "prototype": {
-      "status": "open",
-      "open": [
-        "The prototype branch never merges: proposed."
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: only when a feature flow needs a working interaction; it ends by updating the mockups. The branch never merges."
       ]
     },
     "story-review": {
@@ -198,6 +205,12 @@
       "notes": [
         "Token cap values wait for a probe."
       ]
+    },
+    "feature-mockup": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: you decide on screens; the mockups are the approved record. The glossary comes from their final text."
+      ]
     }
   },
   "decided": [
@@ -205,7 +218,7 @@
     "Development only sees stories, from a prioritized backlog.",
     "Each milestone has its branch; its stories merge there; you merge it into main.",
     "Up to engine.slots stories build at once (6).",
-    "Mockup when the flow is obvious; prototype when it needs working out.",
+    "Static mockups by default; a prototype only when a flow needs a working interaction.",
     "No hand test at release; you try the prototype before development.",
     "Token budget covers stage instructions only; no cap on outputs.",
     "Loop caps: rework 3, design review 2, full suite 2, same finding 2.",
@@ -214,7 +227,8 @@
     "New and changed scenarios per story; the full suite once, locally, before the release PR.",
     "The ledger lives in the release branch. A spike branch never merges.",
     "Design is a lane: feature design once, then design and review each story.",
-    "Architecture changes are ADRs (docs/adr/); process and tooling decisions are records (docs/records/)."
+    "Architecture changes are ADRs (docs/adr/); process and tooling decisions are records (docs/records/).",
+    "Mockups come before the feature design; you approve screens, then the story summary and the hidden behavior."
   ],
   "open": [
     "Decision 0018: a GitHub account for the agents.",

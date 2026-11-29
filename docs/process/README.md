@@ -33,7 +33,7 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 | Reviewer | this file, `escalation.md`, `nodes/review.md` |
 | Story reviewer | this file, `escalation.md`, `nodes/story-review.md` |
 | Validator | this file, `escalation.md`, `nodes/validation.md` |
-| Starting session | this file, `escalation.md`, intake to story design, retrospective, process change |
+| Starting session | this file, `escalation.md`, intake to story design (feature mockup included), retrospective, process change |
 | Engine | a script: no read set (`engine:run`) |
 
 ## Rules
