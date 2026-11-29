@@ -1,6 +1,6 @@
 # Projects, features and stories
 
-A project has goals in `docs/project/brief.md`. A feature serves one goal and ships usable on its own. Development sees only stories.
+A project has goals (`docs/project/brief.md`). A feature serves one and ships usable on its own.
 
 | State | What happens | Limit |
 |---|---|---|
@@ -19,4 +19,4 @@ Limits live in `features.limits` in `process.json`; null means none. `engine.slo
 - MS-3: Each story works on `feature/<id>-<story>`, or `bugfix/<id>-<story>`. It merges into `release/<id>`.
 - MS-4: When every story is done, the feature enters `releasing`: regression, release check, acceptance.
 - MS-5: One feature owns the writes of each domain in `owns`. Other features only read it.
-- MS-6: Keep a feature small: the skeleton first. Each open branch costs a sync after every release.
+- MS-6: Keep features small: skeleton first. Open branches cost syncs.

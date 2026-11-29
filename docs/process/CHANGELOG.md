@@ -2,6 +2,11 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.9.1 (2026-11-29)
+
+- A feature found while prototyping gets a full feature brief, written from what the prototype settled. When `brief:lint` fails, the feature goes to the brief node with the prototype as input; the brief completes only the gaps. Its screens are already prototype snapshots, so it goes from the brief to the feature design. The parent feature does not wait for it.
+- Approved by the user on 2026-11-29.
+
 ## 2.9.0 (2026-11-29)
 
 - Projects, features and stories replace milestones. A project has goals in `docs/project/brief.md`. A feature serves one goal, ships on its own and lives in `docs/features/<id>/` with `feature.json` (id, title, goal, state, owns). `milestones.md` is now `features.md`; `process:features` replaces `process:milestones`.

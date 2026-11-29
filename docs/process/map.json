@@ -114,7 +114,8 @@
     "feature-design>prototype": 40,
     "prototype>feature-design": 0,
     "brief>prototype": 0,
-    "brief>feature-mockup": 0
+    "brief>feature-mockup": 0,
+    "prototype>brief": 30
   },
   "lanes": {
     "project": {

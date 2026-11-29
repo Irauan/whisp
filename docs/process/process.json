@@ -1,5 +1,5 @@
 {
-  "version": "2.9.0",
+  "version": "2.9.1",
   "status": "active from the merge of this version to main. Each open feature then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -188,7 +188,8 @@
       "inputs": [
         "intake output",
         "docs/project/brief.md",
-        "docs/user-preferences.md"
+        "docs/user-preferences.md",
+        "the prototype, for a feature found there"
       ],
       "outputs": [
         "docs/project/brief.md, updated",
@@ -203,7 +204,7 @@
           "script": "brief:lint"
         },
         {
-          "text": "Feature brief: a project goal, check ids, a draft feature for each deferred item",
+          "text": "Feature brief: a goal, check ids, a draft for each deferred item",
           "kind": "script",
           "script": "brief:lint"
         },
@@ -324,7 +325,7 @@
         "tests/scenarios/<feature>/, by the test author: each path you validated, as steps and an expected result",
         "mockups/<screen>-<state>.snapshot.html: each state a scenario reaches, as reduced HTML",
         "mockups/decisions.md: each decision no screen shows",
-        "a brief and feature.json for each feature found"
+        "a full brief and feature.json for each feature found"
       ],
       "guards": [
         {
@@ -338,12 +339,7 @@
           "script": "merge:guard"
         },
         {
-          "text": "Each new feature brief passes",
-          "kind": "script",
-          "script": "brief:lint"
-        },
-        {
-          "text": "You try it and approve, with any new feature briefs",
+          "text": "You try it and approve",
           "kind": "human"
         }
       ],
@@ -853,7 +849,7 @@
     [
       "brief",
       "feature-design",
-      "approved; no screens"
+      "approved; no screens, or its screens are prototype snapshots"
     ],
     [
       "feature-mockup",
@@ -864,6 +860,11 @@
       "prototype",
       "feature-design",
       "you approved the prototype"
+    ],
+    [
+      "prototype",
+      "brief",
+      "a found feature's brief fails brief:lint"
     ],
     [
       "feature-design",
