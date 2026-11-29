@@ -8,7 +8,7 @@
 // files from git objects at the head, so it does not read the working tree. The rule is for
 // text files.
 //
-// Pull request check (`--base <ref>`). When the base is a milestone branch, the PR is a story
+// Pull request check (`--base <ref>`). When the base is a release branch, the PR is a story
 // PR and the check walks its commits. When the base is another branch (`main`), the PR is a
 // milestone PR with squashed stories: the check then runs only the hash check and the known
 // violations rule against the fork point.
@@ -258,12 +258,12 @@ function checkHashes(git, head, problems) {
 }
 
 /**
- * A story PR targets a milestone branch. Its commits are the ones of the story, so the check
+ * A story PR targets a release branch (or a milestone branch from before process 2.1). Its commits are the ones of the story, so the check
  * walks them. A milestone PR targets `main` and holds squashed stories: each commit has the
  * tests and the code of one story, so a walk would count each new entry as a change after code.
  */
 export const isStoryBase = (base) =>
-  /^milestone\//.test(base.replace(/^refs\/(remotes\/origin|heads)\//, '').replace(/^origin\//, ''))
+  /^(release|milestone)\//.test(base.replace(/^refs\/(remotes\/origin|heads)\//, '').replace(/^origin\//, ''))
 
 function checkKnownGrowth(git, from, head, problems, where) {
   const before = git.known(from)

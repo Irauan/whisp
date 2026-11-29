@@ -1,6 +1,6 @@
 // tests:red runs the new acceptance tests of a story and confirms that each one fails (TEST-3).
 //
-//   tests:red --base origin/milestone/<id> [--report <playwright.json>] [--root <folder>]
+//   tests:red --base origin/release/<id> [--report <playwright.json>] [--root <folder>]
 //
 // It finds the spec files the branch adds against the base, runs them with Playwright's JSON
 // reporter, and fails when a test passes. Whether each failure has the expected reason stays a

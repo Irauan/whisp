@@ -12,7 +12,7 @@ Aether is a desktop workspace for agent sessions. It uses Electron, React and Ty
 ## Environment
 
 - Windows 11. Node 24.15 or later.
-- Before each commit, run `npm run process:prepush`. Before you push a story branch, add `-- --base origin/milestone/<id>`.
+- Before each commit, run `npm run process:prepush`. Before you push a story branch, add `-- --base origin/release/<id>`.
 - Before you check out a branch, run `npm run worktree:check -- <branch>`.
 - Never write into the real Aether data folder (`%APPDATA%\aether`). Use a fake profile for probes.
 
@@ -21,6 +21,7 @@ Aether is a desktop workspace for agent sessions. It uses Electron, React and Ty
 - Wait for each signing or SSH approval. A story without approval waits; independent stories continue.
 - Never bypass signing. Never use `--no-gpg-sign`. Never change git config.
 - Use auto mode. Never use bypass mode.
+- Name branches `feature/`, `bugfix/`, `hotfix/`, `chore/`, `spike/` or `release/` (`docs/process/process.json`, `branches`).
 - Never merge a PR unless your node says so. Only the user merges to `main`.
 
 ## Public repository

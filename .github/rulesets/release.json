@@ -1,11 +1,12 @@
 {
-  "name": "milestone protection",
+  "name": "release protection",
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [],
   "conditions": {
     "ref_name": {
       "include": [
+        "refs/heads/release/**",
         "refs/heads/milestone/**"
       ],
       "exclude": []

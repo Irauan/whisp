@@ -1,6 +1,6 @@
 // process:prepush runs the local gates in one command, cheapest first, and stops at the first failure.
 //
-//   process:prepush [--base origin/milestone/<id>] [--print]
+//   process:prepush [--base origin/release/<id>] [--print]
 //
 // It is the cheap inner loop before a PR (BUILD-3): a failure here costs no reviewer run.
 import { repoRoot } from './lib.mjs'
@@ -34,7 +34,7 @@ export function main(argv, runner = run) {
       return 1
     }
   }
-  console.log(`prepush: passed${base ? '' : ' (no lock check: pass --base origin/milestone/<id>)'}`)
+  console.log(`prepush: passed${base ? '' : ' (no lock check: pass --base origin/release/<id>)'}`)
   return 0
 }
 

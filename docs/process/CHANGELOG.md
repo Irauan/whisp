@@ -2,6 +2,12 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.2.0, 2026-11-29
+
+- Conventional branch names (user, 2026-11-29, option A): `release/<milestone>` collects stories; `feature/<milestone>-<story>` and `bugfix/<milestone>-<story>` for stories; `hotfix/`, `chore/`, and `spike/<milestone>` for prototypes. `process.json` lists them under `branches`.
+- merge:guard needs base `release/<id>` and a `feature/` or `bugfix/` head, and refuses `spike/`.
+- The ruleset `milestone.json` becomes `release.json`. It protects `release/**`, and `milestone/**` until the open milestones migrate. CI runs on pushes to both. The lock check treats both as story bases.
+
 ## 2.1.0, 2026-11-29
 
 - A milestone is a feature: you specify its stories together and accept it in one release. Development sees only stories. User, 2026-11-29.

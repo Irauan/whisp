@@ -12,6 +12,8 @@ import { findVerdict, makeVerdict } from '../../scripts/process/verdict.mjs'
 // @ts-expect-error
 import { main as mergeGuard, refusals } from '../../scripts/process/merge-guard.mjs'
 // @ts-expect-error
+import { isStoryBase } from '../../scripts/check-lock.mjs'
+// @ts-expect-error
 import { main as prepush, steps } from '../../scripts/process/prepush.mjs'
 // @ts-expect-error
 import { holder, parseWorktrees } from '../../scripts/process/worktree.mjs'
@@ -86,7 +88,7 @@ describe('process:verdict', () => {
 })
 
 describe('merge:guard', () => {
-  const pr = { number: 7, state: 'OPEN', isDraft: false, baseRefName: 'milestone/m9', headRefOid: SHA, statusCheckRollup: [{ name: 'unit', conclusion: 'SUCCESS' }] }
+  const pr = { number: 7, state: 'OPEN', isDraft: false, baseRefName: 'release/m9', headRefName: 'feature/m9-s1', headRefOid: SHA, statusCheckRollup: [{ name: 'unit', conclusion: 'SUCCESS' }] }
   const pass = { verdict: 'PASS', sha: SHA }
 
   it('allows a green PR with a PASS verdict', () => {
@@ -94,9 +96,14 @@ describe('merge:guard', () => {
   })
 
   it('refuses a wrong base, a draft, a red check, and a missing or failing verdict', () => {
-    expect(refusals({ ...pr, baseRefName: 'main' }, 'm9', pass)).toEqual(['base is main, not milestone/m9'])
+    expect(refusals({ ...pr, baseRefName: 'main' }, 'm9', pass)).toEqual(['base is main, not release/m9'])
     expect(refusals({ ...pr, isDraft: true }, 'm9', pass)).toEqual(['the PR is a draft'])
-    expect(refusals({ ...pr, headRefName: 'proto/m9' }, 'm9', pass)).toEqual(['a prototype branch never merges (PROTO-2)'])
+    expect(refusals({ ...pr, headRefName: 'spike/m9' }, 'm9', pass)).toEqual(['a spike branch never merges (PROTO-2)'])
+    expect(refusals({ ...pr, headRefName: 'story/m9-s1' }, 'm9', pass)).toEqual(['head story/m9-s1 is not a feature/ or bugfix/ branch'])
+    expect(refusals({ ...pr, headRefName: 'bugfix/m9-s2' }, 'm9', pass)).toEqual([])
+    expect(isStoryBase('origin/release/m9')).toBe(true)
+    expect(isStoryBase('origin/milestone/m2')).toBe(true)
+    expect(isStoryBase('origin/main')).toBe(false)
     expect(refusals({ ...pr, statusCheckRollup: [{ name: 'lock', conclusion: 'FAILURE' }] }, 'm9', pass)).toEqual(['check lock is FAILURE'])
     expect(refusals({ ...pr, statusCheckRollup: [{ name: 'unit', conclusion: '' , state: '' }] }, 'm9', pass)).toEqual(['check unit is pending'])
     expect(refusals(pr, 'm9', null)).toEqual([`no review verdict for head ${SHA.slice(0, 12)}`])
@@ -123,7 +130,7 @@ describe('merge:guard', () => {
 describe('process:prepush', () => {
   it('adds the lock check only with a base', () => {
     expect(steps(null).some(([, a]: [string, string[]]) => a.includes('lock'))).toBe(false)
-    expect(steps('origin/milestone/m9').at(-1)[1]).toContain('origin/milestone/m9')
+    expect(steps('origin/release/m9').at(-1)[1]).toContain('origin/release/m9')
   })
 
   it('stops at the first failing step', () => {

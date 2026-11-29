@@ -3,7 +3,7 @@
 //
 //   decisions:collect --milestone <id> [--from <prs.json>] [--ignore 12,13] [--root <folder>]
 //
-// Without --from, it asks gh for the merged PRs to milestone/<id>. A merged PR without the
+// Without --from, it asks gh for the merged PRs to release/<id>. A merged PR without the
 // section fails the run (exit 2), unless --ignore names it. "None" is a valid section.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -45,7 +45,7 @@ export function main(argv, runGh = gh) {
   let prs
   if (typeof o.from === 'string') prs = JSON.parse(readFileSync(o.from, 'utf8'))
   else {
-    const r = runGh(['pr', 'list', '--base', `milestone/${o.milestone}`, '--state', 'merged', '--limit', '200', '--json', 'number,title,body'], root)
+    const r = runGh(['pr', 'list', '--base', `release/${o.milestone}`, '--state', 'merged', '--limit', '200', '--json', 'number,title,body'], root)
     if (r.status !== 0) {
       console.error(`decisions:collect: gh failed: ${r.stderr.trim()}`)
       return 1

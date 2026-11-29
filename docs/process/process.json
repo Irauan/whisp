@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -255,7 +255,7 @@
         "story spec"
       ],
       "outputs": [
-        "proto/<milestone> branch with working screens on fake data"
+        "spike/<milestone> branch with working screens on fake data"
       ],
       "guards": [
         {
@@ -440,12 +440,12 @@
         "green CI"
       ],
       "outputs": [
-        "squash commit on milestone/<id>",
+        "squash commit on release/<id>",
         "the story marked done in the backlog"
       ],
       "guards": [
         {
-          "text": "PASS verdict for the head SHA, CI green, base is milestone/<id>, squash",
+          "text": "PASS verdict for the head, CI green, base release/<id>, squash",
           "kind": "script",
           "script": "merge:guard"
         }
@@ -459,14 +459,14 @@
       "kind": "auto",
       "runs": 0,
       "inputs": [
-        "milestone branch head"
+        "release branch head"
       ],
       "outputs": [
         "a backlog story for each regression"
       ],
       "guards": [
         {
-          "text": "The full suite passes on the milestone branch",
+          "text": "The full suite passes on the release branch",
           "kind": "script",
           "script": "process:regression"
         }
@@ -480,7 +480,7 @@
       "kind": "linear",
       "runs": 1,
       "inputs": [
-        "milestone branch head, all its stories done",
+        "release branch head, all its stories done",
         "brief",
         "specs"
       ],
@@ -517,7 +517,7 @@
         "acceptance packet"
       ],
       "outputs": [
-        "accept and merge to main, or reject",
+        "accept and merge release/<id> to main, or reject",
         "rejections and accepted deviations as backlog items"
       ],
       "guards": [
@@ -567,8 +567,8 @@
         "defect on main"
       ],
       "outputs": [
-        "fix PR to main",
-        "sync to each open milestone branch"
+        "hotfix/<name> PR to main",
+        "sync to each open release branch"
       ],
       "guards": [
         {
@@ -616,7 +616,7 @@
       "kind": "lane",
       "runs": 0,
       "inputs": [
-        "a merge to main while milestone branches are open"
+        "a merge to main while release branches are open"
       ],
       "outputs": [
         "one sync commit on a branch from the target"
@@ -1071,7 +1071,7 @@
       "name": "process:regression",
       "state": "built",
       "file": "scripts/process/regression.mjs",
-      "does": "Run the full acceptance suite on a milestone branch; add a backlog story on failure."
+      "does": "Run the full acceptance suite on a release branch; add a backlog story on failure."
     },
     {
       "name": "process:map",
@@ -1197,11 +1197,20 @@
       "releasing": null
     },
     "file": "milestones.md",
-    "branch": "milestone/<id>"
+    "branch": "release/<id>"
   },
   "engine": {
     "slots": 6,
     "priority": "a lower number goes first",
     "file": "nodes/backlog.md"
+  },
+  "branches": {
+    "main": "released code; only the user merges",
+    "release/<milestone>": "collects the stories of a milestone until its release; protected; squash only",
+    "feature/<milestone>-<story>": "one story",
+    "bugfix/<milestone>-<story>": "a regression or defect story",
+    "hotfix/<name>": "a fix on main",
+    "chore/<name>": "process and tooling changes",
+    "spike/<milestone>": "prototypes; never merges"
   }
 }

@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+      - 'release/**'
+      # Open milestone branches from before process 2.1. Remove after their migration.
       - 'milestone/**'
   # A manual run runs every job. The acceptance job checks no evidence on a manual run.
   workflow_dispatch:
@@ -115,7 +117,7 @@ jobs:
   # Decision 0017: CI does not run the acceptance tests. One local run writes evidence
   # (scripts/acceptance-evidence.mjs), and this job checks it. The job keeps its name, because
   # the rulesets require it.
-  # - A PR to a milestone branch needs the evidence of its story scope (scripts/acceptance-scope.mjs).
+  # - A PR to a release branch needs the evidence of its story scope (scripts/acceptance-scope.mjs).
   # - A PR to main needs the evidence of the full suite, signed by a key in .github/allowed_signers.
   # - A push and a manual run check nothing: the PR checked the same code before the merge.
   # The job checks out the head of the PR, not the merge commit, because the evidence is for the head.

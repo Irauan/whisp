@@ -102,7 +102,7 @@ Every milestone open at the merge of 2.0 migrates to it. Order: merge 2.0 to `ma
 
 Steps for each milestone:
 
-1. Sync `main` into the milestone branch (`milestone-sync`). This brings `docs/process/`, the scripts and the role files.
+1. Create `release/<id>` from the head of `milestone/<id>`, then sync `main` into it (`milestone-sync`). Point open story PRs at it. Delete `milestone/<id>` after the last PR moves.
 2. Add the first line `State: <state>` to `plan.md`.
 3. Add the brief sections "Carried over" and "Tool probes". Take the backlog items the milestone handles. A section with nothing to say states that the milestone started before 2.0.
 4. Remove "Budget". Old run caps no longer stop work; the loop caps do. A milestone not yet past its design review gets the forecast there.

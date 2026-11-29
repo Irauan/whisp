@@ -3,8 +3,8 @@
 //
 //   process:milestones [--no-remote] [--root <folder>]
 //
-// It reads plan.md from the working tree, from origin/main and from each origin/milestone/<id>.
-// A milestone branch wins for its own milestone. Exit 0 within the limits, 2 over a limit.
+// It reads plan.md from the working tree, from origin/main and from each origin/release/<id>.
+// A release branch wins for its own milestone. Exit 0 within the limits, 2 over a limit.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadProcess, repoRoot } from './lib.mjs'
@@ -15,7 +15,7 @@ export const stateOf = (text) => /^State:\s*([a-z]+)/m.exec(text)?.[1] ?? null
 /** Count states and compare with the limits. plans: [{ id, text, from }]. */
 // Which source wins for a milestone: `done` anywhere wins, because a merged milestone's branch can
 // stay behind. Otherwise its own milestone branch, then the working tree, then origin/main.
-const rank = (p) => (stateOf(p.text) === 'done' ? 4 : p.from.startsWith('origin/milestone/') ? 3 : p.from === 'working tree' ? 2 : 1)
+const rank = (p) => (stateOf(p.text) === 'done' ? 4 : /^origin\/(release|milestone)\//.test(p.from) ? 3 : p.from === 'working tree' ? 2 : 1)
 
 export function evaluate(plans, milestones) {
   const byId = new Map()
@@ -49,7 +49,7 @@ export function collect(root, remote = true) {
   const plans = []
   if (remote) {
     plans.push(...plansFromRef(root, 'origin/main'))
-    const refs = git(['for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/milestone/'], root).stdout.split(/\r?\n/).filter(Boolean)
+    const refs = git(['for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/release/', 'refs/remotes/origin/milestone/'], root).stdout.split(/\r?\n/).filter(Boolean)
     for (const ref of refs) plans.push(...plansFromRef(root, ref, ref.split('/').pop()))
   }
   const dir = join(root, 'docs/milestones')

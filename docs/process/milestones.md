@@ -13,8 +13,8 @@ A milestone is a feature. You specify its stories together and accept it in one 
 The limits live in `milestones.limits` in `process.json`. A null limit means none. The engine slots (`engine.slots`) limit the stories, across all milestones.
 
 - MS-1: The state of a milestone is the line `State: <state>` under the title of its `plan.md`. `process:milestones` reads it.
-- MS-2: A milestone branch `milestone/<id>` starts from `main` when its first story starts.
-- MS-3: Each story of the milestone merges into that branch.
+- MS-2: A release branch `release/<id>` starts from `main` when the first story of the milestone starts.
+- MS-3: Each story works on `feature/<id>-<story>`, or `bugfix/<id>-<story>` for a regression or a defect. It merges into `release/<id>`.
 - MS-4: When every story is done, the milestone enters `releasing`: regression, release check, acceptance.
-- MS-5: After a merge to `main`, each open milestone branch syncs from `main` (`milestone-sync`).
+- MS-5: After a merge to `main`, each open release branch syncs from `main` (`milestone-sync`).
 - MS-6: Keep a milestone small. Each open branch costs a sync after every release.

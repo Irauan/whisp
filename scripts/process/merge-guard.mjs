@@ -2,7 +2,7 @@
 //
 //   merge:guard --pr <n> --milestone <id> [--dry-run] [--root <folder>]
 //
-// It refuses when the base is not milestone/<id>, the PR is a draft, a check is not green, or no
+// It refuses when the base is not release/<id>, the head is not a feature/ or bugfix/ branch, the PR is a draft, a check is not green, or no
 // PASS verdict (process:verdict) exists for the head commit. A timer never calls it.
 import { repoRoot } from './lib.mjs'
 import { gh, isMain, options } from './md.mjs'
@@ -13,8 +13,9 @@ const GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED'])
 /** The reasons to refuse a merge. Empty when the merge may go ahead. */
 export function refusals(pr, milestone, verdict) {
   const out = []
-  if (pr.baseRefName !== `milestone/${milestone}`) out.push(`base is ${pr.baseRefName}, not milestone/${milestone}`)
-  if (String(pr.headRefName ?? '').startsWith('proto/')) out.push('a prototype branch never merges (PROTO-2)')
+  if (pr.baseRefName !== `release/${milestone}`) out.push(`base is ${pr.baseRefName}, not release/${milestone}`)
+  if (String(pr.headRefName ?? '').startsWith('spike/')) out.push('a spike branch never merges (PROTO-2)')
+  else if (pr.headRefName && !/^(feature|bugfix)\//.test(pr.headRefName)) out.push(`head ${pr.headRefName} is not a feature/ or bugfix/ branch`)
   if (pr.isDraft) out.push('the PR is a draft')
   if (pr.state && pr.state !== 'OPEN') out.push(`the PR is ${pr.state}`)
   const checks = pr.statusCheckRollup ?? []
@@ -56,7 +57,7 @@ export function main(argv, runGh = gh) {
     console.error(`merge:guard: gh pr merge failed: ${merge.stderr.trim()}`)
     return 1
   }
-  console.log(`merge:guard: PR #${pr.number} squashed into milestone/${o.milestone}`)
+  console.log(`merge:guard: PR #${pr.number} squashed into release/${o.milestone}`)
   return 0
 }
 
