@@ -6,7 +6,7 @@ Aether is a desktop workspace for agent sessions. It uses Electron, React and Ty
 
 - Read [docs/process/README.md](docs/process/README.md) first. It binds every session and names what your role reads.
 - Read [docs/architecture.md](docs/architecture.md) before you change code.
-- Never change an approved decision in [docs/decisions/](docs/decisions/) alone.
+- Never change an approved decision in [docs/adr/](docs/adr/) (architecture) or [docs/records/](docs/records/) (process and tooling) alone.
 - State lives in files. Do not rely on the conversation of another session.
 
 ## Environment

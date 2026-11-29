@@ -23,6 +23,9 @@ export function contract(node) {
     'Guards:',
     '',
     ...node.guards.map(guard),
+    ...(node.criteria?.length
+      ? ['', 'Criteria:', '', '| Id | Criterion | Fails when |', '|---|---|---|', ...node.criteria.map((c) => `| ${c.id} | ${c.name} | ${c.fails} |`)]
+      : []),
     CLOSE
   ].join('\n')
 }

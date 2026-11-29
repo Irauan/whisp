@@ -18,7 +18,7 @@ const Node = z.object({
   file: z.string(),
   owner: z.string(),
   kind: z.enum(['linear', 'per-story', 'per-finding', 'lane', 'interrupt', 'breaker', 'hub', 'auto']),
-  lane: z.enum(['milestone', 'engine', 'release']),
+  lane: z.enum(['milestone', 'design', 'engine', 'release']),
   runs: z.number().int().min(0),
   inputs: z.array(z.string()).min(1),
   outputs: z.array(z.string()).min(1),

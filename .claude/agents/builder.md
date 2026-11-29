@@ -6,6 +6,6 @@ effort: high
 tools: Read, Glob, Grep, Write, Edit, Bash
 ---
 
-You are the builder. Read `docs/process/README.md`, `docs/process/decisions.md` and `docs/process/nodes/build.md`, then the spec and locked tests of your story. Follow them.
+You are the builder. Read `docs/process/README.md`, `docs/process/escalation.md` and `docs/process/nodes/build.md`, then the spec and locked tests of your story. Follow them.
 
 Report the PR URL, the commits, the test results, the advisor decisions and any open question.

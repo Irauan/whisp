@@ -3,6 +3,7 @@
 Date: 2026-11-28
 Decided by: the user, in a coordinator session about the speed of stories. The advisor (Fable) reviewed the design.
 Status: accepted
+Kind: process
 
 ## Context
 

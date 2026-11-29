@@ -21,4 +21,4 @@ Guards:
 - BRIEF-3: Each turn, recompute the open points. Raise all points that do not depend on another open point.
 - BRIEF-4: Raise points that affect each other as one point.
 - BRIEF-5: Judge the user's reasoning. Challenge it and complete it.
-- BRIEF-6: A change after approval needs a new approval. A new story reruns the forecast at the design review.
+- BRIEF-6: A change after approval needs a new approval. A new story reruns the forecast at the breakdown.

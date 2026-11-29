@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readBacklog } from './backlog.mjs'
-import { checkDecisions } from './decisions-check.mjs'
+import { checkDecisions, readRecords } from './decisions-check.mjs'
 import { loopStatus, readLedger } from './ledger.mjs'
 import { loadProcess, repoRoot } from './lib.mjs'
 import { git, isMain, options } from './md.mjs'
@@ -16,10 +16,7 @@ import { collect, evaluate } from './milestones.mjs'
 
 /** Open decisions: records whose Status starts with "open". */
 export function openDecisions(root) {
-  const dir = join(root, 'docs/decisions')
-  if (!existsSync(dir)) return []
-  const files = readdirSync(dir).filter((f) => f.endsWith('.md')).map((name) => ({ name, text: readFileSync(join(dir, name), 'utf8') }))
-  return checkDecisions(files).warnings.filter((w) => w.endsWith('open, the user decides')).map((w) => w.split(':')[0])
+  return checkDecisions(readRecords(root)).warnings.filter((w) => w.endsWith('open, the user decides')).map((w) => w.split(':')[0])
 }
 
 /** Loops that reached a cap in any milestone ledger, with no resume after. */

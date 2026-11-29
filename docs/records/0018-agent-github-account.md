@@ -2,6 +2,7 @@
 
 Date: 2026-11-29
 Status: open. The user decides.
+Kind: process
 
 ## Context
 

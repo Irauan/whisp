@@ -94,7 +94,7 @@ The test author lists each one in the story PR, with the trailer `Locked-Test-Ch
 - `src/features/sessions/agent-start.ts` (new, moved code), `start-agent/` (new), `send-message/send-message.handler.ts`, `processes.store.ts`, `stop/`, `delete/`, `retire-idle/`
 - `src/app/contracts.ts`, `src/app/main/composition.ts`
 - `src/renderer/src/App.tsx` or the navigation (S11 also changes `App.tsx`)
-- `docs/decisions/0015-agent-start-on-open.md` (new), `docs/architecture.md`
+- `docs/adr/0015-agent-start-on-open.md` (new), `docs/architecture.md`
 - `tests/acceptance/m2-slash-menu/s2/` (new)
 - S3 builds on `agent-start.ts` and the start record. S3 starts after S2 merges.
 

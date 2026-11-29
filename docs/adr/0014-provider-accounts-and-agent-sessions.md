@@ -3,6 +3,7 @@
 Date: 2026-11-27
 Decided by: the user, during story S4 of milestone m1-chat. The builder of S4 wrote the record. The section "Readings in story S4" lists the points that the user did not decide.
 Status: accepted
+Kind: architecture
 
 ## Context
 

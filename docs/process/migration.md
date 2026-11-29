@@ -12,7 +12,7 @@ Each rule of the old process, and where it lives now. "Changed" and "dropped" ro
 | Step 1 brief, sections | node `brief`, `templates/brief.md` | Changed: adds "carried over", "tool probes", "forecast"; budget becomes forecast |
 | Step 2 design, specs, mockups | node `design`, `templates/spec.md` | Kept |
 | Design review steps 1 to 6 | node `design-review` | Kept |
-| After the design review | DR-4, `decisions.md` | Kept |
+| After the design review | DR-4, `escalation.md` | Kept |
 | Step 3 tests | node `tests` | Kept |
 | Step 4 build, evidence | node `build` | Kept |
 | Step 5 review | node `review` | Changed: finding ids (REV-3), repeat finding becomes a rule (REV-7) |
@@ -28,10 +28,10 @@ Each rule of the old process, and where it lives now. "Changed" and "dropped" ro
 | Before step 3, list what you cannot answer | INT-1, BRIEF-1 | Changed: moves to intake |
 | Roles, fresh context, files only | README | Kept |
 | Every writer in its own worktree (user, 2026-11-28) | MERGE-5, `worktree:check` | Kept |
-| Decisions table, hard to revert | `decisions.md` | Kept |
-| Advisor rules, advisor first, stop without it | DEC-2 to DEC-5 | Changed: "no story without the advisor" becomes a probe in intake (INT-4) |
-| Escalation, questions to the user | DEC-4, DEC-6, DEC-7 | Kept |
-| Answers recorded in `user-preferences.md` | DEC-8, BUD-13 | Changed: answers move to `user-answers.jsonl`; preferences keep 15 patterns |
+| Decisions table, hard to revert | `escalation.md` | Kept |
+| Advisor rules, advisor first, stop without it | ESC-2 to ESC-5 | Changed: "no story without the advisor" becomes a probe in intake (INT-4) |
+| Escalation, questions to the user | ESC-4, ESC-6, ESC-7 | Kept |
+| Answers recorded in `user-preferences.md` | ESC-8, BUD-13 | Changed: answers move to `user-answers.jsonl`; preferences keep 15 patterns |
 | Copy advisor decisions to `decisions-to-review.md` | `decisions:collect` | Changed: a script |
 | Locked tests | TEST-4 to TEST-6, BUILD-2 | Kept |
 | Stop rule 1: three failures of one item | BUD-5, loop `same_item_cap` | Changed: per loop |
@@ -117,3 +117,9 @@ Steps for each milestone:
 | m2-slash-menu | building | S2 to S4 go into the backlog as ready stories. |
 | m3-ai-usage | ready | Design review approved. Its stories go into the backlog; its branch comes from `main` when the first one starts. |
 | m4-pull-requests | specifying | Brief approved, plan in draft. Not committed yet. |
+
+## Version 2.4
+
+- Branches made before 2.4 link `docs/decisions/`. The sync to each release branch moves those links to `docs/adr/` or `docs/records/`.
+- m2 and m3 keep their specs. `spec:lint` and `engine:next` read their "Checks" and "Areas and needs" sections until a plan.md "Stories" table exists.
+- m4 is still specifying. It starts the design lane at the breakdown.

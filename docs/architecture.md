@@ -1,6 +1,6 @@
 # Aether architecture
 
-Status: baseline from step 0 of the process (`docs/process/nodes/baseline.md`). The records in `docs/decisions/` give the reasons and the rejected alternatives.
+Status: baseline from step 0 of the process (`docs/process/nodes/baseline.md`). The records in `docs/adr/` give the reasons and the rejected alternatives.
 
 ## Stack
 

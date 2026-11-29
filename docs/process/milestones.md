@@ -4,7 +4,7 @@ A milestone is a feature. You specify its stories together and accept it in one 
 
 | State | What happens | Limit |
 |---|---|---|
-| specifying | intake, brief, design, prototypes, design review | `limits.specifying` |
+| specifying | intake, brief, breakdown; specify, prototype and story review per story | `limits.specifying` |
 | ready | its stories are ready in the backlog; none has started | `limits.ready` |
 | building | at least one of its stories builds | `limits.building` |
 | releasing | all its stories are done; release check and acceptance | `limits.releasing` |

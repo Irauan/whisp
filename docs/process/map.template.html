@@ -117,7 +117,7 @@ tr.lp:focus-visible{outline:2px solid var(--accent)}
 <script>
 const DATA = /*DATA*/null;
 const W=128,H=46;
-const LANES={milestone:{y:14,h:150,fill:'var(--lane1)'},engine:{y:176,h:214,fill:'var(--lane2)'},release:{y:402,h:144,fill:'var(--lane3)'}};
+const LANES={milestone:{x:8,w:352,y:14,h:150,fill:'var(--lane1)'},design:{x:368,w:904,y:14,h:150,fill:'var(--lane1)'},engine:{y:176,h:214,fill:'var(--lane2)'},release:{y:402,h:144,fill:'var(--lane3)'}};
 const VC={ok:'var(--ok)',warn:'var(--warn)',open:'var(--open)'};
 const VL={ok:'Decided',warn:'Proposed, to review',open:'Has an open decision'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -127,9 +127,9 @@ document.getElementById('sub').innerHTML=`Version ${esc(DATA.version)}, generate
 const svg=document.getElementById('g'),NS='http://www.w3.org/2000/svg';
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 el('defs',{}).innerHTML='<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker>';
-for(const [id,L] of Object.entries(LANES)){el('rect',{x:8,y:L.y,width:1264,height:L.h,rx:12,fill:L.fill});
-  const t=el('text',{x:22,y:L.y+18,class:'lane-l'});t.textContent=DATA.lanes[id]?.title??id;
-  const s=el('text',{x:22,y:L.y+33,class:'lane-s'});s.textContent=DATA.lanes[id]?.sub??''}
+for(const [id,L] of Object.entries(LANES)){const lx=L.x??8;el('rect',{x:lx,y:L.y,width:L.w??1264,height:L.h,rx:12,fill:L.fill});
+  const t=el('text',{x:lx+14,y:L.y+18,class:'lane-l'});t.textContent=DATA.lanes[id]?.title??id;
+  const s=el('text',{x:lx+14,y:L.y+33,class:'lane-s'});s.textContent=DATA.lanes[id]?.sub??''}
 const box=id=>({x:N[id].x,y:N[id].y,hw:W/2,hh:H/2});
 function clip(b,tx,ty){const dx=tx-b.x,dy=ty-b.y;if(!dx&&!dy)return[b.x,b.y];const t=Math.min(dx?b.hw/Math.abs(dx):1e9,dy?b.hh/Math.abs(dy):1e9);return[b.x+dx*t,b.y+dy*t]}
 const edgeEls=[];

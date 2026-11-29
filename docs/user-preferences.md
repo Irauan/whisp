@@ -2,7 +2,7 @@
 
 Status: started on 2026-11-27 from the answers of m0-gates and m1-chat. Split on 2026-11-28: the answers moved to `user-answers.jsonl`.
 
-The advisor reads this file before each decision (`docs/process/decisions.md`). It predicts from it if the user likely disagrees.
+The advisor reads this file before each decision (`docs/process/escalation.md`). It predicts from it if the user likely disagrees.
 
 ## How to use this file
 

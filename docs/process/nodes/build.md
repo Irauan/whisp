@@ -19,4 +19,4 @@ Guards:
 - BUILD-2: Never change a locked file. Dispute a test with the test author (loop B).
 - BUILD-3: Before you open or update the PR, run `process:prepush`. Then review your own diff against the spec once.
 - BUILD-4: Run the story scope of the acceptance tests from a clean working copy. Commit the evidence last.
-- BUILD-5: Ask the advisor when the documents do not settle a choice (`decisions.md`). Record each decision in the PR.
+- BUILD-5: Ask the advisor when the documents do not settle a choice (`escalation.md`). Record each decision in the PR.

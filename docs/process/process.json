@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "status": "active from the merge of this version to main. Each open milestone then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -29,14 +29,14 @@
       "reads": [
         "../../CLAUDE.md",
         "README.md",
-        "decisions.md",
+        "escalation.md",
         "milestones.md",
         "nodes/intake.md",
         "nodes/baseline.md",
         "nodes/brief.md",
-        "nodes/design.md",
+        "nodes/breakdown.md",
+        "nodes/specify.md",
         "nodes/prototype.md",
-        "nodes/design-review.md",
         "nodes/retrospective.md",
         "nodes/process-change.md"
       ]
@@ -48,7 +48,7 @@
         "../../CLAUDE.md",
         "../../.claude/agents/test-author.md",
         "README.md",
-        "decisions.md",
+        "escalation.md",
         "nodes/tests.md"
       ]
     },
@@ -59,7 +59,7 @@
         "../../CLAUDE.md",
         "../../.claude/agents/builder.md",
         "README.md",
-        "decisions.md",
+        "escalation.md",
         "nodes/build.md",
         "nodes/prototype.md"
       ]
@@ -71,9 +71,8 @@
         "../../CLAUDE.md",
         "../../.claude/agents/reviewer.md",
         "README.md",
-        "decisions.md",
-        "nodes/review.md",
-        "nodes/design-review.md"
+        "escalation.md",
+        "nodes/review.md"
       ]
     },
     "validator": {
@@ -83,7 +82,7 @@
         "../../CLAUDE.md",
         "../../.claude/agents/validator.md",
         "README.md",
-        "decisions.md",
+        "escalation.md",
         "nodes/validation.md"
       ]
     },
@@ -91,8 +90,19 @@
       "model": "fable",
       "effort": "default",
       "reads": [
-        "decisions.md",
+        "escalation.md",
         "../user-preferences.md"
+      ]
+    },
+    "story-reviewer": {
+      "model": "opus",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/story-reviewer.md",
+        "README.md",
+        "escalation.md",
+        "nodes/story-review.md"
       ]
     }
   },
@@ -148,11 +158,11 @@
       "when": "no docs/architecture.md exists",
       "inputs": [
         "code",
-        "docs/decisions/"
+        "docs/adr/"
       ],
       "outputs": [
         "docs/architecture.md",
-        "docs/decisions/NNNN-*.md"
+        "docs/adr/NNNN-*.md"
       ],
       "guards": [
         {
@@ -200,34 +210,58 @@
       "token_cap": null
     },
     {
-      "id": "design",
-      "file": "nodes/design.md",
+      "id": "breakdown",
+      "file": "nodes/breakdown.md",
       "owner": "starting-session",
       "kind": "linear",
-      "runs": 0,
+      "runs": 1,
+      "lane": "design",
       "inputs": [
         "brief.md",
         "docs/architecture.md",
-        "docs/decisions/"
+        "docs/adr/"
       ],
       "outputs": [
-        "plan.md",
-        "stories/<story>.md",
-        "stories/<story>.mockup.html"
+        "plan.md: stories with checks, areas, needs and priority; glossary; shared data and interfaces; open choices",
+        "proposed ADRs in docs/adr/",
+        "forecast from process:estimate"
       ],
       "guards": [
         {
-          "text": "Each brief check maps to a story; each story has a spec with all sections",
+          "text": "Each brief check maps to a story; each story has areas and a priority; needs form no cycle; a glossary exists",
           "kind": "script",
-          "script": "spec:lint"
+          "script": "plan:lint"
         },
         {
-          "text": "Each story lists the areas it touches and the stories it needs",
+          "text": "You approve the stories and set their priorities",
+          "kind": "human"
+        }
+      ],
+      "token_cap": null
+    },
+    {
+      "id": "specify",
+      "file": "nodes/specify.md",
+      "owner": "starting-session",
+      "kind": "per-story",
+      "runs": 1,
+      "lane": "design",
+      "inputs": [
+        "plan.md",
+        "brief.md",
+        "docs/adr/"
+      ],
+      "outputs": [
+        "stories/<story>.md",
+        "stories/<story>.mockup.html, for an obvious flow"
+      ],
+      "guards": [
+        {
+          "text": "All sections filled; a row in plan.md; only glossary terms in quoted UI text; no renamed term; mockups exist",
           "kind": "script",
           "script": "spec:lint"
         }
       ],
-      "lane": "milestone",
       "token_cap": null
     },
     {
@@ -238,7 +272,8 @@
       "runs": 1,
       "when": "the spec asks for a prototype",
       "inputs": [
-        "story spec"
+        "story spec",
+        "plan.md glossary"
       ],
       "outputs": [
         "spike/<milestone> branch with working screens on fake data"
@@ -254,37 +289,81 @@
           "kind": "human"
         }
       ],
-      "lane": "milestone",
+      "lane": "design",
       "token_cap": null
     },
     {
-      "id": "design-review",
-      "file": "nodes/design-review.md",
-      "owner": "reviewer",
-      "kind": "linear",
+      "id": "story-review",
+      "file": "nodes/story-review.md",
+      "owner": "story-reviewer",
+      "kind": "per-story",
       "runs": 1,
+      "lane": "design",
       "inputs": [
-        "specs",
+        "spec",
+        "visual",
+        "plan.md",
         "code",
-        "docs/decisions/"
+        "docs/adr/"
       ],
       "outputs": [
-        "review verdict file",
-        "hot items for the user",
-        "forecast from process:estimate",
-        "each approved story in the backlog as ready, with a priority"
+        "verdict per criterion",
+        "hot items",
+        "a ready story in the backlog"
       ],
       "guards": [
         {
-          "text": "No open serious finding",
-          "kind": "judgment"
+          "text": "A verdict on every criterion; PASS only when all pass",
+          "kind": "script",
+          "script": "process:verdict"
         },
         {
-          "text": "User approves the hot items",
+          "text": "You approve the visual and hot items",
           "kind": "human"
         }
       ],
-      "lane": "milestone",
+      "criteria": [
+        {
+          "id": "SR-1",
+          "name": "Traceable",
+          "fails": "A rule traces to no brief check, or enters a non-goal."
+        },
+        {
+          "id": "SR-2",
+          "name": "Testable",
+          "fails": "A rule has no outcome a test can observe."
+        },
+        {
+          "id": "SR-3",
+          "name": "Complete",
+          "fails": "A state lacks an entry, exit or error path, or a mockup control lacks a rule."
+        },
+        {
+          "id": "SR-4",
+          "name": "True to the code",
+          "fails": "It assumes a file, API or IPC name that nothing provides."
+        },
+        {
+          "id": "SR-5",
+          "name": "True to the ADRs",
+          "fails": "It contradicts an accepted ADR, or needs an unaccepted one."
+        },
+        {
+          "id": "SR-6",
+          "name": "True to the breakdown",
+          "fails": "It redefines a glossary term or contract, or touches an undeclared area."
+        },
+        {
+          "id": "SR-7",
+          "name": "Consistent",
+          "fails": "Two rules contradict each other."
+        },
+        {
+          "id": "SR-8",
+          "name": "Buildable alone",
+          "fails": "With its needs done, a builder would still ask a question."
+        }
+      ],
       "token_cap": null
     },
     {
@@ -401,7 +480,7 @@
       "inputs": [
         "story diff",
         "story spec",
-        "docs/decisions/"
+        "docs/adr/"
       ],
       "outputs": [
         "review verdict file with finding ids"
@@ -686,34 +765,45 @@
     ],
     [
       "brief",
-      "design",
+      "breakdown",
       "approved"
     ],
     [
-      "design",
+      "breakdown",
+      "specify",
+      "you approved the stories"
+    ],
+    [
+      "specify",
       "prototype",
       "the flow needs working out"
     ],
     [
       "prototype",
-      "design-review",
+      "story-review",
       "you approved it"
     ],
     [
-      "design",
-      "design-review",
-      "mockups for obvious flows"
+      "specify",
+      "story-review",
+      "mockup for an obvious flow"
     ],
     [
-      "design-review",
-      "design",
+      "story-review",
+      "specify",
       "serious finding",
       "A"
     ],
     [
-      "design-review",
+      "story-review",
+      "breakdown",
+      "needs a shared change",
+      "A"
+    ],
+    [
+      "story-review",
       "backlog",
-      "stories ready, with priorities"
+      "PASS, you approved"
     ],
     [
       "backlog",
@@ -851,13 +941,13 @@
   "loops": [
     {
       "id": "A",
-      "name": "design review",
-      "verifier": "reviewer run",
-      "iteration": "one FAIL verdict on the spec set",
+      "name": "story review",
+      "verifier": "reviewer run on one story spec",
+      "iteration": "one FAIL verdict on one story spec",
       "cap": 2,
       "same_item_cap": 2,
       "on_cap": "stopped",
-      "data": "m3: 5 FAIL runs. m1b: 1 FAIL."
+      "data": "m3: 5 FAIL runs of one review over the whole set, while stories were added. m1b: 1 FAIL."
     },
     {
       "id": "B",
@@ -946,7 +1036,7 @@
       "unit": "words",
       "files": {
         "README.md": 450,
-        "decisions.md": 450,
+        "escalation.md": 450,
         "budgets.md": 400,
         "scripts.md": 500,
         "nodes/*.md": 300,
@@ -1086,7 +1176,7 @@
     {
       "name": "process:verdict",
       "state": "built",
-      "does": "Write the reviewer verdict file for a head SHA, with finding ids.",
+      "does": "Write a review verdict for one commit. A story review needs a verdict on every criterion.",
       "file": "scripts/process/verdict.mjs"
     },
     {
@@ -1104,7 +1194,7 @@
     {
       "name": "spec:lint",
       "state": "built",
-      "does": "Check spec sections, the coverage map, areas and needs, renamed terms.",
+      "does": "Spec sections, the plan row, glossary terms in quoted UI text, mockups, renamed terms.",
       "file": "scripts/process/spec-lint.mjs"
     },
     {
@@ -1171,6 +1261,12 @@
       "name": "engine:run",
       "state": "planned",
       "does": "Run the engine: start the story engine:next names with headless agent runs, record each run, merge through merge:guard, stop at a cap."
+    },
+    {
+      "name": "plan:lint",
+      "state": "built",
+      "file": "scripts/process/plan-lint.mjs",
+      "does": "Stories table (checks, areas, needs, priority), coverage of the brief checks, need cycles, glossary, ADR links."
     }
   ],
   "milestones": {

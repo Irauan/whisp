@@ -36,6 +36,8 @@ import { lintBrief } from '../../scripts/process/brief-lint.mjs'
 // @ts-expect-error
 import { lintSpecs } from '../../scripts/process/spec-lint.mjs'
 // @ts-expect-error
+import { lintPlan, planStories } from '../../scripts/process/plan-lint.mjs'
+// @ts-expect-error
 import { lintValidation } from '../../scripts/process/validation-lint.mjs'
 // @ts-expect-error
 import { main as syncCheck } from '../../scripts/process/sync-check.mjs'
@@ -185,9 +187,10 @@ describe('process:milestones', () => {
 describe('process:intake', () => {
   it('lists the open decisions and the stopped loops', () => {
     const root = tempDir()
-    mkdirSync(join(root, 'docs/decisions'), { recursive: true })
-    writeFileSync(join(root, 'docs/decisions/0001-a.md'), 'Date: 2026-01-01\nStatus: accepted\n')
-    writeFileSync(join(root, 'docs/decisions/0002-b.md'), 'Date: 2026-01-01\nStatus: open. The user decides.\n')
+    mkdirSync(join(root, 'docs/adr'), { recursive: true })
+    mkdirSync(join(root, 'docs/records'), { recursive: true })
+    writeFileSync(join(root, 'docs/adr/0001-a.md'), 'Date: 2026-01-01\nStatus: accepted\nKind: architecture\n')
+    writeFileSync(join(root, 'docs/records/0002-b.md'), 'Date: 2026-01-01\nStatus: open. The user decides.\nKind: process\n')
     expect(openDecisions(root)).toEqual(['0002-b.md'])
     mkdirSync(join(root, 'docs/milestones/m9'), { recursive: true })
     const fails = Array.from({ length: 3 }, (_, i) => JSON.stringify({ run: i + 1, node: 'review', story: 's1', loop: 'C', verdict: 'FAIL' })).join('\n')
@@ -261,11 +264,10 @@ describe('brief:lint', () => {
 })
 
 describe('spec:lint', () => {
+  const filled = () => template('spec.md').replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
+  // A spec from before 2.4: its checks, areas and needs live in the spec.
   const spec = (checks: string, extra = '') =>
-    template('spec.md')
-      .replace(/## (\w[^\n]*)\n/g, (m) => `${m}\nText.\n`)
-      .replace('## Checks\n\nText.', `## Checks\n\n${checks}`)
-      .replace('| Areas it touches | Stories it needs |\n|---|---|', '| Areas it touches | Stories it needs |\n|---|---|\n| src/features/x | none |') + extra
+    `${filled()}\n## Checks\n\n${checks}\n\n## Areas and needs\n\n| Areas it touches | Stories it needs |\n|---|---|\n| src/features/x | none |\n${extra}`
 
   it('passes when the specs cover every check', () => {
     expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.md', text: spec('A1, A2') }], template: template('spec.md'), mockups: new Set() })).toEqual([])
@@ -285,6 +287,57 @@ describe('spec:lint', () => {
       's1.md: still uses the renamed term "Workspace"',
       'brief check A2 is in no spec'
     ])
+  })
+
+  it('with a plan, needs a plan row and glossary terms in quoted UI text', () => {
+    const plan = '## Stories\n\n| Story | Checks | Areas | Needs | Priority |\n|---|---|---|---|---|\n| s1 | A1, A2 | src/a | none | 1 |\n\n## Glossary\n\n| Term | Means |\n|---|---|\n| New session | starts a session |\n'
+    const ok = `${filled()}\nClick "New session". Code: \`"Not A Term"\`.\n`
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's1.md', text: ok }], template: template('spec.md'), mockups: new Set(), plan })).toEqual([])
+    const bad = `${filled()}\nClick "Delete session".\n`
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's2.md', text: bad }], template: template('spec.md'), mockups: new Set(), plan })).toEqual([
+      's2.md: no row in the "Stories" table of plan.md',
+      's2.md: "Delete session" is not in the glossary of plan.md'
+    ])
+  })
+})
+
+describe('plan:lint', () => {
+  const plan = (rows: string, glossaryRows = '| Chat | the chat pane |') =>
+    `State: specifying\n\n## Stories\n\n| Story | Checks | Areas | Needs | Priority |\n|---|---|---|---|---|\n${rows}\n\n## Glossary\n\n| Term | Means |\n|---|---|\n${glossaryRows}\n`
+
+  it('passes a plan that maps every check, with areas, priorities and no cycle', () => {
+    expect(lintPlan({ plan: plan('| s1 | A1 | src/a | none | 1 |\n| s2 | A2 | src/b | s1, m1-chat/s3 | 2 |'), brief: goodBrief() })).toEqual([])
+    expect(planStories(plan('| s1 | A1 | src/a, src/b | none | 1 |'))[0]).toMatchObject({ story: 's1', checks: ['A1'], areas: ['src/a', 'src/b'], needs: [] })
+  })
+
+  it('reports coverage, areas, priorities, unknown needs, cycles, glossary and ADR links', () => {
+    const p = plan('| s1 | A1, Z9 | | s2 | x |\n| s2 | A1 | src/b | s1, s7 | 2 |', '') + '\nSee docs/adr/0099-x.md.\n'
+    expect(lintPlan({ plan: p, brief: goodBrief(), adrs: new Set(['0001']) })).toEqual([
+      's1: check Z9 is not in the brief',
+      's1: lists no area',
+      's1: priority must be a whole number',
+      's2: needs unknown story s7',
+      'brief check A2 maps to no story',
+      'needs form a cycle: s1 -> s2 -> s1',
+      'plan.md has no "Glossary" table with a term',
+      'ADR 0099 does not exist in docs/adr/'
+    ])
+  })
+})
+
+describe('process:verdict story review', () => {
+  const ids = ['SR-1', 'SR-2']
+  const base = { milestone: 'm9', story: 's1', sha: 'abcdef1', node: 'story-review' }
+  it('needs a verdict on every criterion, consistent with PASS or FAIL', () => {
+    expect(makeVerdict({ ...base, verdict: 'PASS', criteria: 'SR-1=pass,SR-2=pass' }, ids).errors).toEqual([])
+    expect(makeVerdict({ ...base, verdict: 'PASS', criteria: 'SR-1=pass' }, ids).errors).toEqual(['criterion SR-2 has no verdict'])
+    expect(makeVerdict({ ...base, verdict: 'PASS', criteria: 'SR-1=pass,SR-2=fail' }, ids).errors).toEqual(['a PASS verdict needs every criterion to pass'])
+    expect(makeVerdict({ ...base, verdict: 'FAIL', findings: 'S1-F1', criteria: 'SR-1=pass,SR-2=pass' }, ids).errors).toEqual(['a FAIL verdict needs a failed criterion'])
+    expect(makeVerdict({ ...base, verdict: 'PASS', criteria: 'SR-1=pass,SR-2=pass' }, ids).verdict).toMatchObject({ node: 'story-review', criteria: { 'SR-1': 'pass' } })
+  })
+
+  it('the graph gives the story review eight criteria', () => {
+    expect(graph.nodes.find((n: { id: string }) => n.id === 'story-review').criteria.map((c: { id: string }) => c.id)).toEqual(['SR-1', 'SR-2', 'SR-3', 'SR-4', 'SR-5', 'SR-6', 'SR-7', 'SR-8'])
   })
 })
 
@@ -478,6 +531,18 @@ describe('decisions:check', () => {
     ])
     expect(r.errors).toEqual(['0001-b.md: number 0001 is also used by 0001-a.md', '0003-c.md: no "Date: YYYY-MM-DD" line'])
     expect(r.warnings).toEqual(['0003-c.md: open, the user decides', 'number 0002 is missing here'])
+  })
+
+  it('keeps architecture in docs/adr and process or tooling in docs/records', () => {
+    const r = checkDecisions([
+      { name: '0001-a.md', dir: 'docs/adr', text: 'Date: 2026-01-01\nStatus: accepted\nKind: architecture' },
+      { name: '0002-b.md', dir: 'docs/adr', text: 'Date: 2026-01-01\nStatus: accepted\nKind: tooling' },
+      { name: '0003-c.md', dir: 'docs/records', text: 'Date: 2026-01-01\nStatus: accepted' }
+    ])
+    expect(r.errors).toEqual([
+      '0002-b.md: kind tooling does not belong in docs/adr; move it to docs/records',
+      '0003-c.md: no "Kind:" line (process or tooling)'
+    ])
   })
 })
 

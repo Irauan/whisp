@@ -32,7 +32,7 @@ Status: set by the user on 2026-11-26. `docs/process/process.json` holds the mod
 - A choice made through Remote Control applies only to that session.
 - `/advisor` in a running conversation keeps the old advisor model until `/clear` or `/compact`.
 - Subagents inherit the advisor from the coordinator.
-- Every agent asks the advisor first. `docs/process/decisions.md` says what goes to the user.
+- Every agent asks the advisor first. `docs/process/escalation.md` says what goes to the user.
 
 ## Changing a row
 

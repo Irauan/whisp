@@ -18,4 +18,4 @@ Guards:
 - BL-2: A story is ready when its spec and its mockup or prototype are approved. It names its milestone, its spec and a priority.
 - BL-3: Start the story that `engine:next` names. It picks the lowest priority number whose needs are done, with no area shared with a building story.
 - BL-5: Only the user sets or changes a priority.
-- BL-6: A regression, a failed check or a rejection becomes a new story in the backlog. It goes through the design review when it changes a spec.
+- BL-6: A regression, a failed check or a rejection becomes a new story in the backlog. It goes through the story review when it changes a spec.

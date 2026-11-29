@@ -3,6 +3,7 @@
 Date: 2026-11-25
 Decided by: the user, on a proposal of the architecture session (step 0).
 Status: accepted
+Kind: tooling
 
 ## Context
 

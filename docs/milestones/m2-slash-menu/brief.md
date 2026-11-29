@@ -167,10 +167,10 @@ Each check runs with the simulated agent in CI. Checks marked "live" also run wi
 
 | Decision | Who | Record |
 |---|---|---|
-| "Profile" means the Aether profile and its current Claude account (the Claude folder) | The user, 2026-11-26 and 2026-11-27 | `docs/decisions/0013-profiles-and-providers.md`, `0014-provider-accounts-and-agent-sessions.md` |
+| "Profile" means the Aether profile and its current Claude account (the Claude folder) | The user, 2026-11-26 and 2026-11-27 | `docs/adr/0013-profiles-and-providers.md`, `0014-provider-accounts-and-agent-sessions.md` |
 | The agent is the only source of the command list | The user, 2026-11-28 | This brief |
 | The menu lists everything that Claude lists | The user, 2026-11-28 | This brief |
-| The agent starts when a session opens, and on the "New session" page | The user, 2026-11-28 | `docs/decisions/0015-agent-start-on-open.md`, written in story S2 |
+| The agent starts when a session opens, and on the "New session" page | The user, 2026-11-28 | `docs/adr/0015-agent-start-on-open.md`, written in story S2 |
 | The Customize page stays "coming soon"; decision 0008 does not change | The user, 2026-11-28 | This brief |
 | M2 starts now from `milestone/m1-chat` | The user, 2026-11-28 | This brief |
 | `@` lists the files like the GitHub Copilot app, as a second feature of M2 | The user, 2026-11-28 | This brief |
@@ -178,7 +178,7 @@ Each check runs with the simulated agent in CI. Checks marked "live" also run wi
 | A failed start on open adds a transcript notice | The user, 2026-11-28 | Spec S2 |
 | `/remote-control` is hidden from the menu | The user, 2026-11-28 | Spec S1 |
 | No `#` menu in M2 | The user, 2026-11-28 | Spec S4 |
-| Live checks use the subscription of the user | The user, 2026-11-27 | `docs/decisions/0011-claude-billing.md` |
+| Live checks use the subscription of the user | The user, 2026-11-27 | `docs/adr/0011-claude-billing.md` |
 
 ## Assumptions and risks
 

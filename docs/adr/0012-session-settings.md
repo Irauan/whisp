@@ -3,6 +3,7 @@
 Date: 2026-11-25
 Decided by: the user, during the brief of milestone m1-chat. The builder of story S3 wrote this record from the brief. The section "Readings in story S3" lists the points that the user did not decide.
 Status: accepted
+Kind: architecture
 
 ## Context
 

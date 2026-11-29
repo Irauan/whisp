@@ -6,8 +6,9 @@
 // The lowest priority number wins; the lower id breaks a tie. At most engine.slots stories build
 // or wait for review at once. Exit 0 with the story id, 3 when nothing can start, and why.
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { readBacklog } from './backlog.mjs'
+import { planStories } from './plan-lint.mjs'
 import { loadProcess, repoRoot } from './lib.mjs'
 import { isMain, options, sections, table } from './md.mjs'
 
@@ -44,9 +45,13 @@ export function main(argv) {
   const o = options(argv)
   const root = typeof o.root === 'string' ? o.root : repoRoot()
   const slots = loadProcess(root).engine.slots
+  // Areas and needs come from the plan.md row of the story (breakdown), else from the spec (before 2.4).
   const specOf = (s) => {
     const f = join(root, s.spec ?? '')
-    return s.spec && existsSync(f) ? areasAndNeeds(readFileSync(f, 'utf8')) : { areas: [], needs: [] }
+    if (!s.spec || !existsSync(f)) return { areas: [], needs: [] }
+    const plan = join(dirname(dirname(f)), 'plan.md')
+    const row = existsSync(plan) ? planStories(readFileSync(plan, 'utf8')).find((r) => r.story === basename(f, '.md')) : null
+    return row ? { areas: row.areas, needs: row.needs } : areasAndNeeds(readFileSync(f, 'utf8'))
   }
   const { pick, why } = next(readBacklog(root), slots, specOf)
   if (!pick) {

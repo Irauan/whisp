@@ -2,6 +2,17 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.4.0 (2026-11-29)
+
+- Design is a lane. Breakdown runs once per milestone (BRK-1 to BRK-5); specify (SPEC-1 to SPEC-3) and story review (SRV-1 to SRV-4) run per story. They replace DES-1 to DES-7 and DR-1 to DR-6.
+- plan.md holds the Stories table (checks, areas, needs, priority) and the Glossary. `plan:lint` checks it. The spec template drops Checks, Terms, and Areas and needs.
+- `spec:lint` flags quoted UI text that is not a glossary term. `engine:next` reads areas and needs from the plan row; milestones specified before 2.4 keep them in the spec.
+- Story review criteria SR-1 to SR-8 live in process.json. `process:verdict --node story-review` refuses a verdict without one per criterion. A new role, story reviewer, reads only its node.
+- An architecture change is never part of a design: it is a proposed ADR (BRK-3, BASE-3, ESC-1).
+- docs/decisions splits: architecture ADRs in docs/adr/, process and tooling records in docs/records/. Each record has a Kind line; `decisions:check` checks it. Numbers stay one sequence.
+- docs/process/decisions.md is now escalation.md; DEC-n rules are now ESC-n.
+- Approved by the user on 2026-11-29.
+
 ## 2.3.0 (2026-11-29)
 
 - No coordinator session. The engine is a script: it owns backlog, merge, regression and milestone sync. `engine:run` is planned.

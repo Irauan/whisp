@@ -28,11 +28,12 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 
 | Role | Reads |
 |---|---|
-| Builder | this file, `decisions.md`, `nodes/build.md`, `nodes/prototype.md` |
-| Test author | this file, `decisions.md`, `nodes/tests.md` |
-| Reviewer | this file, `decisions.md`, `nodes/review.md`, `nodes/design-review.md` |
-| Validator | this file, `decisions.md`, `nodes/validation.md` |
-| Starting session | this file, `decisions.md`, intake to design review, retrospective, process change |
+| Builder | this file, `escalation.md`, `nodes/build.md`, `nodes/prototype.md` |
+| Test author | this file, `escalation.md`, `nodes/tests.md` |
+| Reviewer | this file, `escalation.md`, `nodes/review.md` |
+| Story reviewer | this file, `escalation.md`, `nodes/story-review.md` |
+| Validator | this file, `escalation.md`, `nodes/validation.md` |
+| Starting session | this file, `escalation.md`, intake to specify, retrospective, process change |
 | Engine | a script: no read set (`engine:run`) |
 
 ## Rules

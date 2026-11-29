@@ -1,10 +1,6 @@
 # <story>: spec
 
-`spec:lint` checks the sections below. A section that does not apply says why.
-
-## Checks
-
-The brief check ids this story covers.
+`spec:lint` checks the sections below. A section that does not apply says why. The checks, areas, needs and terms of the story live in `plan.md`.
 
 ## Behavior
 
@@ -22,16 +18,7 @@ Tables, columns, constraints, migrations and other saved formats.
 
 Contracts, ports, IPC names and events.
 
-## Terms
-
-Names in the UI, the code and the database.
-
 ## Error and empty states
-
-## Areas and needs
-
-| Areas it touches | Stories it needs |
-|---|---|
 
 ## Open choices
 

@@ -1,5 +1,5 @@
 // decisions:collect copies the "Advisor decisions" of each merged story PR into
-// docs/milestones/<id>/decisions-to-review.md, so the user sees them at acceptance (DEC-5, ACC-1).
+// docs/milestones/<id>/decisions-to-review.md, so the user sees them at acceptance (ESC-5, ACC-1).
 //
 //   decisions:collect --milestone <id> [--from <prs.json>] [--ignore 12,13] [--root <folder>]
 //

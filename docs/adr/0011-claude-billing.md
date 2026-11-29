@@ -3,6 +3,7 @@
 Date: 2026-11-25
 Decided by: the user on 2026-11-27.
 Status: accepted
+Kind: architecture
 
 ## Context
 

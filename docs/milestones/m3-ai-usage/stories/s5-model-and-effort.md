@@ -176,7 +176,7 @@ Mockup `s5-model-and-effort.mockup.html`:
 - `src/building-blocks/agent.port.ts`, `src/providers/acp/acp-agents.ts` and its test
 - `src/app/contracts.ts`, `src/app/main/composition.ts`
 - `src/renderer/src/components/ModelMenu.tsx`, `EffortMenu.tsx` (new), `ReplyComposer.tsx`, `SessionComposer.tsx`, `src/shared/model.ts`
-- `docs/decisions/0016-model-and-effort-at-any-time.md` (new), `docs/architecture.md`, `docs/user-preferences.md`
+- `docs/adr/0016-model-and-effort-at-any-time.md` (new), `docs/architecture.md`, `docs/user-preferences.md`
 - `tests/acceptance/m1-chat/s8/model.spec.ts`, `s8/composer.spec.ts`, `s7/settings.spec.ts`, `s7/fixture.ts` (test author only, approved)
 - `tests/acceptance/m3-ai-usage/s5/` (new), `tests/simulated-agent/` (test author only)
 
