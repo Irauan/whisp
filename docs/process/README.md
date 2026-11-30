@@ -1,8 +1,12 @@
 # Aether process
 
-Status: 2.9.0. Active from its merge to `main`. Each open feature then migrates (`migration.md`).
+Status: 2.13.0. Active from its merge to `main`. Each open feature then migrates (`migration.md`).
 
 Principle: automated evidence replaces the user's attention. The user owns the start and the end of each feature.
+
+## Start here
+
+The user starts work with a skill, never a node id: `/new-feature` (an idea or an old milestone), `/next` (where things stand and the next step), `/architecture` (design or redefine it) and `/architecture-review` (judge the documents or measure the code). `/next` reads `npm run process:next`.
 
 ## The model
 

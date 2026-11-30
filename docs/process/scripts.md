@@ -5,6 +5,7 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 | Script | Node | What it enforces |
 |---|---|---|
 | `process:check` | all | Graph shape, contracts, map, backlog, budgets |
+| `process:next` | all | Where each feature stands, what waits on the user, the next node |
 | `process:map` | all | Generates `map.html` from `process.json` and `map.json` |
 | `backlog` | backlog | Items and stories with their states and priorities |
 | `engine:next` | backlog | The next story: priority, needs done, no shared area, a free slot |

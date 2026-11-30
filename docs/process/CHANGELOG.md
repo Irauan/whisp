@@ -2,6 +2,13 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.13.0 (2026-11-30)
+
+- Four skills in `.claude/skills/` run the design lane with the user: `/new-feature` runs the intake and the brief, from an idea or from an old milestone, which stays in `docs/milestones/` as history; `/next` shows where each feature stands and runs the next node, launching the owning agent and stopping at each human guard; `/architecture` runs the baseline and the review loop; `/architecture-review` judges the documents or measures the code.
+- `process:next` reads the files and says where each feature stands in the design lane: brief and its approval, screens, `stories.json` and `design:lint --approved`, each spec, its story-review verdict at the commit of the spec, and its backlog row. It lists what waits on the user first.
+- Why: the user should not need node ids or commands to run the process. A skill per intent starts work; one skill moves it.
+- Asked for by the user on 2026-11-30.
+
 ## 2.12.0 (2026-11-30)
 
 - The story review has twelve criteria, each with how to check it. SR-3 now judges flows and controls; error, empty, limit and restart cases move to the new SR-10 (Edge cases). New: SR-9 Small (a split goes back to the feature design), SR-11 Quality needs (rules with a measure for the ranked quality attributes), SR-12 Bounded ("Not in this story" covers the nearby behaviors). Valuable stays with the feature design (FD-6), so the review does not judge it twice.

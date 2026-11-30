@@ -43,6 +43,7 @@
     "engine:next": "node scripts/process/engine.mjs",
     "process:regression": "node scripts/process/regression.mjs",
     "process:map": "node scripts/process/map.mjs",
+    "process:next": "node scripts/process/next.mjs",
     "proto": "node scripts/proto/open.mjs",
     "proto:snapshot": "node scripts/proto/snapshot.mjs",
     "proto:compare": "node scripts/proto/compare.mjs",
