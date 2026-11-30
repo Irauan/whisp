@@ -160,10 +160,8 @@
     "brief": {
       "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: a project brief with goals and features, and one brief per feature with its skeleton and deferred items."
-      ],
-      "open": [
-        "One table for assumptions and probes, and brief:lint --approved (to apply)."
+        "Reviewed 2026-11-29: a project brief with goals and features, and one brief per feature with its skeleton and deferred items.",
+        "2.10: one table for assumptions and probes; brief:lint --approved."
       ]
     },
     "feature-design": {
@@ -179,12 +177,10 @@
       ]
     },
     "prototype": {
-      "status": "open",
+      "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: instead of the mockup, in the real app, on a branch that never merges. The test author writes the scenarios; the snapshots are the record."
-      ],
-      "open": [
-        "ADR 0019 is accepted. Its dev route, fake store, proto:snapshot and proto:compare are not built."
+        "Reviewed 2026-11-29: instead of the mockup, in the real app, on a branch that never merges. The test author writes the scenarios; the snapshots are the record.",
+        "2.8.1: the dev route, fake store, proto:snapshot and proto:compare are built."
       ]
     },
     "story-review": {
@@ -236,6 +232,24 @@
       "status": "ok",
       "notes": [
         "Reviewed 2026-11-29: static screens, when looking is enough to decide. The glossary comes from their final text."
+      ]
+    },
+    "baseline": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: designs the target architecture from the project brief and the checklists, never from the code."
+      ]
+    },
+    "architecture-review": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: judges architecture.md and the ADRs on every change and on request (AR-1 to AR-8)."
+      ]
+    },
+    "architecture-conformance": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: measures the code against the rules and ADRs; each gap is technical debt in the backlog."
       ]
     }
   },
