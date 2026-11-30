@@ -18,7 +18,7 @@ Steps:
 
 Guards:
 
-- All sections filled; a story in stories.json; only glossary terms in quoted UI text; no renamed term; mockups exist (script: `spec:lint`)
+- All sections filled; a story in stories.json; only glossary terms in quoted UI text; no renamed term; mockups exist; each missing path lies in the areas of the story or its needs (script: `spec:lint`)
 <!-- /contract -->
 
 - SD-1: Write one spec per story in `stories/<story>.story.spec.md`. Link the approved screens. Mock only a screen the feature lacks.

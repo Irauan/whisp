@@ -186,7 +186,8 @@
     "story-review": {
       "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: per story, eight criteria (SR-1 to SR-8), a verdict on each."
+        "Reviewed 2026-11-29: per story, eight criteria (SR-1 to SR-8), a verdict on each.",
+        "2.12: twelve criteria (SR-9 to SR-12 added), each with how to check it; spec:lint checks the paths a spec names."
       ]
     },
     "backlog": {

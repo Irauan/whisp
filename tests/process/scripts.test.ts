@@ -1,6 +1,6 @@
 // Tests of the process scripts beyond check, ledger and estimate. Each test runs the pure core of
 // a script, or its main() with a fake git, gh or process runner, so no test touches GitHub.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -365,6 +365,20 @@ describe('spec:lint', () => {
       's1.md: name it <story>.story.spec.md'
     ])
   })
+
+  it('with stories.json, a missing path must lie in the areas of the story or its needs', () => {
+    const stories = JSON.stringify({
+      stories: [
+        { id: 's1', title: 'One', checks: ['A1'], areas: ['src/a'], needs: [], priority: 1 },
+        { id: 's2', title: 'Two', checks: ['A2'], areas: ['src/b/'], needs: ['s1'], priority: 2 }
+      ]
+    })
+    const text = `${filled()}\nNew: \`src/b/new.ts\`, \`src\\a\\x.ts\`, \`src/c/stray.ts\`, \`src/old.ts\`, \`<story>/x.md\`, \`and/or\`, \`s1.mockup.html\`.\n`
+    const exists = (p: string) => p === 'src/old.ts'
+    expect(lintSpecs({ brief: goodBrief(), specs: [{ name: 's2.story.spec.md', text }], template: template('story.spec.md'), mockups: new Set(['s1.mockup.html']), stories, exists })).toEqual([
+      's2.story.spec.md: `src/c/stray.ts` does not exist and is outside the areas of the story and its needs'
+    ])
+  })
 })
 
 describe('design:lint', () => {
@@ -456,8 +470,18 @@ describe('process:verdict story review', () => {
     expect(makeVerdict({ ...base, verdict: 'PASS', criteria: 'SR-1=pass,SR-2=pass' }, ids).verdict).toMatchObject({ node: 'story-review', criteria: { 'SR-1': 'pass' } })
   })
 
-  it('the graph gives the story review eight criteria', () => {
-    expect(graph.nodes.find((n: { id: string }) => n.id === 'story-review').criteria.map((c: { id: string }) => c.id)).toEqual(['SR-1', 'SR-2', 'SR-3', 'SR-4', 'SR-5', 'SR-6', 'SR-7', 'SR-8'])
+  it('the graph gives the story review twelve criteria, each with how to check it', () => {
+    const criteria = graph.nodes.find((n: { id: string }) => n.id === 'story-review').criteria as { id: string; check?: string }[]
+    expect(criteria.map((c) => c.id)).toEqual(Array.from({ length: 12 }, (_, i) => `SR-${i + 1}`))
+    for (const c of criteria) expect(c.check, c.id).toBeTruthy()
+  })
+
+  it('agent files name only process docs in the read set of their role', () => {
+    for (const [role, r] of Object.entries(graph.roles as Record<string, { reads: string[] }>)) {
+      const file = join(ROOT, '.claude/agents', `${role}.md`)
+      if (!existsSync(file)) continue
+      for (const m of readFileSync(file, 'utf8').matchAll(/`docs\/process\/([^`]+\.md)`/g)) expect(r.reads, `${role} names ${m[1]}`).toContain(m[1])
+    }
   })
 })
 

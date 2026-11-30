@@ -135,6 +135,11 @@ Steps for each milestone:
 - New milestones name specs by level: `feature.spec.md` and `stories/<story>.story.spec.md`.
 - m0 to m3 keep `plan.md` and `stories/<story>.md`. The scripts read both names.
 
+## Version 2.12
+
+- Verdicts written under the eight criteria SR-1 to SR-8 stand. A re-review judges all twelve.
+- The path check of `spec:lint` applies only to features with `stories.json`; m0 to m4 are unchanged.
+
 ## Version 2.11
 
 - `docs/architecture.md` has no `Template: architecture` line, and ADRs 0001 to 0019 come before `templates/adr.md`. `arch:lint` passes them with a note, and `--review-due` checks nothing until the baseline rewrites the document.

@@ -179,7 +179,7 @@ function pick(id){
      <div><dt>Inputs</dt><dd>${esc(n.inputs.join(' · '))}</dd></div>
      <div><dt>Outputs</dt><dd>${esc(n.outputs.join(' · '))}</dd></div>
      ${n.steps.length?`<div><dt>Steps</dt><dd><ol>${n.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></dd></div>`:''}
-     ${n.criteria.length?`<div><dt>Criteria</dt><dd><ul>${n.criteria.map(c=>`<li><span class="rid">${esc(c.id)}</span> <b>${esc(c.name)}</b>: fails when ${esc(c.fails.charAt(0).toLowerCase()+c.fails.slice(1))}</li>`).join('')}</ul></dd></div>`:''}
+     ${n.criteria.length?`<div><dt>Criteria</dt><dd><ul>${n.criteria.map(c=>`<li><span class="rid">${esc(c.id)}</span> <b>${esc(c.name)}</b>: fails when ${esc(c.fails.charAt(0).toLowerCase()+c.fails.slice(1))}${c.check?`<br><i>How to check:</i> ${esc(c.check)}`:''}</li>`).join('')}</ul></dd></div>`:''}
      <div><dt>Exit guards</dt><dd><ul>${n.guards.map(g=>`<li>${esc(g.text)} <span class="gchk" style="--vc:${kindColor(g.kind)}">${esc(g.script||g.kind)}</span></li>`).join('')}</ul></dd></div>
      ${loops.length?`<div><dt>Loops through it</dt><dd>${loops.map(l=>esc(`${l.id} ${l.name}`)).join(' · ')}</dd></div>`:''}
      ${n.rules.length?`<div><dt>Rules</dt><dd><ul>${n.rules.map(r=>`<li><span class="rid">${esc(r.id)}</span> ${esc(r.text)}</li>`).join('')}</ul></dd></div>`:''}

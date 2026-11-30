@@ -1,5 +1,5 @@
 {
-  "version": "2.11.0",
+  "version": "2.12.0",
   "status": "active from the merge of this version to main. Each open feature then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -502,7 +502,7 @@
       ],
       "guards": [
         {
-          "text": "All sections filled; a story in stories.json; only glossary terms in quoted UI text; no renamed term; mockups exist",
+          "text": "All sections filled; a story in stories.json; only glossary terms in quoted UI text; no renamed term; mockups exist; each missing path lies in the areas of the story or its needs",
           "kind": "script",
           "script": "spec:lint"
         }
@@ -574,9 +574,12 @@
       "lane": "design",
       "inputs": [
         "spec",
+        "stories.json",
+        "brief.md",
         "approved mockups",
         "feature.spec.md",
         "code",
+        "docs/architecture.md",
         "docs/adr/"
       ],
       "outputs": [
@@ -599,50 +602,82 @@
         {
           "id": "SR-1",
           "name": "Traceable",
-          "fails": "A rule traces to no brief check, or enters a non-goal."
+          "fails": "A rule traces to no brief check, or enters a non-goal.",
+          "check": "Map each rule to a check of the story in stories.json and the brief. Read the non-goals of the brief."
         },
         {
           "id": "SR-2",
           "name": "Testable",
-          "fails": "A rule has no outcome a test can observe."
+          "fails": "A rule has no outcome a test can observe.",
+          "check": "Name for each rule what a test sees: a screen state, a saved value, an IPC reply or an error."
         },
         {
           "id": "SR-3",
           "name": "Complete",
-          "fails": "A state lacks an entry, exit or error path, or a mockup control lacks a rule."
+          "fails": "A flow lacks an entry or an exit, or a mockup control lacks a rule.",
+          "check": "Walk each flow from entry to exit. Match each control of the linked screens to a rule."
         },
         {
           "id": "SR-4",
           "name": "True to the code",
-          "fails": "It assumes a file, API or IPC name that nothing provides."
+          "fails": "It assumes a file, API or IPC name that nothing provides.",
+          "check": "`spec:lint` fails a missing path outside the areas. Grep the code for each API, IPC and event name the spec uses."
         },
         {
           "id": "SR-5",
           "name": "True to the ADRs",
-          "fails": "It contradicts an accepted ADR, or needs an unaccepted one."
+          "fails": "It contradicts an accepted ADR, or needs an unaccepted one.",
+          "check": "Read each ADR the spec and `feature.spec.md` name: its status, decision and consequences."
         },
         {
           "id": "SR-6",
           "name": "True to the feature design",
-          "fails": "It breaks an approved screen, answer, term or contract, or touches an undeclared area."
+          "fails": "It breaks an approved screen, answer, term or contract, or touches an undeclared area.",
+          "check": "Compare with the screens, glossary, hidden-behavior answers and shared interfaces of `feature.spec.md`, and the areas in stories.json. `spec:lint` checks terms, renames and new paths."
         },
         {
           "id": "SR-7",
           "name": "Consistent",
-          "fails": "Two rules contradict each other."
+          "fails": "Two rules contradict each other.",
+          "check": "Compare the rules that touch the same state, value or message."
         },
         {
           "id": "SR-8",
           "name": "Buildable alone",
-          "fails": "With its needs done, a builder would still ask a question."
+          "fails": "With its needs done, a builder would still ask a question.",
+          "check": "List the questions a builder would ask. The spec, its needs or the ADRs answer each one."
+        },
+        {
+          "id": "SR-9",
+          "name": "Small",
+          "fails": "One builder run cannot finish it, or it splits into two stories that each change what a user or a test sees.",
+          "check": "Count its flows, states, areas and interfaces. A split goes back to the feature design."
+        },
+        {
+          "id": "SR-10",
+          "name": "Edge cases",
+          "fails": "An input or a state lacks its error, empty, limit or restart case.",
+          "check": "For each input and state, find the rule for each case. Each hidden-behavior answer the story touches is a rule."
+        },
+        {
+          "id": "SR-11",
+          "name": "Quality needs",
+          "fails": "A quality need the story touches has no measurable rule, or a rule breaks a ranked quality attribute.",
+          "check": "Read the quality attributes of `docs/architecture.md`, or the ADRs when it has none. Each one the story touches needs a rule with a measure."
+        },
+        {
+          "id": "SR-12",
+          "name": "Bounded",
+          "fails": "\"Not in this story\" leaves out a nearby behavior that a builder could build or skip.",
+          "check": "List the behaviors next to its flows on the screens and in the brief. Each one is in the spec or in \"Not in this story\"."
         }
       ],
       "token_cap": null,
       "steps": [
-        "Read the spec, the approved screens, `feature.spec.md`, the code and the ADRs.",
-        "Give each criterion a verdict. Give each finding its rule, evidence and fix.",
+        "Read the spec, `stories.json`, the brief, the approved screens, `feature.spec.md`, the code, the architecture and the ADRs.",
+        "Give each criterion a verdict, as its \"how to check\" says. Give each finding its rule, evidence and fix.",
         "Write the verdict with `npm run process:verdict`.",
-        "On PASS and the user's approval of hot items, add the story: `npm run backlog -- add --story`."
+        "On PASS and the user's approval of hot items, the starting session adds the story: `npm run backlog -- add --story`."
       ]
     },
     {
@@ -1244,7 +1279,7 @@
     [
       "story-review",
       "feature-design",
-      "needs a shared change",
+      "needs a shared change or a split",
       "A"
     ],
     [

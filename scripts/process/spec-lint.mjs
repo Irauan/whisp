@@ -9,6 +9,8 @@
 //   section, and every spec lists the areas it touches.
 // - Every mockup or prototype snapshot that a spec names exists, in stories/ or in the feature mockups/.
 // - No spec uses a renamed term (SD-2).
+// - With stories.json: each repo path a spec names in backticks exists, or lies in the areas of the story or of a
+//   story it needs. A new file outside them is an undeclared area (SR-4, SR-6).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { repoRoot } from './lib.mjs'
@@ -21,7 +23,20 @@ import { headings, isEmpty, isMain, options, sections, table } from './md.mjs'
 /** Quoted UI text of a spec, outside code: "Like This". */
 export const quotedTerms = (text) => [...text.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '').matchAll(/"([A-Z][^"\n]{0,48})"/g)].map((m) => m[1].trim())
 
-export function lintSpecs({ brief, specs, template, mockups, renamed = [], stories: storiesText = '', design = '' }) {
+/** The repo paths a spec names in backticks: with a slash, and a file extension or a trailing slash. Screens are checked apart. */
+export const namedPaths = (text) =>
+  [...new Set([...text.matchAll(/`([\w.-]+(?:[\\/][\w.-]+)+[\\/]?)`/g)].map((m) => m[1].replace(/\\/g, '/')))].filter(
+    (p) => (p.endsWith('/') || /\.\w+$/.test(p)) && !SCREEN_FILE.test(p.split('/').pop())
+  )
+
+/** Whether a path lies in an area: the area itself or below it. */
+const within = (path, area) => {
+  const a = area.replace(/\\/g, '/').replace(/\/$/, '')
+  const q = path.replace(/\/$/, '')
+  return q === a || q.startsWith(`${a}/`)
+}
+
+export function lintSpecs({ brief, specs, template, mockups, renamed = [], stories: storiesText = '', design = '', exists = () => true }) {
   const errors = []
   const rows = readStories(storiesText)
   if (rows.length > 0) {
@@ -38,6 +53,11 @@ export function lintSpecs({ brief, specs, template, mockups, renamed = [], stori
       for (const t of new Set(quotedTerms(text))) if (!terms.has(t)) errors.push(`${name}: "${t}" is not in the glossary of feature.spec.md`)
       for (const m of text.match(SCREENS) ?? []) if (!mockups.has(m)) errors.push(`${name}: mockup ${m} is missing`)
       for (const [old] of renamed) if (new RegExp(`\\b${old}\\b`, 'i').test(text)) errors.push(`${name}: still uses the renamed term "${old}"`)
+      const story = rows.find((r) => r.id === storyId(name))
+      const areas = story ? [story, ...rows.filter((r) => story.needs.includes(r.id))].flatMap((r) => r.areas) : []
+      for (const p of namedPaths(text)) {
+        if (!exists(p) && !areas.some((a) => within(p, a))) errors.push(`${name}: \`${p}\` does not exist and is outside the areas of the story and its needs`)
+      }
     }
     return errors
   }
@@ -79,7 +99,7 @@ export function main(argv) {
   const opt = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '')
   const errors = [
     ...lintBrief(brief, readFileSync(join(root, 'docs/process/templates/feature.brief.md'), 'utf8'), { legacy: /docs[\\/]milestones/.test(dir) }).errors.map((e) => `brief.md: ${e}`),
-    ...lintSpecs({ brief, specs, template: readFileSync(join(root, 'docs/process/templates/story.spec.md'), 'utf8'), mockups: new Set([...files, ...(existsSync(join(dir, 'mockups')) ? readdirSync(join(dir, 'mockups')) : [])].filter((f) => SCREEN_FILE.test(f))), renamed, stories: opt('stories.json'), design: opt('feature.spec.md') })
+    ...lintSpecs({ brief, specs, template: readFileSync(join(root, 'docs/process/templates/story.spec.md'), 'utf8'), mockups: new Set([...files, ...(existsSync(join(dir, 'mockups')) ? readdirSync(join(dir, 'mockups')) : [])].filter((f) => SCREEN_FILE.test(f))), renamed, stories: opt('stories.json'), design: opt('feature.spec.md'), exists: (p) => existsSync(join(root, p)) || existsSync(join(dir, p)) })
   ]
   if (errors.length) {
     for (const e of errors) console.error(`spec:lint: ${e}`)

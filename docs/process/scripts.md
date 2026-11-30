@@ -15,7 +15,7 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 | `process:estimate` | intake | Forecast of runs |
 | `brief:lint` | brief | Project or feature template; goals, check ids, deferred features, carried items, probes |
 | `design:lint` | feature design | stories.json schema, coverage, cycles, glossary on screens, owned writes, answers (`--approved`), ADRs; `--summary` |
-| `spec:lint` | story design | Spec sections, the story in stories.json, glossary terms, mockups, renamed terms |
+| `spec:lint` | story design | Spec sections, the story in stories.json, glossary terms, mockups, renamed terms, named paths in the areas |
 | `tests:lint` | tests | Each acceptance test names a brief check |
 | `tests:red` | tests | Each new acceptance test fails |
 | `process:prepush` | build | Typecheck, lint, architecture, process check, unit, lock |

@@ -28,7 +28,9 @@ export function contract(node) {
     '',
     ...node.guards.map(guard),
     ...(node.criteria?.length
-      ? ['', 'Criteria:', '', '| Id | Criterion | Fails when |', '|---|---|---|', ...node.criteria.map((c) => `| ${c.id} | ${c.name} | ${c.fails} |`)]
+      ? node.criteria.some((c) => c.check)
+        ? ['', 'Criteria:', '', '| Id | Criterion | Fails when | How to check |', '|---|---|---|---|', ...node.criteria.map((c) => `| ${c.id} | ${c.name} | ${c.fails} | ${c.check ?? ''} |`)]
+        : ['', 'Criteria:', '', '| Id | Criterion | Fails when |', '|---|---|---|', ...node.criteria.map((c) => `| ${c.id} | ${c.name} | ${c.fails} |`)]
       : []),
     CLOSE
   ].join('\n')
