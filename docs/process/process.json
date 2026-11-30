@@ -1,5 +1,5 @@
 {
-  "version": "2.10.0",
+  "version": "2.11.0",
   "status": "active from the merge of this version to main. Each open feature then migrates (migration.md, \"Open milestones\").",
   "kinds": {
     "guard": [
@@ -19,7 +19,8 @@
       "builder",
       "reviewer",
       "validator",
-      "advisor"
+      "advisor",
+      "architecture-reviewer"
     ]
   },
   "roles": {
@@ -70,7 +71,8 @@
         "../../CLAUDE.md",
         "../../.claude/agents/reviewer.md",
         "escalation.md",
-        "nodes/review.md"
+        "nodes/review.md",
+        "checklists/code-review.md"
       ]
     },
     "validator": {
@@ -99,6 +101,18 @@
         "../../.claude/agents/story-reviewer.md",
         "escalation.md",
         "nodes/story-review.md"
+      ]
+    },
+    "architecture-reviewer": {
+      "model": "opus",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/architecture-reviewer.md",
+        "escalation.md",
+        "nodes/architecture-review.md",
+        "nodes/architecture-conformance.md",
+        "checklists/architecture.md"
       ]
     }
   },
@@ -161,34 +175,179 @@
       "owner": "starting-session",
       "kind": "linear",
       "runs": 0,
-      "when": "no docs/architecture.md exists",
+      "when": "no docs/architecture.md exists, or the user asks to redefine the architecture",
       "inputs": [
-        "code",
-        "docs/adr/"
+        "docs/project/brief.md",
+        "docs/user-preferences.md",
+        "checklists/",
+        "the ADRs the user keeps"
       ],
       "outputs": [
-        "docs/architecture.md",
-        "docs/adr/NNNN-*.md"
+        "docs/architecture.md, from templates/architecture.md",
+        "docs/adr/NNNN-*.md, from templates/adr.md"
       ],
       "guards": [
+        {
+          "text": "Every section; ranked attributes with a scenario and a measure; each rule names a gate or the review; each ADR listed exists",
+          "kind": "script",
+          "script": "arch:lint"
+        },
+        {
+          "text": "Each new ADR has its options, consequences, confirmation and prior art",
+          "kind": "script",
+          "script": "arch:lint"
+        },
         {
           "text": "Decision numbers are contiguous and each has a status",
           "kind": "script",
           "script": "decisions:check"
+        }
+      ],
+      "lane": "project",
+      "token_cap": null,
+      "steps": [
+        "Read the project brief, the user preferences and the checklists. Do not read the code.",
+        "Rank the quality attributes from the project goals. Write a scenario and a measure for each.",
+        "Write the constraints, the context and each external system.",
+        "For each part of the stack, compare at least two options against the ranked attributes. Record the choice as an ADR from `templates/adr.md`.",
+        "Choose the style and the structure: the main parts, the modules, the dependency rule and the owner of each domain.",
+        "Choose one pattern for each cross-cutting concept.",
+        "Write the checkable rules. Give each one a gate, or mark it for the code review.",
+        "Write the risks. Run `npm run arch:lint` and `npm run decisions:check`.",
+        "Send the architecture and the ADRs to the architecture review."
+      ]
+    },
+    {
+      "id": "architecture-review",
+      "file": "nodes/architecture-review.md",
+      "owner": "architecture-reviewer",
+      "kind": "linear",
+      "runs": 0,
+      "when": "docs/architecture.md or an ADR changes, or the user asks",
+      "inputs": [
+        "docs/architecture.md",
+        "docs/adr/",
+        "the change under review",
+        "checklists/"
+      ],
+      "outputs": [
+        "verdict file docs/architecture-reviews/<hash>.json",
+        "findings with ids"
+      ],
+      "guards": [
+        {
+          "text": "A PASS verdict exists for the content of the architecture and the ADRs",
+          "kind": "script",
+          "script": "arch:lint"
+        },
+        {
+          "text": "No open serious finding",
+          "kind": "judgment"
         },
         {
           "text": "User approves",
           "kind": "human"
         }
       ],
+      "criteria": [
+        {
+          "id": "AR-1",
+          "name": "Complete",
+          "fails": "A concern of the template or the checklists is missing, or a quality attribute has no scenario with a measure."
+        },
+        {
+          "id": "AR-2",
+          "name": "Traceable",
+          "fails": "A decision traces to no quality attribute, constraint or project goal."
+        },
+        {
+          "id": "AR-3",
+          "name": "Decided",
+          "fails": "A significant choice has no ADR, or its ADR lacks real options, trade-offs or consequences."
+        },
+        {
+          "id": "AR-4",
+          "name": "Backed",
+          "fails": "A choice follows no proven design or published guidance, or the source does not support it."
+        },
+        {
+          "id": "AR-5",
+          "name": "Consistent",
+          "fails": "Two ADRs, or an ADR and the architecture, contradict each other."
+        },
+        {
+          "id": "AR-6",
+          "name": "Checkable",
+          "fails": "A rule has no gate and is not a code-review criterion, or the code review cannot judge it."
+        },
+        {
+          "id": "AR-7",
+          "name": "True to the stack",
+          "fails": "A choice breaks the official guidance of a part of the stack."
+        },
+        {
+          "id": "AR-8",
+          "name": "Risks known",
+          "fails": "A risk has no impact or mitigation, or a change does not say what it supersedes."
+        }
+      ],
       "lane": "project",
       "token_cap": null,
       "steps": [
-        "Study the code, the stack and `docs/adr/`.",
-        "Write `docs/architecture.md`: the architecture as it is, then the target.",
-        "Record each choice with alternatives as an ADR in `docs/adr/`.",
-        "Run `npm run decisions:check`.",
-        "Show the user the architecture and the ADRs. Wait for the approval."
+        "Read the change, `docs/architecture.md`, the ADRs and the checklists. Do not read the code.",
+        "On a first review or on request, review the whole document. Otherwise review the change and its consistency with the rest.",
+        "Judge each criterion pass or fail. Give each finding its criterion, evidence, priority and fix.",
+        "Write the verdict: `npm run process:verdict -- --node architecture-review --verdict PASS|FAIL --criteria AR-1=pass,...`.",
+        "On PASS, show the user the verdict. Set `Status: approved` on the approval of the user."
+      ]
+    },
+    {
+      "id": "architecture-conformance",
+      "file": "nodes/architecture-conformance.md",
+      "owner": "architecture-reviewer",
+      "kind": "linear",
+      "runs": 0,
+      "when": "an architecture change passes its review, or the user asks",
+      "inputs": [
+        "code",
+        "docs/architecture.md",
+        "docs/adr/",
+        "the last conformance report",
+        "feature.json owns"
+      ],
+      "outputs": [
+        "docs/architecture-reviews/conformance-<date>.md",
+        "technical debt items in the backlog"
+      ],
+      "guards": [
+        {
+          "text": "The dependency rules hold, or each break is a debt item",
+          "kind": "script",
+          "script": "architecture"
+        },
+        {
+          "text": "Each gap cites a rule or an ADR, and file:line",
+          "kind": "judgment"
+        },
+        {
+          "text": "The backlog is valid; each debt item has a rule, evidence and a fix",
+          "kind": "script",
+          "script": "backlog"
+        },
+        {
+          "text": "User sets the priority of each debt item",
+          "kind": "human"
+        }
+      ],
+      "lane": "project",
+      "token_cap": null,
+      "steps": [
+        "Run `npm run architecture`, `npm run lint` and `npm run typecheck`. Each failure is a gap.",
+        "For each rule that the code review checks, and for the confirmation of each ADR, search the code. Record each gap with `file:line`.",
+        "Check the writes of each domain against the `owns` of its feature.",
+        "Compare with the last report: new, paid and growing debt.",
+        "Report the totals and each gap. The starting session writes the report and adds each new gap: `npm run backlog -- add --debt`.",
+        "Show the user the report. The user sets the priority of each debt item."
       ]
     },
     {
@@ -318,7 +477,7 @@
         "Write `stories.json`: id, title, checks, areas, needs, priority, and `writes` for each story that writes data.",
         "Make each draft story of the feature a story here, or drop it with a reason.",
         "Write `feature.spec.md` from the template: screens, glossary, shared data and interfaces, ADRs, hidden behavior.",
-        "Propose an ADR for each architecture change. Stories that need it wait.",
+        "Propose an ADR from `templates/adr.md` for each architecture change. The architecture review checks it; stories that need it wait.",
         "Run `npm run design:lint`. Show the user `npm run design:lint -- <folder> --summary`.",
         "The user sets the priorities and answers the hidden behavior. Run `design:lint` with `--approved`."
       ]
@@ -659,7 +818,7 @@
       "token_cap": null,
       "steps": [
         "Read the story diff, the spec, its screens and the ADRs.",
-        "Check what the story changed against its checks and the architecture.",
+        "Check what the story changed against its checks, the rules of `docs/architecture.md` that the code review checks, and `checklists/code-review.md`.",
         "Run `npm run proto:compare` when the feature has a prototype.",
         "Report each finding with an id and evidence. Write the verdict with `npm run process:verdict`."
       ]
@@ -970,7 +1129,7 @@
     [
       "intake",
       "baseline",
-      "no docs/architecture.md"
+      "no docs/architecture.md, or you ask to redefine it"
     ],
     [
       "intake",
@@ -979,8 +1138,50 @@
     ],
     [
       "baseline",
+      "architecture-review",
+      "architecture written"
+    ],
+    [
+      "architecture-review",
+      "baseline",
+      "FAIL verdict",
+      "R"
+    ],
+    [
+      "architecture-review",
       "brief",
-      "approved"
+      "PASS on a baseline, you approved"
+    ],
+    [
+      "architecture-review",
+      "architecture-conformance",
+      "PASS, you approved"
+    ],
+    [
+      "architecture-conformance",
+      "backlog",
+      "technical debt items"
+    ],
+    [
+      "feature-design",
+      "architecture-review",
+      "an ADR changes the architecture"
+    ],
+    [
+      "architecture-review",
+      "feature-design",
+      "verdict on its ADR; FAIL returns the findings",
+      "R"
+    ],
+    [
+      "*",
+      "architecture-review",
+      "you ask for a review"
+    ],
+    [
+      "*",
+      "architecture-conformance",
+      "you ask for a review"
     ],
     [
       "brief",
@@ -1282,6 +1483,16 @@
       "unit": "questions per batch: all open questions go together",
       "on_cap": "park the story",
       "data": "Prompts moved to gh to avoid waits."
+    },
+    {
+      "id": "R",
+      "name": "architecture review",
+      "verifier": "architecture reviewer",
+      "iteration": "one FAIL verdict on one architecture change",
+      "cap": 2,
+      "same_item_cap": 2,
+      "on_cap": "stopped",
+      "data": "New in 2.11."
     }
   ],
   "budgets": {
@@ -1298,11 +1509,13 @@
         "../../CLAUDE.md": 250,
         "../../.claude/agents/*.md": 150,
         "../user-preferences.md": 600,
-        "features.md": 300
+        "features.md": 300,
+        "checklists/*.md": 500
       },
       "read_set": {
         "default": 1500,
-        "starting-session": 3500
+        "starting-session": 3700,
+        "architecture-reviewer": 2000
       },
       "baseline_2026_11_28": {
         "builder": 6265,
@@ -1493,6 +1706,12 @@
       "state": "built",
       "does": "Check decision numbers and statuses.",
       "file": "scripts/process/decisions-check.mjs"
+    },
+    {
+      "name": "arch:lint",
+      "state": "built",
+      "does": "Check docs/architecture.md and the ADRs against their templates; with --review-due, fail without a PASS architecture review for their content.",
+      "file": "scripts/process/arch-lint.mjs"
     },
     {
       "name": "acceptance:packet",

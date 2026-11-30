@@ -10,7 +10,7 @@ Out: review verdict file with finding ids.
 Steps:
 
 1. Read the story diff, the spec, its screens and the ADRs.
-2. Check what the story changed against its checks and the architecture.
+2. Check what the story changed against its checks, the rules of `docs/architecture.md` that the code review checks, and `checklists/code-review.md`.
 3. Run `npm run proto:compare` when the feature has a prototype.
 4. Report each finding with an id and evidence. Write the verdict with `npm run process:verdict`.
 

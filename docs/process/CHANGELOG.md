@@ -2,6 +2,16 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## 2.11.0 (2026-11-29)
+
+- Three architecture nodes. The baseline designs the target architecture from the project brief, the user preferences and the checklists; it never reads the code (BASE-1 to BASE-6). The architecture review judges `docs/architecture.md` and the ADRs, never the code, on criteria AR-1 to AR-8: complete, traceable, decided, backed by proven designs, consistent, checkable, true to the stack, risks known (AREV-1 to AREV-5, loop R, cap 2). The architecture conformance measures the code against the accepted rules and ADRs; each gap is a technical debt item in the backlog (CONF-1 to CONF-4).
+- The review runs on every change to the architecture or an ADR: after the baseline, and after each ADR that the feature design proposes. The user can ask for the review or the conformance at any time. The conformance runs after each change that passes its review.
+- New templates: `templates/architecture.md` (goals and ranked quality attributes with scenarios and measures, constraints, context, stack, strategy, structure, data and ownership, runtime, cross-cutting concepts, tests, checkable rules, decisions, risks, glossary) and `templates/adr.md` (context, at least two options, decision, consequences, confirmation, prior art).
+- Checklists in `docs/process/checklists/`: architecture, Electron, React, TypeScript and code review. The code-review criteria are the checkable rules of `docs/architecture.md` that name "review"; the story review reads them with `checklists/code-review.md`.
+- `arch:lint` checks the architecture and the ADRs from 0020 against their templates. With `--review-due`, it fails without a PASS verdict for their content; CI runs it in the architecture job. `process:verdict --node architecture-review` writes `docs/architecture-reviews/<hash12>.json`. `backlog add --debt` records a debt item with its rule, evidence, fix and size.
+- Why: the old baseline wrote the architecture as the code was, and nothing judged whether the architecture was good. The user wants the architecture designed for the project and backed by proven practice, reviewed on each change, and the code measured against it.
+- Asked for by the user on 2026-11-29 (the three nodes, the review on every change and on request, the name technical debt). Chosen in this change and still to be approved: the architecture reviewer role, the loop cap of 2, verdicts keyed on the content hash without "Status:" lines, the legacy pass for an `architecture.md` without the template line and for ADRs before 0020, and the read-set marks 3,700 (starting session) and 2,000 (architecture reviewer).
+
 ## 2.10.0 (2026-11-29)
 
 - Sizes are marks, not caps. Word counts per file and per read set, and rule counts per node and in total, are warnings in `process:check`; it never fails on size. Caps pushed rules to compress, and compressed rules lose meaning. The marks now sit above today's sizes; the retrospective reports the trend and the user decides when a node splits (BUD-7 to BUD-10).

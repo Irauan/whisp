@@ -4,6 +4,8 @@
 //   backlog add --text <text> --source <where it came from>
 //   backlog add --story --draft --text <text> --source <where> --feature <id>   a story drafted at a brief
 //   backlog add --story --text <text> --source <where> --feature <id> --spec <path> --priority <n>
+//   backlog add --debt --text <text> --source <report> --rule <ARCH-n or ADR> --evidence <file:line> --fix <text> --size S|M|L
+//                                                technical debt from the architecture conformance (2.11)
 //   backlog take <id> --feature <id>            an open item joins a feature being specified
 //   backlog ready <id> --spec <path> --priority <n>   an open, taken or draft item becomes a ready story
 //   backlog start <id> | review <id>
@@ -49,6 +51,10 @@ export function checkBacklog(items) {
     if (i.status === 'dropped' && !i.reason) errors.push(`${at}: a dropped item needs the user's reason`)
     if (['done', 'released'].includes(i.status) && !i.by) errors.push(`${at}: a done item needs the PR or commit`)
     if (STORY_STATUSES.includes(i.status) && i.status !== 'done' && i.kind !== 'story') errors.push(`${at}: only a story can be ${i.status}`)
+    if (i.kind === 'debt') {
+      for (const k of ['rule', 'evidence', 'fix']) if (!i[k]) errors.push(`${at}: a debt item needs ${k}`)
+      if (!['S', 'M', 'L'].includes(i.size)) errors.push(`${at}: a debt item needs size S, M or L`)
+    }
     if (i.kind === 'story') {
       if (!itemFeature(i)) errors.push(`${at}: a story needs a feature`)
       if (i.status !== 'draft' && i.status !== 'dropped' && !i.spec) errors.push(`${at}: a story needs a spec`)
@@ -84,6 +90,9 @@ export function main(argv, root = repoRoot()) {
     if (o.story && o.draft) {
       if (!feature) return fail('a draft story needs --feature')
       item = { id: item.id, kind: 'story', status: 'draft', text: item.text, source: item.source, feature }
+    } else if (o.debt) {
+      if (!str('rule') || !str('evidence') || !str('fix') || !str('size')) return fail('a debt item needs --rule, --evidence, --fix and --size')
+      item = { ...item, kind: 'debt', rule: str('rule'), evidence: str('evidence'), fix: str('fix'), size: str('size') }
     } else if (o.story) {
       if (!feature || !str('spec') || int(o.priority) === null) return fail('a story needs --feature, --spec and --priority')
       item = { id: item.id, kind: 'story', status: 'ready', text: item.text, source: item.source, feature, spec: str('spec'), priority: int(o.priority) }

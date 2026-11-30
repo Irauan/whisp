@@ -16,7 +16,7 @@ Steps:
 3. Write `stories.json`: id, title, checks, areas, needs, priority, and `writes` for each story that writes data.
 4. Make each draft story of the feature a story here, or drop it with a reason.
 5. Write `feature.spec.md` from the template: screens, glossary, shared data and interfaces, ADRs, hidden behavior.
-6. Propose an ADR for each architecture change. Stories that need it wait.
+6. Propose an ADR from `templates/adr.md` for each architecture change. The architecture review checks it; stories that need it wait.
 7. Run `npm run design:lint`. Show the user `npm run design:lint -- <folder> --summary`.
 8. The user sets the priorities and answers the hidden behavior. Run `design:lint` with `--approved`.
 

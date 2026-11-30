@@ -135,6 +135,12 @@ Steps for each milestone:
 - New milestones name specs by level: `feature.spec.md` and `stories/<story>.story.spec.md`.
 - m0 to m3 keep `plan.md` and `stories/<story>.md`. The scripts read both names.
 
+## Version 2.11
+
+- `docs/architecture.md` has no `Template: architecture` line, and ADRs 0001 to 0019 come before `templates/adr.md`. `arch:lint` passes them with a note, and `--review-due` checks nothing until the baseline rewrites the document.
+- To adopt 2.11, ask for a redefinition: intake goes to the baseline, then the architecture review, then the conformance. The baseline does not read the code; the conformance turns each gap with today's code into technical debt.
+- The ADRs the user keeps stay as they are. A change to one comes as a new ADR from 0020 that supersedes it.
+
 ## Version 2.9
 
 - m0 to m4 stay in `docs/milestones/` as history, with their branches and backlog rows. The scripts read them as features.

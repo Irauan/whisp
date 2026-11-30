@@ -35,6 +35,7 @@
     "validation:lint": "node scripts/process/validation-lint.mjs",
     "decisions:collect": "node scripts/process/decisions-collect.mjs",
     "decisions:check": "node scripts/process/decisions-check.mjs",
+    "arch:lint": "node scripts/process/arch-lint.mjs",
     "acceptance:packet": "node scripts/process/packet.mjs",
     "worktree:check": "node scripts/process/worktree.mjs",
     "rules:usage": "node scripts/process/rules-usage.mjs",

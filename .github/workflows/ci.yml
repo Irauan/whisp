@@ -80,6 +80,9 @@ jobs:
         run: node -e "const [a,b]=process.versions.node.split('.').map(Number); if (a<24||(a===24&&b<15)) { console.error('Node 24.15 or later is required. Found '+process.version); process.exit(1) }"
       - run: npm ci
       - run: npm run architecture
+      # Process 2.11: a change to docs/architecture.md or an ADR needs a PASS architecture review of its content.
+      # It passes with a note while docs/architecture.md is from before 2.11.
+      - run: npm run arch:lint -- --review-due
 
   # The job walks the commits of the PR, so it needs the full history.
   # On a pull request, BASE_REF is the target branch. On a push, it is empty.

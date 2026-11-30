@@ -30,6 +30,7 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 | `decisions:collect` | acceptance | Advisor decisions of merged PRs, in one file |
 | `acceptance:packet` | acceptance | One file for the user's decision |
 | `decisions:check` | baseline | Decision names, dates and statuses |
+| `arch:lint` | baseline, architecture review | Templates hold; `--review-due` needs a PASS review |
 | `rules:usage` | retrospective | Citations per rule; rules to remove |
 
 The code gates stay as they were: `typecheck`, `lint`, `architecture`, `test`, `lock`, `acceptance:story`, `acceptance`.
