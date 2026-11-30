@@ -2,7 +2,7 @@
 name: test-author
 description: Writes and locks the acceptance tests of one story before the builder starts (node tests in docs/process).
 model: opus
-effort: high
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash
 ---
 

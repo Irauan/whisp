@@ -2,7 +2,7 @@
 name: architecture-reviewer
 description: Reviews the architecture and the ADRs, or measures the code against them (nodes architecture-review and architecture-conformance in docs/process).
 model: opus
-effort: high
+effort: medium
 tools: Read, Glob, Grep, Bash
 ---
 

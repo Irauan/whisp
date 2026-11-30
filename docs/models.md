@@ -1,6 +1,6 @@
 # Models
 
-Status: set by the user on 2026-11-26. `docs/process/process.json` holds the model and effort of each role. This document keeps the reasons.
+Status: set by the user on 2026-11-26; effort changed by the user on 2026-11-29. `docs/process/process.json` holds the model and effort of each role. This document keeps the reasons.
 
 ## Rules
 
@@ -14,11 +14,15 @@ Status: set by the user on 2026-11-26. `docs/process/process.json` holds the mod
 
 | Role | Model | Effort | Why |
 |---|---|---|---|
-| Test author | Opus 5.5 | high | A weak test lets a wrong build pass. |
+| Test author | Opus 5.5 | medium | A weak test lets a wrong build pass. |
 | Builder | Sonnet 5.5 | high | Bounded work with locked tests and an advisor. |
-| Reviewer | Opus 5.5 | high | It must find what the builder missed. |
-| Validator | Opus 5.5 | high | It judges the whole milestone against the brief. |
+| Reviewer | Opus 5.5 | medium | It must find what the builder missed. |
+| Validator | Opus 5.5 | medium | It judges the whole milestone against the brief. |
+| Story reviewer | Opus 5.5 | medium | A wrong spec becomes a wrong test and a wrong build. |
+| Architecture reviewer | Opus 5.5 | medium | It judges the architecture and measures the code against it. |
 | Advisor | Fable 5.2 | not set | Senior engineer for the builder. |
+
+- Opus 5.5 runs at medium (the user, 2026-11-29). Medium is its default; in Anthropic's testing it matches or beats Opus 5 at high on coding and code review, with fewer tokens, and Opus 5.5 thinks more at each level. A role goes back to high only when its ledger shows missed findings or extra loops.
 
 - The role files in `.claude/agents/` set the model and the effort of each role.
 - The aliases `opus` and `sonnet` follow the latest version.

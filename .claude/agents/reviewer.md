@@ -2,7 +2,7 @@
 name: reviewer
 description: Reviews the diff of one story (node review in docs/process).
 model: opus
-effort: high
+effort: medium
 tools: Read, Glob, Grep, Bash
 ---
 

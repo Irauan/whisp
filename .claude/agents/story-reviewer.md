@@ -2,7 +2,7 @@
 name: story-reviewer
 description: Reviews one story spec before it is ready (node story-review in docs/process).
 model: opus
-effort: high
+effort: medium
 tools: Read, Glob, Grep, Bash
 ---
 

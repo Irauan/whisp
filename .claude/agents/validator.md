@@ -2,7 +2,7 @@
 name: validator
 description: Validates the whole feature against its brief after all stories merge, and again after a fix (node validation in docs/process).
 model: opus
-effort: high
+effort: medium
 tools: Read, Glob, Grep, Write, Edit, Bash
 ---
 
