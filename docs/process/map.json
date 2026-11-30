@@ -244,7 +244,8 @@
     "architecture-review": {
       "status": "ok",
       "notes": [
-        "Reviewed 2026-11-29: judges architecture.md and the ADRs on every change and on request (AR-1 to AR-8)."
+        "Reviewed 2026-11-29: judges architecture.md and the ADRs on every change and on request (AR-1 to AR-8).",
+        "2.12: each criterion says how to check it."
       ]
     },
     "architecture-conformance": {

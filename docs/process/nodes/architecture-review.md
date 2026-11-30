@@ -23,16 +23,16 @@ Guards:
 
 Criteria:
 
-| Id | Criterion | Fails when |
-|---|---|---|
-| AR-1 | Complete | A concern of the template or the checklists is missing, or a quality attribute has no scenario with a measure. |
-| AR-2 | Traceable | A decision traces to no quality attribute, constraint or project goal. |
-| AR-3 | Decided | A significant choice has no ADR, or its ADR lacks real options, trade-offs or consequences. |
-| AR-4 | Backed | A choice follows no proven design or published guidance, or the source does not support it. |
-| AR-5 | Consistent | Two ADRs, or an ADR and the architecture, contradict each other. |
-| AR-6 | Checkable | A rule has no gate and is not a code-review criterion, or the code review cannot judge it. |
-| AR-7 | True to the stack | A choice breaks the official guidance of a part of the stack. |
-| AR-8 | Risks known | A risk has no impact or mitigation, or a change does not say what it supersedes. |
+| Id | Criterion | Fails when | How to check |
+|---|---|---|---|
+| AR-1 | Complete | A concern of the template or the checklists is missing, or a quality attribute has no scenario with a measure. | `arch:lint` checks the template sections and each quality attribute row. Walk each item of `checklists/architecture.md` and the stack checklists; find where the document answers it. |
+| AR-2 | Traceable | A decision traces to no quality attribute, constraint or project goal. | For each decision and rule, name the quality attribute, constraint or goal of the project brief it serves. |
+| AR-3 | Decided | A significant choice has no ADR, or its ADR lacks real options, trade-offs or consequences. | List the choices that are costly to reverse: stack, structure, data, process model, security. Each has an ADR with at least two real options and the cost of the chosen one. |
+| AR-4 | Backed | A choice follows no proven design or published guidance, or the source does not support it. | Read the "Prior art" of each ADR and the solution strategy. The named design or guidance must say what the choice claims. |
+| AR-5 | Consistent | Two ADRs, or an ADR and the architecture, contradict each other. | Compare each ADR with the sections it touches and with the ADRs on the same concern. A superseded ADR is marked so. |
+| AR-6 | Checkable | A rule has no gate and is not a code-review criterion, or the code review cannot judge it. | `arch:lint` checks that each rule names a built script or "review". For each "review" rule, decide whether a reviewer can judge it from a diff. |
+| AR-7 | True to the stack | A choice breaks the official guidance of a part of the stack. | Compare each choice with `checklists/electron.md`, `react.md` and `typescript.md`, and the official docs they point to. |
+| AR-8 | Risks known | A risk has no impact or mitigation, or a change does not say what it supersedes. | Each row of "Risks" has an impact and a mitigation. Each new ADR names what it supersedes, or says it supersedes nothing. |
 <!-- /contract -->
 
 - AREV-1: Review the documents only. The conformance node checks the code.

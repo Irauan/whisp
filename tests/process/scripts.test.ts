@@ -476,6 +476,10 @@ describe('process:verdict story review', () => {
     for (const c of criteria) expect(c.check, c.id).toBeTruthy()
   })
 
+  it('the architecture review gives each criterion how to check it', () => {
+    for (const c of graph.nodes.find((n: { id: string }) => n.id === 'architecture-review').criteria as { id: string; check?: string }[]) expect(c.check, c.id).toBeTruthy()
+  })
+
   it('agent files name only process docs in the read set of their role', () => {
     for (const [role, r] of Object.entries(graph.roles as Record<string, { reads: string[] }>)) {
       const file = join(ROOT, '.claude/agents', `${role}.md`)

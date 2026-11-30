@@ -253,42 +253,50 @@
         {
           "id": "AR-1",
           "name": "Complete",
-          "fails": "A concern of the template or the checklists is missing, or a quality attribute has no scenario with a measure."
+          "fails": "A concern of the template or the checklists is missing, or a quality attribute has no scenario with a measure.",
+          "check": "`arch:lint` checks the template sections and each quality attribute row. Walk each item of `checklists/architecture.md` and the stack checklists; find where the document answers it."
         },
         {
           "id": "AR-2",
           "name": "Traceable",
-          "fails": "A decision traces to no quality attribute, constraint or project goal."
+          "fails": "A decision traces to no quality attribute, constraint or project goal.",
+          "check": "For each decision and rule, name the quality attribute, constraint or goal of the project brief it serves."
         },
         {
           "id": "AR-3",
           "name": "Decided",
-          "fails": "A significant choice has no ADR, or its ADR lacks real options, trade-offs or consequences."
+          "fails": "A significant choice has no ADR, or its ADR lacks real options, trade-offs or consequences.",
+          "check": "List the choices that are costly to reverse: stack, structure, data, process model, security. Each has an ADR with at least two real options and the cost of the chosen one."
         },
         {
           "id": "AR-4",
           "name": "Backed",
-          "fails": "A choice follows no proven design or published guidance, or the source does not support it."
+          "fails": "A choice follows no proven design or published guidance, or the source does not support it.",
+          "check": "Read the \"Prior art\" of each ADR and the solution strategy. The named design or guidance must say what the choice claims."
         },
         {
           "id": "AR-5",
           "name": "Consistent",
-          "fails": "Two ADRs, or an ADR and the architecture, contradict each other."
+          "fails": "Two ADRs, or an ADR and the architecture, contradict each other.",
+          "check": "Compare each ADR with the sections it touches and with the ADRs on the same concern. A superseded ADR is marked so."
         },
         {
           "id": "AR-6",
           "name": "Checkable",
-          "fails": "A rule has no gate and is not a code-review criterion, or the code review cannot judge it."
+          "fails": "A rule has no gate and is not a code-review criterion, or the code review cannot judge it.",
+          "check": "`arch:lint` checks that each rule names a built script or \"review\". For each \"review\" rule, decide whether a reviewer can judge it from a diff."
         },
         {
           "id": "AR-7",
           "name": "True to the stack",
-          "fails": "A choice breaks the official guidance of a part of the stack."
+          "fails": "A choice breaks the official guidance of a part of the stack.",
+          "check": "Compare each choice with `checklists/electron.md`, `react.md` and `typescript.md`, and the official docs they point to."
         },
         {
           "id": "AR-8",
           "name": "Risks known",
-          "fails": "A risk has no impact or mitigation, or a change does not say what it supersedes."
+          "fails": "A risk has no impact or mitigation, or a change does not say what it supersedes.",
+          "check": "Each row of \"Risks\" has an impact and a mitigation. Each new ADR names what it supersedes, or says it supersedes nothing."
         }
       ],
       "lane": "project",

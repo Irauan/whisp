@@ -5,7 +5,7 @@ Each entry: version, date, what changed, why, and who approved it.
 ## 2.12.0 (2026-11-30)
 
 - The story review has twelve criteria, each with how to check it. SR-3 now judges flows and controls; error, empty, limit and restart cases move to the new SR-10 (Edge cases). New: SR-9 Small (a split goes back to the feature design), SR-11 Quality needs (rules with a measure for the ranked quality attributes), SR-12 Bounded ("Not in this story" covers the nearby behaviors). Valuable stays with the feature design (FD-6), so the review does not judge it twice.
-- Criteria may carry `check`: how to check them. `process:render` adds the column; the map panel shows it.
+- Criteria may carry `check`: how to check them. AR-1 to AR-8 of the architecture review have it too. `process:render` adds the column; the map panel shows it.
 - `spec:lint` fails a path that a spec names in backticks when it does not exist and lies outside the areas of the story and the stories it needs (SR-4, SR-6). Specs before `stories.json` are not checked.
 - The story review reads `stories.json`, the brief and `docs/architecture.md`. The edge to the feature design now reads "needs a shared change or a split". The starting session adds the story to the backlog; SRV-4 is removed, since step 4 says it.
 - The builder, test author, reviewer, story reviewer and validator files no longer name `README.md`, which left their read sets in 2.10. A test keeps each agent file within its read set.
