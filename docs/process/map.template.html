@@ -64,7 +64,7 @@ svg.g{display:block;width:100%;min-width:900px;height:auto}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 24px;margin:0}
 .kv dt{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
 .kv dd{margin:2px 0 0}
-.kv ul{margin:2px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.kv ul,.kv ol{margin:2px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
 .gchk{font-family:var(--f-mono);font-size:.72rem;border-radius:4px;padding:0 5px;border:1px solid var(--vc);color:var(--vc)}
 .rid{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
 .nav{display:flex;gap:6px}
@@ -175,8 +175,11 @@ function pick(id){
    <h3>${esc(n.label)}</h3><span class="who">Owner: ${esc(n.owner)} · ${esc(n.file)}</span>
    <span class="verdict" style="--vc:${VC[n.status]}">● ${VL[n.status]}</span>
    <dl class="kv">
+     ${n.when?`<div><dt>Runs when</dt><dd>${esc(n.when)}</dd></div>`:''}
      <div><dt>Inputs</dt><dd>${esc(n.inputs.join(' · '))}</dd></div>
      <div><dt>Outputs</dt><dd>${esc(n.outputs.join(' · '))}</dd></div>
+     ${n.steps.length?`<div><dt>Steps</dt><dd><ol>${n.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></dd></div>`:''}
+     ${n.criteria.length?`<div><dt>Criteria</dt><dd><ul>${n.criteria.map(c=>`<li><span class="rid">${esc(c.id)}</span> <b>${esc(c.name)}</b>: fails when ${esc(c.fails.charAt(0).toLowerCase()+c.fails.slice(1))}</li>`).join('')}</ul></dd></div>`:''}
      <div><dt>Exit guards</dt><dd><ul>${n.guards.map(g=>`<li>${esc(g.text)} <span class="gchk" style="--vc:${kindColor(g.kind)}">${esc(g.script||g.kind)}</span></li>`).join('')}</ul></dd></div>
      ${loops.length?`<div><dt>Loops through it</dt><dd>${loops.map(l=>esc(`${l.id} ${l.name}`)).join(' · ')}</dd></div>`:''}
      ${n.rules.length?`<div><dt>Rules</dt><dd><ul>${n.rules.map(r=>`<li><span class="rid">${esc(r.id)}</span> ${esc(r.text)}</li>`).join('')}</ul></dd></div>`:''}

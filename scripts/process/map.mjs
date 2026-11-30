@@ -26,6 +26,7 @@ export function mapData(root) {
     return {
       id: n.id, label, lane: n.lane, kind: n.kind, owner: n.owner, file: repoPath(n.file), color: color(n), tag: tags[n.kind] ?? '',
       inputs: n.inputs, outputs: n.outputs, guards: n.guards, rules,
+      when: n.when ?? '', steps: n.steps ?? [], criteria: n.criteria ?? [],
       x: pos?.[0] ?? 0, y: pos?.[1] ?? 0, status: r.status ?? 'warn', notes: r.notes ?? [], open: r.open ?? []
     }
   })
