@@ -77,11 +77,12 @@ describe('process:next feature', () => {
 
     const specs = { ...files, [`${F}/stories/s1-a.story.spec.md`]: '# s\n', [`${F}/stories/s2-b.story.spec.md`]: '# s\n' }
     expect(at(specs).steps.map((x: { node: string }) => x.node)).toEqual(['story-review', 'story-review'])
-    expect(at(specs, checks({ lastCommit: () => null })).steps[0].why).toContain('Commit the spec first')
+    expect(at(specs, checks({ lastCommit: () => null })).steps[0]).toMatchObject({ node: 'story-design' })
+    expect(at(specs).steps[0]).toMatchObject({ story: 's1-a', sha: 'abcdef1234567890' })
 
     const reviewed = { ...specs, [`${F}/reviews/s1-a-spec-abcdef123456.json`]: verdict('s1-a', 'PASS'), [`${F}/reviews/s2-b-spec-abcdef123456.json`]: verdict('s2-b', 'FAIL') }
     const s = at(reviewed)
-    expect(s.steps.map((x: { node: string; user: boolean }) => [x.node, x.user])).toEqual([['backlog', true], ['story-design', false]])
+    expect(s.steps.map((x: { node: string; user: boolean }) => [x.node, x.user])).toEqual([['story-review', true], ['story-design', false]])
     expect(s.steps[1].why).toContain('S1-F1')
 
     const row = (id: string) => JSON.stringify({ id, kind: 'story', status: 'ready', text: id, source: 'x', feature: 'usage', spec: `${F}/stories/${id}.story.spec.md`, priority: 1 })

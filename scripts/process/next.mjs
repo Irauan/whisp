@@ -29,7 +29,7 @@ const step = (node, why, skill = '/next', user = false) => ({ node, why, skill, 
 export function realChecks(root) {
   return {
     designApproved: (dir) => {
-      const r = run(process.execPath, [join(root, 'scripts/process/design-lint.mjs'), dir, '--approved', '--root', root], { cwd: root })
+      const r = run(process.execPath, [join(repoRoot(), 'scripts/process/design-lint.mjs'), dir, '--approved', '--root', root], { cwd: root })
       return { ok: r.status === 0, error: (r.stderr || r.stdout).split(/\r?\n/).find(Boolean) ?? '' }
     },
     lastCommit: (path) => {
@@ -103,15 +103,17 @@ export function featureStatus(root, id, checks) {
       steps.push(step('story-design', `${s.id}: write its spec.`))
       continue
     }
-    const v = specVerdict(dir, s.id, checks.lastCommit(spec))
-    if (!v) steps.push(step('story-review', `${s.id}: review its spec. Commit the spec first; the verdict is for a commit.`))
+    const sha = checks.lastCommit(spec)
+    const v = specVerdict(dir, s.id, sha)
+    if (!sha) steps.push(step('story-design', `${s.id}: commit its spec; the review is for a commit.`))
+    else if (!v) steps.push({ ...step('story-review', `${s.id}: review its spec at ${sha.slice(0, 12)} (process:verdict --sha ${sha}).`), story: s.id, sha })
     else if (v.verdict !== 'PASS') steps.push(step('story-design', `${s.id}: fix the findings of its review (${(v.findings ?? []).join(', ') || 'see the verdict'}).`))
     else if (!backlog.some((i) => i.kind === 'story' && itemFeature(i) === id && i.spec && i.spec.replace(/\\/g, '/').endsWith(`${s.id}.story.spec.md`))) {
-      steps.push(step('backlog', `${s.id}: approve its hot items; then it goes into the backlog.`, '/next', true))
+      steps.push({ ...step('story-review', `${s.id}: approve its hot items; then add it to the backlog (step 4 of the story review).`, '/next', true), story: s.id })
     }
   }
   if (steps.length) return { id, state, at: steps[0].node, steps }
-  return { id, state, at: 'backlog', steps: state === 'ready' ? [] : [step('backlog', 'Every story is in the backlog. Set its state to ready in feature.json.')] }
+  return { id, state, at: 'backlog', steps: state === 'ready' ? [] : [step('story-review', 'Every story is in the backlog. Set its state to ready in feature.json (features.md).')] }
 }
 
 /** The open features from before 2.9, in docs/milestones. */
