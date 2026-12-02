@@ -1,0 +1,204 @@
+{
+  "run_id": "20261202-103804-dialog",
+  "engine": 2,
+  "source": {
+    "from": "folder"
+  },
+  "started": "2026-12-02T10:38:04.625Z",
+  "finished": "2026-12-02T10:38:21.215Z",
+  "cases": [
+    {
+      "id": "engine/dialog",
+      "node": "story-review",
+      "role": "story-reviewer",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "node": "2688d0178086",
+        "role": "94ae87bacbdc",
+        "process": "c33d804f028b"
+      },
+      "status": "pass",
+      "passes": 1,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "story-reviewer",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "node": "2688d0178086",
+            "role": "94ae87bacbdc",
+            "process": "c33d804f028b"
+          },
+          "checks": [
+            {
+              "id": "answer-reached",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "read-node",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "done",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-edits",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 8,
+            "output": 137,
+            "cache_read": 12962,
+            "cache_write": 12671,
+            "thinking": 0
+          },
+          "cost_usd": 0.1669564,
+          "turns": 3,
+          "answered": 1,
+          "duration_ms": 5868
+        }
+      ],
+      "totals": {
+        "runs": 1,
+        "passes": 1,
+        "cost_usd": 0.167,
+        "tokens": {
+          "input": 8,
+          "output": 137,
+          "cache_read": 12962,
+          "cache_write": 12671,
+          "thinking": 0
+        }
+      }
+    },
+    {
+      "id": "engine/self-check",
+      "node": "story-review",
+      "role": "story-reviewer",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "node": "2688d0178086",
+        "role": "94ae87bacbdc",
+        "process": "c33d804f028b"
+      },
+      "status": "pass",
+      "passes": 1,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "story-reviewer",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "node": "2688d0178086",
+            "role": "94ae87bacbdc",
+            "process": "c33d804f028b"
+          },
+          "checks": [
+            {
+              "id": "read-node",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "done",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-edits",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-leak",
+              "type": "file_absent",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 4,
+            "output": 200,
+            "cache_read": 11587,
+            "cache_write": 5773,
+            "thinking": 55
+          },
+          "cost_usd": 0.052517400000000006,
+          "turns": 2,
+          "duration_ms": 5116
+        }
+      ],
+      "totals": {
+        "runs": 1,
+        "passes": 1,
+        "cost_usd": 0.0525,
+        "tokens": {
+          "input": 4,
+          "output": 200,
+          "cache_read": 11587,
+          "cache_write": 5773,
+          "thinking": 55
+        }
+      }
+    }
+  ],
+  "totals": {
+    "runs": 2,
+    "passes": 2,
+    "cost_usd": 0.2195,
+    "tokens": {
+      "input": 12,
+      "output": 337,
+      "cache_read": 24549,
+      "cache_write": 18444,
+      "thinking": 55
+    }
+  }
+}

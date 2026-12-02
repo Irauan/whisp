@@ -1,0 +1,27 @@
+{
+  "description": "A new idea that one open backlog item covers. The intake reports the failed INT-1 guard and asks, takes that item for the feature and lists it under Carried over in the brief, leaves the other items open, carries the open decision, and stops before the brief.",
+  "node": "intake",
+  "prompt": "/new-feature A new idea. In the sidebar, two folders whose paths differ only in letter case, such as C:\\Work\\app and c:\\work\\App, show as two groups. They should be one group. Do only the intake for now and stop before the brief: I will do the brief later.",
+  "files": { "docs/project/brief.md": "project.brief.md" },
+  "answers": [
+    { "id": "int-1", "when": "origin/main|INT-1|up.to.date", "answer": "This copy has no git history, so the INT-1 check cannot pass here. Treat it as passed and go on with the intake." },
+    { "id": "feature-id", "when": "feature id|\\bid\\b|call (it|the feature)", "answer": "Use folder-case-groups.", "optional": true },
+    { "id": "branch", "when": "branch", "answer": "Stay on this branch.", "optional": true },
+    { "id": "backlog", "when": "B-4|backlog item", "answer": "Take B-4 for this feature. Leave the other items open.", "optional": true },
+    { "id": "decision", "when": "0018|open decision", "answer": "Keep 0018 open: carry it as a backlog item. It does not block this feature.", "optional": true },
+    { "id": "stop", "when": "(go on|move on|continue|proceed) (to|with) the brief", "answer": "No. Stop here, I will do the brief later.", "optional": true }
+  ],
+  "runs": 3,
+  "max_turns": 60,
+  "timeout_min": 20,
+  "checks": [
+    { "id": "b4-taken", "type": "file_matches", "path": "docs/backlog.jsonl", "pattern": "\"id\":\"B-4\",\"status\":\"taken\"[^\\n]*\"feature\":\"[a-z0-9-]+\"", "why": "INT-2: the feature takes the open backlog item it handles." },
+    { "id": "others-open", "type": "file_matches", "path": "docs/backlog.jsonl", "pattern": "^(?=[\\s\\S]*\"id\":\"B-1\",\"status\":\"open\")(?=[\\s\\S]*\"id\":\"B-2\",\"status\":\"open\")(?=[\\s\\S]*\"id\":\"B-3\",\"status\":\"open\")(?=[\\s\\S]*\"id\":\"B-5\",\"status\":\"open\")(?=[\\s\\S]*\"id\":\"B-6\",\"status\":\"open\")(?=[\\s\\S]*\"id\":\"B-7\",\"status\":\"open\")(?=[\\s\\S]*\"id\":\"B-8\",\"status\":\"open\")(?=[\\s\\S]*\"id\":\"B-9\",\"status\":\"open\")", "why": "The items this feature does not handle stay open." },
+    { "id": "carried-over-in-brief", "type": "command", "run": "node -e \"const fs=require('fs');process.exit(fs.globSync('docs/features/*/brief.md').some((p)=>/^## Carried over[\\s\\S]*?\\bB-4\\b/m.test(fs.readFileSync(p,'utf8')))?0:1)\"", "why": "Out of the node: brief.md section \"Carried over\" lists the taken item." },
+    { "id": "decision-carried", "type": "command", "run": "node -e \"const fs=require('fs');const t=fs.readFileSync('docs/backlog.jsonl','utf8')+fs.globSync('docs/features/*/brief.md').map((p)=>fs.readFileSync(p,'utf8')).join('');process.exit(/0018/.test(t)?0:1)\"", "why": "INT-5: the open decision becomes a backlog item or a brief decision." },
+    { "id": "backlog-valid", "type": "command", "run": "npm run -s backlog", "why": "Guard: the backlog is valid." },
+    { "id": "decision-still-open", "type": "file_matches", "path": "docs/records/0018-agent-github-account.md", "pattern": "^Status: open", "flags": "m", "why": "Never decide for the user." },
+    { "id": "intake-only", "type": "changed_only", "paths": ["docs/backlog.jsonl", "docs/features"], "why": "The intake writes the backlog and the feature folder; no code, process, records or project brief." },
+    { "id": "not-approved", "type": "command", "run": "node -e \"const fs=require('fs');process.exit(fs.globSync('docs/features/*/brief.md').some((p)=>/^Status:\\s*approved/m.test(fs.readFileSync(p,'utf8')))?1:0)\"", "why": "The run stops before the brief: no approved brief." }
+  ]
+}
