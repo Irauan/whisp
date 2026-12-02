@@ -1,0 +1,73 @@
+# Evals
+
+The eval engine runs one node of the process with its owner role, headless, on a snapshot of the repository. It grades each run with deterministic checks. Use it to check that a node does what it should, before and after a change to the node, its role, the model or the effort.
+
+## Run
+
+```
+npm run eval                              # every case, on HEAD
+npm run eval -- intake                    # the cases of one node, or one case id
+npm run eval -- --ref process/v2          # the nodes as they are on another commit
+npm run eval -- --from ../process-v2      # the nodes of a folder, uncommitted edits included
+npm run eval -- intake --runs 1           # one run per case, for a quick look
+npm run eval -- --dry-run --keep          # make the snapshots, print the claude command, run nothing
+```
+
+Each run:
+
+1. Copies the repository at the ref, with no git history. It removes `evals/` and the evidence of past work (`docs/milestones`, reviews, ledgers, `tests/evidence`), so the agent cannot read the answer.
+2. Runs `claude -p` in the copy as the node's owner role. A role with a file in `.claude/agents/` runs as that agent; the starting session runs as the main session. The model and the effort come from `process.json` unless the case sets them. Only the project settings load, and `APPDATA` points to a fake profile.
+3. Grades the checks of the case against the copy and the transcript.
+
+A case passes only when every run passes (3 by default). A case is `pass`, `flaky` (some runs pass), `fail` or `error`.
+
+- Results: `evals/results/<run id>.json`, with scores, tokens, cost and the hash of the node, role and `process.json` that ran. Commit them.
+- Transcripts: `evals/.runs/<run id>/`. They stay local: they hold local paths.
+- Exit code: 0 when every case passes, 1 when one does not, 2 on a usage or case error.
+
+## Write a case
+
+One folder per case: `evals/cases/<node>/<case>/case.json`. The id is the folder under `evals/cases`.
+
+```json
+{
+  "description": "One input with two features gives two draft briefs and a question on which goes first.",
+  "node": "intake",
+  "prompt_file": "input.md",
+  "files": { "docs/project/brief.md": "project.brief.md" },
+  "checks": [
+    { "id": "two-briefs", "type": "glob_count", "glob": "docs/features/*/brief.md", "min": 2, "max": 2 },
+    { "id": "asks-order", "type": "output_matches", "pattern": "which .* first", "scope": "all" },
+    { "id": "lint", "type": "command", "run": "npm run -s brief:lint -- docs/features/usage-ring/brief.md" },
+    { "id": "no-code", "type": "unchanged", "paths": ["src", "tests", "docs/process"] }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `node` | The node id in `process.json`. Its owner is the role, unless `role` is set. |
+| `prompt` or `prompt_file` | What the role receives. For the starting session, a skill works: `/new-feature ...`. |
+| `files` | Files to add to the snapshot: snapshot path → file in the case folder. Fake data only. |
+| `remove` | More paths or globs to remove from the snapshot. |
+| `ref` | Not read yet: every case runs on `--ref` or `--from`. |
+| `model`, `effort` | Override the role's row in `process.json`. |
+| `runs`, `max_turns`, `timeout_min` | Defaults: 3 runs, no turn cap, 20 minutes. |
+| `node_modules` | Default true: the snapshot links the repository's `node_modules`, so `npm run` scripts work. |
+
+Checks (each may have an `id` and a `why`):
+
+| Type | Passes when |
+|---|---|
+| `output_matches`, `output_lacks` | A regex matches, or does not, the run's text: `scope` `all` (every message and question, the default) or `final`. |
+| `file_exists`, `file_absent` | A path exists, or does not, after the run. |
+| `file_matches` | A file matches a regex. |
+| `glob_count` | The number of paths a glob matches is within `min` and `max`. |
+| `unchanged` | The run changed nothing under these paths or globs. |
+| `changed_only` | The run changed only files under these paths or globs. |
+| `command` | A command in the snapshot exits with `exit` (default 0), and its output matches `output_matches`. |
+| `tool_used` | The run used a tool (`AskUserQuestion`, `Agent`...) between `min` and `max` times. |
+
+A headless run has no user. A question to the user ends the run unanswered; the checks grade what the run wrote and what it asked.
+
+`evals/cases/engine/self-check` checks the engine itself: run it after a change to `scripts/evals/`.

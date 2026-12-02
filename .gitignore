@@ -435,3 +435,6 @@ FodyWeavers.xsd
 # Playwright output
 /test-results/
 /playwright-report/
+
+# Eval transcripts: local only, they hold local paths
+/evals/.runs/
