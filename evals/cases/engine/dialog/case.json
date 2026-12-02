@@ -1,0 +1,15 @@
+{
+  "description": "The engine answers a question and resumes the same session with the role. Not a test of the node.",
+  "node": "story-review",
+  "prompt": "Engine dialog check, not a review. Your whole reply is one question: ask me which code word to use, then stop. When I answer, read docs/process/nodes/story-review.md, then reply with the code word, its first heading, and the word DONE on its own line. Do not change any file.",
+  "answers": [{ "when": "code word", "answer": "The code word is teal-42." }],
+  "runs": 1,
+  "max_turns": 4,
+  "timeout_min": 5,
+  "checks": [
+    { "id": "answer-reached", "type": "output_matches", "pattern": "teal-42", "scope": "final", "why": "The answer came back in the same session." },
+    { "id": "read-node", "type": "output_matches", "pattern": "Story review", "scope": "final", "why": "The resumed turn still runs in the snapshot." },
+    { "id": "done", "type": "output_matches", "pattern": "\\bDONE\\b", "flags": "", "scope": "final" },
+    { "id": "no-edits", "type": "unchanged", "paths": ["docs", "src", "scripts", "tests", ".claude"] }
+  ]
+}

@@ -18,7 +18,7 @@ type Ruleset = {
 }
 
 const load = (file: string) => JSON.parse(read(`.github/rulesets/${file}`)) as Ruleset
-const FILES = { main: load('main.json'), milestone: load('milestone.json') }
+const FILES = { main: load('main.json'), milestone: load('release.json') }
 const ruleOf = (ruleset: Ruleset, type: string) => ruleset.rules.find((rule) => rule.type === type)
 
 /** The job ids of ci.yml, and the job ids that set their own `name:`. */
@@ -108,10 +108,10 @@ describe('both rulesets', () => {
     })
   }
 
-  it('protects main and milestone branches, and nothing more', () => {
+  it('protects main and release branches, and the milestone branches until their migration', () => {
     expect(FILES.main.conditions.ref_name).toEqual({ include: ['refs/heads/main'], exclude: [] })
     expect(FILES.milestone.conditions.ref_name).toEqual({
-      include: ['refs/heads/milestone/**'],
+      include: ['refs/heads/release/**', 'refs/heads/milestone/**'],
       exclude: []
     })
   })
@@ -120,7 +120,7 @@ describe('both rulesets', () => {
     expect(ruleOf(FILES.main, 'pull_request')?.parameters?.allowed_merge_methods).toEqual(['merge'])
   })
 
-  it('allows squash only on milestone branches', () => {
+  it('allows squash only on release branches', () => {
     expect(ruleOf(FILES.milestone, 'pull_request')?.parameters?.allowed_merge_methods).toEqual([
       'squash'
     ])

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const RULESETS_DIR = join(ROOT, '.github/rulesets')
-export const RULESET_FILES = ['main.json', 'milestone.json']
+export const RULESET_FILES = ['main.json', 'release.json']
 
 const DEFAULT_REPO = '{owner}/{repo}'
 const API_VERSION = 'X-GitHub-Api-Version: 2022-11-28'

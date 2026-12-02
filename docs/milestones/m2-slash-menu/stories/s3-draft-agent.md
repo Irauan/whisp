@@ -138,7 +138,7 @@ Fewer than in the first draft, because nothing starts at launch. The test author
 - `src/building-blocks/agent.port.ts`, `src/providers/acp/acp-agents.ts`
 - `src/app/contracts.ts`, `src/app/main/composition.ts`
 - `src/renderer/src/components/SessionComposer.tsx`, `App.tsx`
-- `docs/decisions/0012-session-settings.md` (note), `0015-agent-start-on-open.md`
+- `docs/adr/0012-session-settings.md` (note), `0015-agent-start-on-open.md`
 - `tests/acceptance/m2-slash-menu/s3/` (new)
 - S4 also changes `SessionComposer.tsx`, and needs the draft ID for its file list. S4 starts after S3 merges.
 

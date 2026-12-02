@@ -1,0 +1,1845 @@
+{
+  "version": "2.13.0",
+  "status": "active from the merge of this version to main. Each open feature then migrates (migration.md, \"Open milestones\").",
+  "kinds": {
+    "guard": [
+      "script",
+      "judgment",
+      "human"
+    ],
+    "script_state": [
+      "built",
+      "planned"
+    ],
+    "owner": [
+      "user",
+      "starting-session",
+      "coordinator",
+      "test-author",
+      "builder",
+      "reviewer",
+      "validator",
+      "advisor",
+      "architecture-reviewer"
+    ]
+  },
+  "roles": {
+    "starting-session": {
+      "model": "opus",
+      "effort": "medium",
+      "reads": [
+        "../../CLAUDE.md",
+        "README.md",
+        "escalation.md",
+        "features.md",
+        "nodes/intake.md",
+        "nodes/baseline.md",
+        "nodes/brief.md",
+        "nodes/feature-mockup.md",
+        "nodes/feature-design.md",
+        "nodes/story-design.md",
+        "nodes/retrospective.md",
+        "nodes/process-change.md"
+      ]
+    },
+    "test-author": {
+      "model": "opus",
+      "effort": "medium",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/test-author.md",
+        "escalation.md",
+        "nodes/tests.md",
+        "nodes/prototype.md"
+      ]
+    },
+    "builder": {
+      "model": "sonnet",
+      "effort": "high",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/builder.md",
+        "escalation.md",
+        "nodes/build.md",
+        "nodes/prototype.md"
+      ]
+    },
+    "reviewer": {
+      "model": "opus",
+      "effort": "medium",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/reviewer.md",
+        "escalation.md",
+        "nodes/review.md",
+        "checklists/code-review.md"
+      ]
+    },
+    "validator": {
+      "model": "opus",
+      "effort": "medium",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/validator.md",
+        "escalation.md",
+        "nodes/validation.md"
+      ]
+    },
+    "advisor": {
+      "model": "fable",
+      "effort": "default",
+      "reads": [
+        "escalation.md",
+        "../user-preferences.md"
+      ]
+    },
+    "story-reviewer": {
+      "model": "opus",
+      "effort": "medium",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/story-reviewer.md",
+        "escalation.md",
+        "nodes/story-review.md"
+      ]
+    },
+    "architecture-reviewer": {
+      "model": "opus",
+      "effort": "medium",
+      "reads": [
+        "../../CLAUDE.md",
+        "../../.claude/agents/architecture-reviewer.md",
+        "escalation.md",
+        "nodes/architecture-review.md",
+        "nodes/architecture-conformance.md",
+        "checklists/architecture.md"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "intake",
+      "file": "nodes/intake.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "origin/main",
+        "docs/backlog.jsonl",
+        "open decisions",
+        "feature ledgers",
+        "open release branches"
+      ],
+      "outputs": [
+        "brief.md sections \"Carried over\" and \"Tool probes\"",
+        "backlog items taken by this feature"
+      ],
+      "guards": [
+        {
+          "text": "The branch contains the latest origin/main",
+          "kind": "script",
+          "script": "process:intake"
+        },
+        {
+          "text": "Each carried-over item is a backlog item taken by this feature",
+          "kind": "script",
+          "script": "brief:lint"
+        },
+        {
+          "text": "Each tool assumption has a probe result",
+          "kind": "script",
+          "script": "brief:lint"
+        },
+        {
+          "text": "The backlog is valid",
+          "kind": "script",
+          "script": "backlog"
+        }
+      ],
+      "lane": "project",
+      "token_cap": null,
+      "steps": [
+        "Run `npm run process:intake`. Work on a branch that contains the latest `origin/main`.",
+        "Read `docs/project/brief.md` and the feature states that `process:features` prints.",
+        "List the draft features and draft stories. The user confirms, changes or drops each one.",
+        "List the open features and the areas they touch. Name the merge order where areas overlap.",
+        "Take each open backlog item the feature handles: `npm run backlog -- take <id> --feature <id>`.",
+        "Turn each open decision and stopped loop that intake lists into a backlog item or a brief decision.",
+        "Probe each tool assumption once, cheaply. Record each result in \"Assumptions and probes\".",
+        "Run `npm run backlog` to check the backlog."
+      ]
+    },
+    {
+      "id": "baseline",
+      "file": "nodes/baseline.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 0,
+      "when": "no docs/architecture.md exists, or the user asks to redefine the architecture",
+      "inputs": [
+        "docs/project/brief.md",
+        "docs/user-preferences.md",
+        "checklists/",
+        "the ADRs the user keeps"
+      ],
+      "outputs": [
+        "docs/architecture.md, from templates/architecture.md",
+        "docs/adr/NNNN-*.md, from templates/adr.md"
+      ],
+      "guards": [
+        {
+          "text": "Every section; ranked attributes with a scenario and a measure; each rule names a gate or the review; each ADR listed exists",
+          "kind": "script",
+          "script": "arch:lint"
+        },
+        {
+          "text": "Each new ADR has its options, consequences, confirmation and prior art",
+          "kind": "script",
+          "script": "arch:lint"
+        },
+        {
+          "text": "Decision numbers are contiguous and each has a status",
+          "kind": "script",
+          "script": "decisions:check"
+        }
+      ],
+      "lane": "project",
+      "token_cap": null,
+      "steps": [
+        "Read the project brief, the user preferences and the checklists. Do not read the code.",
+        "Rank the quality attributes from the project goals. Write a scenario and a measure for each.",
+        "Write the constraints, the context and each external system.",
+        "For each part of the stack, compare at least two options against the ranked attributes. Record the choice as an ADR from `templates/adr.md`.",
+        "Choose the style and the structure: the main parts, the modules, the dependency rule and the owner of each domain.",
+        "Choose one pattern for each cross-cutting concept.",
+        "Write the checkable rules. Give each one a gate, or mark it for the code review.",
+        "Write the risks. Run `npm run arch:lint` and `npm run decisions:check`.",
+        "Send the architecture and the ADRs to the architecture review."
+      ]
+    },
+    {
+      "id": "architecture-review",
+      "file": "nodes/architecture-review.md",
+      "owner": "architecture-reviewer",
+      "kind": "linear",
+      "runs": 0,
+      "when": "docs/architecture.md or an ADR changes, or the user asks",
+      "inputs": [
+        "docs/architecture.md",
+        "docs/adr/",
+        "the change under review",
+        "checklists/"
+      ],
+      "outputs": [
+        "verdict file docs/architecture-reviews/<hash>.json",
+        "findings with ids"
+      ],
+      "guards": [
+        {
+          "text": "A PASS verdict exists for the content of the architecture and the ADRs",
+          "kind": "script",
+          "script": "arch:lint"
+        },
+        {
+          "text": "No open serious finding",
+          "kind": "judgment"
+        },
+        {
+          "text": "User approves",
+          "kind": "human"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "AR-1",
+          "name": "Complete",
+          "fails": "A concern of the template or the checklists is missing, or a quality attribute has no scenario with a measure.",
+          "check": "`arch:lint` checks the template sections and each quality attribute row. Walk each item of `checklists/architecture.md` and the stack checklists; find where the document answers it."
+        },
+        {
+          "id": "AR-2",
+          "name": "Traceable",
+          "fails": "A decision traces to no quality attribute, constraint or project goal.",
+          "check": "For each decision and rule, name the quality attribute, constraint or goal of the project brief it serves."
+        },
+        {
+          "id": "AR-3",
+          "name": "Decided",
+          "fails": "A significant choice has no ADR, or its ADR lacks real options, trade-offs or consequences.",
+          "check": "List the choices that are costly to reverse: stack, structure, data, process model, security. Each has an ADR with at least two real options and the cost of the chosen one."
+        },
+        {
+          "id": "AR-4",
+          "name": "Backed",
+          "fails": "A choice follows no proven design or published guidance, or the source does not support it.",
+          "check": "Read the \"Prior art\" of each ADR and the solution strategy. The named design or guidance must say what the choice claims."
+        },
+        {
+          "id": "AR-5",
+          "name": "Consistent",
+          "fails": "Two ADRs, or an ADR and the architecture, contradict each other.",
+          "check": "Compare each ADR with the sections it touches and with the ADRs on the same concern. A superseded ADR is marked so."
+        },
+        {
+          "id": "AR-6",
+          "name": "Checkable",
+          "fails": "A rule has no gate and is not a code-review criterion, or the code review cannot judge it.",
+          "check": "`arch:lint` checks that each rule names a built script or \"review\". For each \"review\" rule, decide whether a reviewer can judge it from a diff."
+        },
+        {
+          "id": "AR-7",
+          "name": "True to the stack",
+          "fails": "A choice breaks the official guidance of a part of the stack.",
+          "check": "Compare each choice with `checklists/electron.md`, `react.md` and `typescript.md`, and the official docs they point to."
+        },
+        {
+          "id": "AR-8",
+          "name": "Risks known",
+          "fails": "A risk has no impact or mitigation, or a change does not say what it supersedes.",
+          "check": "Each row of \"Risks\" has an impact and a mitigation. Each new ADR names what it supersedes, or says it supersedes nothing."
+        }
+      ],
+      "lane": "project",
+      "token_cap": null,
+      "steps": [
+        "Read the change, `docs/architecture.md`, the ADRs and the checklists. Do not read the code.",
+        "On a first review or on request, review the whole document. Otherwise review the change and its consistency with the rest.",
+        "Judge each criterion pass or fail. Give each finding its criterion, evidence, priority and fix.",
+        "Write the verdict: `npm run process:verdict -- --node architecture-review --verdict PASS|FAIL --criteria AR-1=pass,...`.",
+        "On PASS, show the user the verdict. Set `Status: approved` on the approval of the user."
+      ]
+    },
+    {
+      "id": "architecture-conformance",
+      "file": "nodes/architecture-conformance.md",
+      "owner": "architecture-reviewer",
+      "kind": "linear",
+      "runs": 0,
+      "when": "an architecture change passes its review, or the user asks",
+      "inputs": [
+        "code",
+        "docs/architecture.md",
+        "docs/adr/",
+        "the last conformance report",
+        "feature.json owns"
+      ],
+      "outputs": [
+        "docs/architecture-reviews/conformance-<date>.md",
+        "technical debt items in the backlog"
+      ],
+      "guards": [
+        {
+          "text": "The dependency rules hold, or each break is a debt item",
+          "kind": "script",
+          "script": "architecture"
+        },
+        {
+          "text": "Each gap cites a rule or an ADR, and file:line",
+          "kind": "judgment"
+        },
+        {
+          "text": "The backlog is valid; each debt item has a rule, evidence and a fix",
+          "kind": "script",
+          "script": "backlog"
+        },
+        {
+          "text": "User sets the priority of each debt item",
+          "kind": "human"
+        }
+      ],
+      "lane": "project",
+      "token_cap": null,
+      "steps": [
+        "Run `npm run architecture`, `npm run lint` and `npm run typecheck`. Each failure is a gap.",
+        "For each rule that the code review checks, and for the confirmation of each ADR, search the code. Record each gap with `file:line`.",
+        "Check the writes of each domain against the `owns` of its feature.",
+        "Compare with the last report: new, paid and growing debt.",
+        "Report the totals and each gap. The starting session writes the report and adds each new gap: `npm run backlog -- add --debt`.",
+        "Show the user the report. The user sets the priority of each debt item."
+      ]
+    },
+    {
+      "id": "brief",
+      "file": "nodes/brief.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "intake output",
+        "docs/project/brief.md",
+        "docs/user-preferences.md",
+        "the prototype, for a feature found there"
+      ],
+      "outputs": [
+        "docs/project/brief.md, updated",
+        "docs/features/<id>/feature.json for each feature, drafts included",
+        "docs/features/<id>/brief.md for the feature that starts",
+        "draft stories in the backlog"
+      ],
+      "guards": [
+        {
+          "text": "Project brief: goals, every feature, no feature-level section",
+          "kind": "script",
+          "script": "brief:lint"
+        },
+        {
+          "text": "Feature brief: a goal, check ids, a draft for each deferred item",
+          "kind": "script",
+          "script": "brief:lint"
+        },
+        {
+          "text": "One owner per domain; state limits hold",
+          "kind": "script",
+          "script": "process:features"
+        },
+        {
+          "text": "Each check is testable",
+          "kind": "judgment"
+        },
+        {
+          "text": "You approve the briefs and the skeleton; `brief:lint --approved` checks the status",
+          "kind": "human"
+        }
+      ],
+      "lane": "project",
+      "token_cap": null,
+      "steps": [
+        "Study the code, the documents, the project brief and past decisions.",
+        "Update `docs/project/brief.md`: goals, constraints, non-goals and the features table.",
+        "Write `feature.json` for each feature, drafts included, with the domains it owns.",
+        "Add the draft stories: `npm run backlog -- add --story --draft --feature <id>`.",
+        "Write `docs/features/<id>/brief.md` for the feature that starts, from `templates/feature.brief.md`.",
+        "Propose the skeleton and the deferred items, each with its default and its draft feature.",
+        "Recommend the route: mockup, prototype, or none. Give the reason.",
+        "Each turn, raise the open points. Repeat until none is left.",
+        "Run `npm run brief:lint` on both briefs and `npm run process:features`.",
+        "On the user's approval, set `Status: approved`. Run `npm run brief:lint -- <brief> --approved`."
+      ]
+    },
+    {
+      "id": "feature-mockup",
+      "file": "nodes/feature-mockup.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 1,
+      "lane": "design",
+      "when": "the screens are static enough to decide by looking at them",
+      "inputs": [
+        "brief.md",
+        "the existing screens and components"
+      ],
+      "outputs": [
+        "mockups/<screen>.mockup.html: every screen and state of the feature, on fake data",
+        "mockups/decisions.md: each decision made while trying the screens that no screen shows"
+      ],
+      "guards": [
+        {
+          "text": "You look at the screens and approve",
+          "kind": "human"
+        }
+      ],
+      "token_cap": null,
+      "steps": [
+        "Read the feature brief: skeleton, deferred items, user experience.",
+        "Mock each screen and state in `mockups/<screen>.mockup.html`, with existing components and fake data.",
+        "Add the states screens miss: empty, loading, error, long text, many items.",
+        "Mark placeholder text with `data-placeholder`. Name each new visual element for approval.",
+        "Record decisions no screen shows in `mockups/decisions.md`.",
+        "Show the user the screens. Change them until the user approves."
+      ]
+    },
+    {
+      "id": "feature-design",
+      "file": "nodes/feature-design.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 1,
+      "lane": "design",
+      "inputs": [
+        "brief.md",
+        "approved mockups or prototype snapshots, and mockups/decisions.md",
+        "docs/architecture.md",
+        "docs/adr/"
+      ],
+      "outputs": [
+        "stories.json: id, title, checks, areas, needs and priority of each story, for scripts",
+        "feature.spec.md, for agents: screens and what is final, glossary from the mockup labels, hidden behavior, shared data and interfaces, ADRs",
+        "proposed ADRs in docs/adr/",
+        "forecast from process:estimate"
+      ],
+      "guards": [
+        {
+          "text": "stories.json matches its schema; each brief check maps to a story; needs form no cycle; each glossary term is on an approved screen; each hidden behavior has your answer",
+          "kind": "script",
+          "script": "design:lint"
+        },
+        {
+          "text": "You approve the summary of design:lint: the stories, their priorities and the hidden behavior",
+          "kind": "human"
+        }
+      ],
+      "token_cap": null,
+      "steps": [
+        "Read the brief, the approved screens, `mockups/decisions.md`, the architecture and the ADRs.",
+        "Cut the stories as vertical slices along the screens. A walking skeleton comes first.",
+        "Write `stories.json`: id, title, checks, areas, needs, priority, and `writes` for each story that writes data.",
+        "Make each draft story of the feature a story here, or drop it with a reason.",
+        "Write `feature.spec.md` from the template: screens, glossary, shared data and interfaces, ADRs, hidden behavior.",
+        "Propose an ADR from `templates/adr.md` for each architecture change. The architecture review checks it; stories that need it wait.",
+        "Run `npm run design:lint`. Show the user `npm run design:lint -- <folder> --summary`.",
+        "The user sets the priorities and answers the hidden behavior. Run `design:lint` with `--approved`."
+      ]
+    },
+    {
+      "id": "story-design",
+      "file": "nodes/story-design.md",
+      "owner": "starting-session",
+      "kind": "per-story",
+      "runs": 1,
+      "lane": "design",
+      "inputs": [
+        "feature.spec.md",
+        "stories.json",
+        "approved mockups",
+        "brief.md",
+        "docs/adr/"
+      ],
+      "outputs": [
+        "stories/<story>.story.spec.md",
+        "stories/<story>.mockup.html, only for a screen the feature mockups lack"
+      ],
+      "guards": [
+        {
+          "text": "All sections filled; a story in stories.json; only glossary terms in quoted UI text; no renamed term; mockups exist; each missing path lies in the areas of the story or its needs",
+          "kind": "script",
+          "script": "spec:lint"
+        }
+      ],
+      "token_cap": null,
+      "steps": [
+        "Read `feature.spec.md`, `stories.json`, the approved screens and the brief.",
+        "Write `stories/<story>.story.spec.md` from the template.",
+        "Link the approved screens. Mock only a screen the feature lacks.",
+        "Write what the story does not do. Turn each hidden-behavior answer it touches into a spec rule.",
+        "Return a need for a new shared term, contract or area to the feature design.",
+        "Run `npm run spec:lint`."
+      ]
+    },
+    {
+      "id": "prototype",
+      "file": "nodes/prototype.md",
+      "owner": "builder",
+      "kind": "linear",
+      "runs": 1,
+      "when": "you need to see looks or behavior working: motion, navigation, paths, rules",
+      "inputs": [
+        "brief.md",
+        "the real components and styles",
+        "docs/adr/0019-dev-only-prototypes.md"
+      ],
+      "outputs": [
+        "prototype/<feature> branch: src/prototypes/<feature>/ in the real app, on a fake store and fake data; it never merges",
+        "tests/scenarios/<feature>/, by the test author: each path you validated, as steps and an expected result",
+        "mockups/<screen>-<state>.snapshot.html: each state a scenario reaches, as reduced HTML",
+        "mockups/decisions.md: each decision no screen shows",
+        "a full brief and feature.json for each feature found"
+      ],
+      "guards": [
+        {
+          "text": "Each scenario passes on the prototype and saves its snapshots",
+          "kind": "script",
+          "script": "proto:snapshot"
+        },
+        {
+          "text": "The prototype branch never merges",
+          "kind": "script",
+          "script": "merge:guard"
+        },
+        {
+          "text": "You try it and approve",
+          "kind": "human"
+        }
+      ],
+      "lane": "design",
+      "token_cap": null,
+      "steps": [
+        "Read the feature brief and ADR 0019. Branch `prototype/<feature>` from the base.",
+        "Build the skeleton and what the user asks to see in `src/prototypes/<feature>/`.",
+        "Open it with `npm run proto -- <feature>`. The user tries it.",
+        "Record each behavior the user sees that no snapshot shows in `mockups/decisions.md`.",
+        "Write a full brief and `feature.json` for each feature found. A brief that fails `brief:lint` goes to the brief.",
+        "The test author writes a scenario for each validated path in `tests/scenarios/<feature>/`.",
+        "Run `npm run proto:snapshot -- <feature>`. Commit the snapshots with the design.",
+        "The user approves. Never merge the prototype branch."
+      ]
+    },
+    {
+      "id": "story-review",
+      "file": "nodes/story-review.md",
+      "owner": "story-reviewer",
+      "kind": "per-story",
+      "runs": 1,
+      "lane": "design",
+      "inputs": [
+        "spec",
+        "stories.json",
+        "brief.md",
+        "approved mockups",
+        "feature.spec.md",
+        "code",
+        "docs/architecture.md",
+        "docs/adr/"
+      ],
+      "outputs": [
+        "verdict per criterion",
+        "hot items",
+        "a ready story in the backlog"
+      ],
+      "guards": [
+        {
+          "text": "A verdict on every criterion; PASS only when all pass",
+          "kind": "script",
+          "script": "process:verdict"
+        },
+        {
+          "text": "You approve the hot items and any gap mockup",
+          "kind": "human"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "SR-1",
+          "name": "Traceable",
+          "fails": "A rule traces to no brief check, or enters a non-goal.",
+          "check": "Map each rule to a check of the story in stories.json and the brief. Read the non-goals of the brief."
+        },
+        {
+          "id": "SR-2",
+          "name": "Testable",
+          "fails": "A rule has no outcome a test can observe.",
+          "check": "Name for each rule what a test sees: a screen state, a saved value, an IPC reply or an error."
+        },
+        {
+          "id": "SR-3",
+          "name": "Complete",
+          "fails": "A flow lacks an entry or an exit, or a mockup control lacks a rule.",
+          "check": "Walk each flow from entry to exit. Match each control of the linked screens to a rule."
+        },
+        {
+          "id": "SR-4",
+          "name": "True to the code",
+          "fails": "It assumes a file, API or IPC name that nothing provides.",
+          "check": "`spec:lint` fails a missing path outside the areas. Grep the code for each API, IPC and event name the spec uses."
+        },
+        {
+          "id": "SR-5",
+          "name": "True to the ADRs",
+          "fails": "It contradicts an accepted ADR, or needs an unaccepted one.",
+          "check": "Read each ADR the spec and `feature.spec.md` name: its status, decision and consequences."
+        },
+        {
+          "id": "SR-6",
+          "name": "True to the feature design",
+          "fails": "It breaks an approved screen, answer, term or contract, or touches an undeclared area.",
+          "check": "Compare with the screens, glossary, hidden-behavior answers and shared interfaces of `feature.spec.md`, and the areas in stories.json. `spec:lint` checks terms, renames and new paths."
+        },
+        {
+          "id": "SR-7",
+          "name": "Consistent",
+          "fails": "Two rules contradict each other.",
+          "check": "Compare the rules that touch the same state, value or message."
+        },
+        {
+          "id": "SR-8",
+          "name": "Buildable alone",
+          "fails": "With its needs done, a builder would still ask a question.",
+          "check": "List the questions a builder would ask. The spec, its needs or the ADRs answer each one."
+        },
+        {
+          "id": "SR-9",
+          "name": "Small",
+          "fails": "One builder run cannot finish it, or it splits into two stories that each change what a user or a test sees.",
+          "check": "Count its flows, states, areas and interfaces. A split goes back to the feature design."
+        },
+        {
+          "id": "SR-10",
+          "name": "Edge cases",
+          "fails": "An input or a state lacks its error, empty, limit or restart case.",
+          "check": "For each input and state, find the rule for each case. Each hidden-behavior answer the story touches is a rule."
+        },
+        {
+          "id": "SR-11",
+          "name": "Quality needs",
+          "fails": "A quality need the story touches has no measurable rule, or a rule breaks a ranked quality attribute.",
+          "check": "Read the quality attributes of `docs/architecture.md`, or the ADRs when it has none. Each one the story touches needs a rule with a measure."
+        },
+        {
+          "id": "SR-12",
+          "name": "Bounded",
+          "fails": "\"Not in this story\" leaves out a nearby behavior that a builder could build or skip.",
+          "check": "List the behaviors next to its flows on the screens and in the brief. Each one is in the spec or in \"Not in this story\"."
+        }
+      ],
+      "token_cap": null,
+      "steps": [
+        "Read the spec, `stories.json`, the brief, the approved screens, `feature.spec.md`, the code, the architecture and the ADRs.",
+        "Give each criterion a verdict, as its \"how to check\" says. Give each finding its rule, evidence and fix.",
+        "Write the verdict with `npm run process:verdict`.",
+        "On PASS and the user's approval of hot items, the starting session adds the story: `npm run backlog -- add --story`."
+      ]
+    },
+    {
+      "id": "backlog",
+      "file": "nodes/backlog.md",
+      "owner": "engine",
+      "kind": "hub",
+      "runs": 0,
+      "inputs": [
+        "ready stories",
+        "regressions",
+        "failed checks",
+        "rejections",
+        "follow-ups"
+      ],
+      "outputs": [
+        "the next story to build"
+      ],
+      "guards": [
+        {
+          "text": "The backlog is valid",
+          "kind": "script",
+          "script": "backlog"
+        },
+        {
+          "text": "Next story: highest priority, needs done, no shared area, a free slot",
+          "kind": "script",
+          "script": "engine:next"
+        }
+      ],
+      "lane": "engine",
+      "steps": [
+        "Run `npm run backlog` to check the backlog.",
+        "Run `npm run engine:next`. Start the story it names.",
+        "Turn each regression, failed check or rejection into a story."
+      ]
+    },
+    {
+      "id": "tests",
+      "file": "nodes/tests.md",
+      "owner": "test-author",
+      "kind": "per-story",
+      "runs": 1,
+      "skip_when": "the story changes no behavior",
+      "inputs": [
+        "story spec and mockups",
+        "prototype scenarios of the story",
+        "brief checks"
+      ],
+      "outputs": [
+        "tests/acceptance/<feature>/<story>/*",
+        "tests/locks.json entries"
+      ],
+      "guards": [
+        {
+          "text": "Each test names a check id",
+          "kind": "script",
+          "script": "tests:lint"
+        },
+        {
+          "text": "Each test fails",
+          "kind": "script",
+          "script": "tests:red"
+        },
+        {
+          "text": "Each test fails for the expected reason",
+          "kind": "judgment"
+        }
+      ],
+      "lane": "engine",
+      "token_cap": null,
+      "steps": [
+        "Read the story spec, its screens, the prototype scenarios of the story and the brief checks.",
+        "Write one acceptance test per check or spec rule. Name its id in the title.",
+        "Run `npm run tests:lint` and `npm run tests:red`. Each test fails for the expected reason.",
+        "Lock the tests. Commit tests and lock entries before any code. Put each failure message in the PR."
+      ]
+    },
+    {
+      "id": "build",
+      "file": "nodes/build.md",
+      "owner": "builder",
+      "kind": "per-story",
+      "runs": 1,
+      "inputs": [
+        "locked tests",
+        "story spec",
+        "approved mockups",
+        "feature.spec.md",
+        "docs/architecture.md",
+        "the prototype branch: copy from it, never import it"
+      ],
+      "outputs": [
+        "code and unit tests",
+        "story PR",
+        "tests/evidence/<branch>.json",
+        "the prototype paths stories.json gives the story: brought only when needed, then deleted"
+      ],
+      "guards": [
+        {
+          "text": "typecheck, lint, architecture, unit pass locally",
+          "kind": "script",
+          "script": "process:prepush"
+        },
+        {
+          "text": "Lock check passes",
+          "kind": "script",
+          "script": "lock"
+        },
+        {
+          "text": "Story evidence matches the head",
+          "kind": "script",
+          "script": "acceptance:story"
+        },
+        {
+          "text": "CI is green",
+          "kind": "script",
+          "script": "ci"
+        },
+        {
+          "text": "Production code never imports src/prototypes/ or the dev-only route (dependency-cruiser, ADR 0019)",
+          "kind": "script",
+          "script": "architecture"
+        }
+      ],
+      "lane": "engine",
+      "token_cap": null,
+      "steps": [
+        "Read the locked tests, the spec, the screens, `feature.spec.md` and the architecture.",
+        "Copy what you need from the prototype branch. Never import it.",
+        "Make the locked tests pass through TDD, unit tests first.",
+        "Delete the prototype paths the story brought.",
+        "Run `npm run process:prepush`. Review your diff against the spec once.",
+        "Run the story scope of the acceptance tests from a clean copy. Commit the evidence last.",
+        "Open or update the story PR. Record each advisor decision in it."
+      ]
+    },
+    {
+      "id": "review",
+      "file": "nodes/review.md",
+      "owner": "reviewer",
+      "kind": "per-story",
+      "runs": 1,
+      "inputs": [
+        "story diff",
+        "story spec",
+        "docs/adr/"
+      ],
+      "outputs": [
+        "review verdict file with finding ids"
+      ],
+      "guards": [
+        {
+          "text": "Verdict file exists for the head SHA",
+          "kind": "script",
+          "script": "process:verdict"
+        },
+        {
+          "text": "No open serious finding",
+          "kind": "judgment"
+        },
+        {
+          "text": "The production states match the prototype snapshots",
+          "kind": "script",
+          "script": "proto:compare"
+        },
+        {
+          "text": "Prototype code only at the paths stories.json gives the story",
+          "kind": "judgment"
+        }
+      ],
+      "lane": "engine",
+      "token_cap": null,
+      "steps": [
+        "Read the story diff, the spec, its screens and the ADRs.",
+        "Check what the story changed against its checks, the rules of `docs/architecture.md` that the code review checks, and `checklists/code-review.md`.",
+        "Run `npm run proto:compare` when the feature has a prototype.",
+        "Report each finding with an id and evidence. Write the verdict with `npm run process:verdict`."
+      ]
+    },
+    {
+      "id": "merge",
+      "file": "nodes/merge.md",
+      "owner": "engine",
+      "kind": "per-story",
+      "runs": 0,
+      "inputs": [
+        "PASS verdict for the head commit",
+        "green CI"
+      ],
+      "outputs": [
+        "squash commit on release/<id>",
+        "the story marked done in the backlog"
+      ],
+      "guards": [
+        {
+          "text": "PASS verdict for the head, CI green, base release/<id>, squash",
+          "kind": "script",
+          "script": "merge:guard"
+        }
+      ],
+      "lane": "engine",
+      "steps": [
+        "Run `npm run merge:guard -- --pr <n> --feature <id>`.",
+        "Mark the story done: `npm run backlog -- done <id> --by <PR>`.",
+        "Update each open story PR to the same branch."
+      ]
+    },
+    {
+      "id": "regression",
+      "file": "nodes/regression.md",
+      "owner": "engine",
+      "kind": "auto",
+      "runs": 0,
+      "inputs": [
+        "release branch head"
+      ],
+      "outputs": [
+        "a bugfix story in the backlog for each failing test"
+      ],
+      "guards": [
+        {
+          "text": "The full suite passes on the release branch head",
+          "kind": "script",
+          "script": "process:regression"
+        }
+      ],
+      "lane": "engine",
+      "when": "a nightly run is scheduled",
+      "steps": [
+        "Run `npm run process:regression -- --feature <id>` on the release head.",
+        "Each failure becomes a `bugfix/` story at the top priority."
+      ]
+    },
+    {
+      "id": "validation",
+      "file": "nodes/validation.md",
+      "owner": "validator",
+      "kind": "linear",
+      "runs": 1,
+      "inputs": [
+        "release branch head, all its stories done",
+        "brief",
+        "specs"
+      ],
+      "outputs": [
+        "tests/evidence/full.json and signature",
+        "validation.md"
+      ],
+      "guards": [
+        {
+          "text": "Every story of the feature is done",
+          "kind": "script",
+          "script": "backlog"
+        },
+        {
+          "text": "Each brief check has evidence; no prototype folder remains",
+          "kind": "script",
+          "script": "validation:lint"
+        },
+        {
+          "text": "Full suite passes on the first try",
+          "kind": "script",
+          "script": "acceptance"
+        }
+      ],
+      "lane": "release",
+      "token_cap": null,
+      "steps": [
+        "Check that every story of the feature is done and no prototype folder remains.",
+        "Run the full acceptance suite locally on the release head from a clean copy. The user signs it.",
+        "Run the live checks of the brief in a temporary data folder.",
+        "Write `validation.md`: a verdict and evidence for each brief check.",
+        "Run `npm run validation:lint`. Report each regression with its likely story."
+      ]
+    },
+    {
+      "id": "acceptance",
+      "file": "nodes/acceptance.md",
+      "owner": "user",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "acceptance packet"
+      ],
+      "outputs": [
+        "accept and merge release/<id> to main, or reject",
+        "rejections and accepted deviations as backlog items"
+      ],
+      "guards": [
+        {
+          "text": "You decide and you merge to main",
+          "kind": "human"
+        }
+      ],
+      "lane": "release",
+      "steps": [
+        "Run `npm run decisions:collect` and `npm run acceptance:packet`.",
+        "The user accepts, accepts with deviations, or rejects.",
+        "On accept, the user merges `release/<id>` to `main`. Open release branches sync.",
+        "Deviations and rejections become backlog items."
+      ]
+    },
+    {
+      "id": "retrospective",
+      "file": "nodes/retrospective.md",
+      "owner": "starting-session",
+      "kind": "linear",
+      "runs": 0,
+      "inputs": [
+        "ledger",
+        "validation.md",
+        "rule citations"
+      ],
+      "outputs": [
+        "retrospective.md",
+        "proposed rules",
+        "follow-ups as backlog items"
+      ],
+      "guards": [
+        {
+          "text": "Learning budget holds",
+          "kind": "script",
+          "script": "process:check"
+        },
+        {
+          "text": "User approves each new rule",
+          "kind": "human"
+        }
+      ],
+      "lane": "release",
+      "token_cap": null,
+      "steps": [
+        "Report the ledger totals: runs per node, iterations per loop, caps reached.",
+        "Turn each failure into a script, a test or a lint rule.",
+        "Run `npm run rules:usage`. Propose removing rules with no citation in two features.",
+        "Propose new text rules, each with its cases and a replay.",
+        "Add each follow-up to the backlog."
+      ]
+    },
+    {
+      "id": "hotfix",
+      "file": "nodes/hotfix.md",
+      "owner": "builder",
+      "kind": "lane",
+      "runs": 2,
+      "inputs": [
+        "defect on main"
+      ],
+      "outputs": [
+        "hotfix/<name> PR to main",
+        "sync to each open release branch"
+      ],
+      "guards": [
+        {
+          "text": "Failing test first, reviewer PASS",
+          "kind": "script",
+          "script": "merge:guard"
+        },
+        {
+          "text": "User merges to main",
+          "kind": "human"
+        }
+      ],
+      "lane": "release",
+      "token_cap": null,
+      "steps": [
+        "Branch `hotfix/<name>` from `main`. Write a failing test, then the fix.",
+        "A reviewer checks it. The user merges it to `main`.",
+        "Sync `main` into each open release branch."
+      ]
+    },
+    {
+      "id": "process-change",
+      "file": "nodes/process-change.md",
+      "owner": "starting-session",
+      "kind": "lane",
+      "runs": 1,
+      "inputs": [
+        "approved rule or structure change"
+      ],
+      "outputs": [
+        "PR to main",
+        "CHANGELOG.md entry"
+      ],
+      "guards": [
+        {
+          "text": "process:check passes, CHANGELOG has an entry for the version",
+          "kind": "script",
+          "script": "process:check"
+        },
+        {
+          "text": "User merges",
+          "kind": "human"
+        }
+      ],
+      "lane": "release",
+      "token_cap": null,
+      "steps": [
+        "Get the user's approval of the change.",
+        "Change `process.json` and the node files. Run `npm run process:render` and `npm run process:map`.",
+        "Add a `CHANGELOG.md` entry. Run `npm run process:check`.",
+        "Open one `chore/<name>` PR to `main`."
+      ]
+    },
+    {
+      "id": "release-sync",
+      "file": "nodes/release-sync.md",
+      "owner": "engine",
+      "kind": "lane",
+      "runs": 0,
+      "inputs": [
+        "a merge to main while release branches are open"
+      ],
+      "outputs": [
+        "one sync commit on a branch from the target"
+      ],
+      "guards": [
+        {
+          "text": "git diff against the source tree is empty for the synced paths",
+          "kind": "script",
+          "script": "sync:check"
+        }
+      ],
+      "lane": "engine",
+      "steps": [
+        "Make a branch from the target. Commit the source tree in one commit.",
+        "Run `npm run sync:check`.",
+        "Record the runs in the ledger of the later feature."
+      ]
+    },
+    {
+      "id": "waiting",
+      "file": "nodes/waiting.md",
+      "owner": "user",
+      "kind": "interrupt",
+      "runs": 0,
+      "inputs": [
+        "question or approval prompt"
+      ],
+      "outputs": [
+        "answer recorded in user-answers"
+      ],
+      "guards": [
+        {
+          "text": "Answer given",
+          "kind": "human"
+        }
+      ],
+      "lane": "engine",
+      "steps": [
+        "Park the story with its open question. Continue independent stories.",
+        "Send all open questions together.",
+        "When nothing can run, write a status note and stop."
+      ]
+    },
+    {
+      "id": "stopped",
+      "file": "nodes/stopped.md",
+      "owner": "user",
+      "kind": "breaker",
+      "runs": 0,
+      "inputs": [
+        "a loop cap reached, or a stop rule"
+      ],
+      "outputs": [
+        "user decision recorded in the ledger"
+      ],
+      "guards": [
+        {
+          "text": "User decides; a resume carries a new cap and a reason",
+          "kind": "script",
+          "script": "process:ledger"
+        }
+      ],
+      "lane": "engine",
+      "steps": [
+        "Tell the user the loop, the iterations, the repeating findings and one proposal.",
+        "Record the user's decision with `npm run process:ledger`."
+      ]
+    }
+  ],
+  "edges": [
+    [
+      "intake",
+      "baseline",
+      "no docs/architecture.md, or you ask to redefine it"
+    ],
+    [
+      "intake",
+      "brief",
+      "architecture exists"
+    ],
+    [
+      "baseline",
+      "architecture-review",
+      "architecture written"
+    ],
+    [
+      "architecture-review",
+      "baseline",
+      "FAIL verdict",
+      "R"
+    ],
+    [
+      "architecture-review",
+      "brief",
+      "PASS on a baseline, you approved"
+    ],
+    [
+      "architecture-review",
+      "architecture-conformance",
+      "PASS, you approved"
+    ],
+    [
+      "architecture-conformance",
+      "backlog",
+      "technical debt items"
+    ],
+    [
+      "feature-design",
+      "architecture-review",
+      "an ADR changes the architecture"
+    ],
+    [
+      "architecture-review",
+      "feature-design",
+      "verdict on its ADR; FAIL returns the findings",
+      "R"
+    ],
+    [
+      "*",
+      "architecture-review",
+      "you ask for a review"
+    ],
+    [
+      "*",
+      "architecture-conformance",
+      "you ask for a review"
+    ],
+    [
+      "brief",
+      "feature-mockup",
+      "approved; static screens"
+    ],
+    [
+      "brief",
+      "prototype",
+      "approved; looks or behavior to see working"
+    ],
+    [
+      "brief",
+      "feature-design",
+      "approved; no screens, or its screens are prototype snapshots"
+    ],
+    [
+      "feature-mockup",
+      "feature-design",
+      "you approved the screens"
+    ],
+    [
+      "prototype",
+      "feature-design",
+      "you approved the prototype"
+    ],
+    [
+      "prototype",
+      "brief",
+      "a found feature's brief fails brief:lint"
+    ],
+    [
+      "feature-design",
+      "feature-mockup",
+      "a screen is missing, or the flow does not split",
+      "M"
+    ],
+    [
+      "feature-design",
+      "prototype",
+      "a state is missing, or the flow does not split",
+      "M"
+    ],
+    [
+      "feature-design",
+      "story-design",
+      "you approved the stories"
+    ],
+    [
+      "story-design",
+      "story-review",
+      "spec written"
+    ],
+    [
+      "story-review",
+      "story-design",
+      "serious finding",
+      "A"
+    ],
+    [
+      "story-review",
+      "feature-design",
+      "needs a shared change or a split",
+      "A"
+    ],
+    [
+      "story-review",
+      "backlog",
+      "PASS, you approved"
+    ],
+    [
+      "backlog",
+      "tests",
+      "engine:next picks a story",
+      "I"
+    ],
+    [
+      "backlog",
+      "build",
+      "no behavior change"
+    ],
+    [
+      "tests",
+      "build",
+      "tests fail as expected"
+    ],
+    [
+      "build",
+      "tests",
+      "dispute approved",
+      "B"
+    ],
+    [
+      "build",
+      "review",
+      "CI green"
+    ],
+    [
+      "review",
+      "build",
+      "FAIL verdict",
+      "C"
+    ],
+    [
+      "review",
+      "merge",
+      "PASS verdict"
+    ],
+    [
+      "merge",
+      "backlog",
+      "a slot is free",
+      "I"
+    ],
+    [
+      "merge",
+      "regression",
+      "nightly, when scheduled"
+    ],
+    [
+      "regression",
+      "backlog",
+      "regression story",
+      "E"
+    ],
+    [
+      "merge",
+      "validation",
+      "every story of the feature is done"
+    ],
+    [
+      "validation",
+      "backlog",
+      "failed check",
+      "E"
+    ],
+    [
+      "validation",
+      "acceptance",
+      "each check has evidence"
+    ],
+    [
+      "acceptance",
+      "backlog",
+      "rejected: new stories",
+      "F"
+    ],
+    [
+      "acceptance",
+      "retrospective",
+      "accepted, merged to main"
+    ],
+    [
+      "retrospective",
+      "backlog",
+      "follow-ups",
+      "G"
+    ],
+    [
+      "retrospective",
+      "process-change",
+      "approved rule"
+    ],
+    [
+      "acceptance",
+      "hotfix",
+      "defect found later"
+    ],
+    [
+      "acceptance",
+      "release-sync",
+      "main moved"
+    ],
+    [
+      "release-sync",
+      "merge",
+      "branches synced"
+    ],
+    [
+      "*",
+      "waiting",
+      "question or prompt",
+      "W"
+    ],
+    [
+      "waiting",
+      "*",
+      "answered",
+      "W"
+    ],
+    [
+      "*",
+      "stopped",
+      "iteration or token cap",
+      "H"
+    ],
+    [
+      "stopped",
+      "*",
+      "you resume with new caps",
+      "H"
+    ]
+  ],
+  "loops": [
+    {
+      "id": "A",
+      "name": "story review",
+      "verifier": "reviewer run on one story spec",
+      "iteration": "one FAIL verdict on one story spec",
+      "cap": 2,
+      "same_item_cap": 2,
+      "on_cap": "stopped",
+      "data": "m3: 5 FAIL runs of one review over the whole set, while stories were added. m1b: 1 FAIL."
+    },
+    {
+      "id": "M",
+      "name": "screens",
+      "verifier": "user",
+      "iteration": "one return from the feature design to the mockups or the prototype",
+      "cap": 2,
+      "on_cap": "waiting",
+      "data": "New in 2.7; the prototype joins it in 2.8. m1: the hand test changed screens after the build."
+    },
+    {
+      "id": "B",
+      "name": "test dispute",
+      "verifier": "test author; the user at the cap",
+      "iteration": "one approved dispute on one test",
+      "cap": 1,
+      "same_item_cap": 1,
+      "on_cap": "waiting",
+      "data": "0 disputes in m0 and m1."
+    },
+    {
+      "id": "C",
+      "name": "rework",
+      "verifier": "reviewer",
+      "iteration": "one FAIL verdict on one story",
+      "cap": 3,
+      "same_item_cap": 2,
+      "on_cap": "stopped",
+      "data": "m0: 9 FAIL over 8 stories, max 3 (S5). m1: max 3 (S4, S9)."
+    },
+    {
+      "id": "E",
+      "name": "full suite",
+      "verifier": "full acceptance suite, run locally and signed",
+      "iteration": "one failing full run on the release branch",
+      "cap": 2,
+      "same_item_cap": 2,
+      "on_cap": "stopped",
+      "data": "m1: 2 validation rounds."
+    },
+    {
+      "id": "F",
+      "name": "rejection",
+      "verifier": "user",
+      "iteration": "one rejection",
+      "cap": 2,
+      "on_cap": "brief",
+      "data": "0 rejections."
+    },
+    {
+      "id": "G",
+      "name": "learning",
+      "verifier": "user",
+      "iteration": "one feature",
+      "cap": 3,
+      "unit": "new text rules per feature",
+      "on_cap": "next feature",
+      "data": "m0 proposed 4 rules; several rules came from one case."
+    },
+    {
+      "id": "H",
+      "name": "breaker",
+      "verifier": "user",
+      "iteration": "one resume",
+      "cap": 1,
+      "unit": "resumes per loop per story",
+      "on_cap": "brief",
+      "data": "7 budget raises in m0, m1 and m1b."
+    },
+    {
+      "id": "I",
+      "name": "engine",
+      "verifier": "engine:next",
+      "iteration": "one story started",
+      "cap": 6,
+      "unit": "stories building at once, from any feature",
+      "on_cap": "wait for a free slot",
+      "data": "m1: 6 rebuilds from stacked branches. engine:next never starts two stories that share an area."
+    },
+    {
+      "id": "W",
+      "name": "interrupt",
+      "verifier": "user",
+      "iteration": "one open question",
+      "cap": 1,
+      "unit": "questions per batch: all open questions go together",
+      "on_cap": "park the story",
+      "data": "Prompts moved to gh to avoid waits."
+    },
+    {
+      "id": "R",
+      "name": "architecture review",
+      "verifier": "architecture reviewer",
+      "iteration": "one FAIL verdict on one architecture change",
+      "cap": 2,
+      "same_item_cap": 2,
+      "on_cap": "stopped",
+      "data": "New in 2.11."
+    }
+  ],
+  "budgets": {
+    "loops": "Each loop has an execution cap in \"loops\". Each agent stage has a token cap per run (node token_cap). A cap of null is not set yet. Linear and per-story nodes have fixed runs.",
+    "forecast": "process:estimate runs at the design review, when the stories are known. It informs; it does not stop.",
+    "instructions": {
+      "unit": "words",
+      "files": {
+        "README.md": 450,
+        "escalation.md": 450,
+        "budgets.md": 500,
+        "scripts.md": 500,
+        "nodes/*.md": 450,
+        "../../CLAUDE.md": 250,
+        "../../.claude/agents/*.md": 150,
+        "../user-preferences.md": 600,
+        "features.md": 300,
+        "checklists/*.md": 500
+      },
+      "read_set": {
+        "default": 1500,
+        "starting-session": 3700,
+        "architecture-reviewer": 2000
+      },
+      "baseline_2026_11_28": {
+        "builder": 6265,
+        "reviewer": 6044,
+        "test-author": 6007,
+        "validator": 5857,
+        "note": "CLAUDE.md + process.md + models.md + user-preferences.md + role file, on origin/main 0f49c99"
+      },
+      "draft_2_0": {
+        "builder": 1984,
+        "test-author": 1740,
+        "reviewer": 1886,
+        "validator": 1543,
+        "starting-session": 1538,
+        "coordinator": 2269,
+        "advisor": 2273,
+        "note": "Read sets of this draft with CLAUDE.md and today's role files. Role files over 150 words and user-preferences.md over 600 words keep the sets over their caps until the cutover shrinks them."
+      }
+    },
+    "learnings": {
+      "rules_per_node": 10,
+      "rules_total": 150,
+      "rules_total_baseline_2026_11_28": 111,
+      "rule_needs": "two independent cases and one replay, or it becomes a script, a test or a lint rule instead",
+      "expiry": "a rule with no citation in two features is removed",
+      "preference_patterns": 15,
+      "new_rules_per_feature": 3
+    }
+  },
+  "scripts": [
+    {
+      "name": "typecheck",
+      "state": "built",
+      "file": "scripts/typecheck.mjs"
+    },
+    {
+      "name": "lint",
+      "state": "built",
+      "file": "scripts/lint-gate.mjs"
+    },
+    {
+      "name": "architecture",
+      "state": "built",
+      "file": "scripts/architecture-gate.mjs"
+    },
+    {
+      "name": "lock",
+      "state": "built",
+      "file": "scripts/check-lock.mjs"
+    },
+    {
+      "name": "acceptance:story",
+      "state": "built",
+      "file": "scripts/acceptance-scope.mjs"
+    },
+    {
+      "name": "acceptance",
+      "state": "built",
+      "file": "scripts/acceptance-scope.mjs"
+    },
+    {
+      "name": "ci",
+      "state": "built",
+      "file": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "process:check",
+      "state": "built",
+      "does": "Validate process.json with zod; files exist; rule ids unique; instruction and learning budgets hold.",
+      "file": "scripts/process/check.mjs"
+    },
+    {
+      "name": "process:render",
+      "state": "built",
+      "does": "Copy the inputs, outputs and guards of each node from process.json into its node file.",
+      "file": "scripts/process/render.mjs"
+    },
+    {
+      "name": "process:features",
+      "state": "built",
+      "does": "Read the state of each feature (feature.json; the State line before 2.9); fail over a limit or when two features own one domain.",
+      "file": "scripts/process/features.mjs"
+    },
+    {
+      "name": "backlog",
+      "state": "built",
+      "file": "scripts/process/backlog.mjs",
+      "does": "List, add, take, drop and close backlog items; check their fields."
+    },
+    {
+      "name": "engine:next",
+      "state": "built",
+      "file": "scripts/process/engine.mjs",
+      "does": "Pick the next ready story: highest priority, needs done, no area shared with a building story, a free slot."
+    },
+    {
+      "name": "process:regression",
+      "state": "built",
+      "file": "scripts/process/regression.mjs",
+      "does": "Run the full acceptance suite on a release branch; add a backlog story on failure."
+    },
+    {
+      "name": "process:map",
+      "state": "built",
+      "file": "scripts/process/map.mjs",
+      "does": "Generate the process map (HTML) from process.json and map.json."
+    },
+    {
+      "name": "process:intake",
+      "state": "built",
+      "does": "Fetch; compare heads; list open features and their areas; extract open items from the last retrospective and validation; print the forecast.",
+      "file": "scripts/process/intake.mjs"
+    },
+    {
+      "name": "process:estimate",
+      "state": "built",
+      "does": "Forecast runs from the stories of stories.json and past ledgers. Runs at the design review.",
+      "file": "scripts/process/estimate.mjs"
+    },
+    {
+      "name": "process:ledger",
+      "state": "built",
+      "does": "Append one run record; count loop iterations; exit 3 when a cap is reached.",
+      "file": "scripts/process/ledger.mjs"
+    },
+    {
+      "name": "process:verdict",
+      "state": "built",
+      "does": "Write a review verdict for one commit. A story review needs a verdict on every criterion.",
+      "file": "scripts/process/verdict.mjs"
+    },
+    {
+      "name": "process:prepush",
+      "state": "built",
+      "does": "Run typecheck, lint, architecture, unit and lock in one command.",
+      "file": "scripts/process/prepush.mjs"
+    },
+    {
+      "name": "brief:lint",
+      "state": "built",
+      "does": "Check brief sections, check ids, carried-over decisions, tool probes.",
+      "file": "scripts/process/brief-lint.mjs"
+    },
+    {
+      "name": "spec:lint",
+      "state": "built",
+      "does": "Spec sections, the plan row, glossary terms in quoted UI text, mockups, renamed terms.",
+      "file": "scripts/process/spec-lint.mjs"
+    },
+    {
+      "name": "tests:red",
+      "state": "built",
+      "does": "Run the new tests of a story and confirm that each one fails.",
+      "file": "scripts/process/tests-red.mjs"
+    },
+    {
+      "name": "tests:lint",
+      "state": "built",
+      "does": "Check that each acceptance test names a check id.",
+      "file": "scripts/process/tests-lint.mjs"
+    },
+    {
+      "name": "merge:guard",
+      "state": "built",
+      "does": "Refuse a merge without a PASS verdict for the head SHA, green CI, a release/<id> base and a feature/ or bugfix/ head; a prototype/ head never merges. Then squash.",
+      "file": "scripts/process/merge-guard.mjs"
+    },
+    {
+      "name": "sync:check",
+      "state": "built",
+      "does": "Check that a sync commit's tree equals the source for the synced paths.",
+      "file": "scripts/process/sync-check.mjs"
+    },
+    {
+      "name": "validation:lint",
+      "state": "built",
+      "does": "Check that each brief check has a verdict and evidence in validation.md.",
+      "file": "scripts/process/validation-lint.mjs"
+    },
+    {
+      "name": "decisions:collect",
+      "state": "built",
+      "does": "Collect 'Advisor decisions' from merged PRs into decisions-to-review.md; fail on a story without the section.",
+      "file": "scripts/process/decisions-collect.mjs"
+    },
+    {
+      "name": "decisions:check",
+      "state": "built",
+      "does": "Check decision numbers and statuses.",
+      "file": "scripts/process/decisions-check.mjs"
+    },
+    {
+      "name": "arch:lint",
+      "state": "built",
+      "does": "Check docs/architecture.md and the ADRs against their templates; with --review-due, fail without a PASS architecture review for their content.",
+      "file": "scripts/process/arch-lint.mjs"
+    },
+    {
+      "name": "acceptance:packet",
+      "state": "built",
+      "does": "Build one acceptance file: checks, deviations, advisor decisions, ledger totals.",
+      "file": "scripts/process/packet.mjs"
+    },
+    {
+      "name": "worktree:check",
+      "state": "built",
+      "does": "Refuse a checkout of a branch that another worktree holds.",
+      "file": "scripts/process/worktree.mjs"
+    },
+    {
+      "name": "rules:usage",
+      "state": "built",
+      "does": "Count rule id citations in verdicts and PRs; list rules to remove.",
+      "file": "scripts/process/rules-usage.mjs"
+    },
+    {
+      "name": "engine:run",
+      "state": "planned",
+      "does": "Run the engine: start the story engine:next names with headless agent runs, record each run, merge through merge:guard, stop at a cap."
+    },
+    {
+      "name": "design:lint",
+      "state": "built",
+      "file": "scripts/process/design-lint.mjs",
+      "does": "stories.json schema, coverage, need cycles; glossary terms on the approved mockups; hidden-behavior answers; ADR links. --summary prints the stories and the hidden behavior."
+    },
+    {
+      "name": "ui:terms",
+      "state": "planned",
+      "does": "Fail when the UI code shows a label that is not on an approved mockup."
+    },
+    {
+      "name": "proto:snapshot",
+      "state": "built",
+      "file": "scripts/proto/snapshot.mjs",
+      "does": "Run the scenarios on the prototype; save each state as reduced HTML in mockups/<screen>-<state>.snapshot.html."
+    },
+    {
+      "name": "proto:compare",
+      "state": "built",
+      "file": "scripts/proto/compare.mjs",
+      "does": "Save the same states from production and compare them with the prototype snapshots."
+    },
+    {
+      "name": "process:next",
+      "state": "built",
+      "file": "scripts/process/next.mjs",
+      "does": "Say where each feature stands in the design lane, what waits on the user and which node runs next. The /next skill shows it."
+    }
+  ],
+  "features": {
+    "states": [
+      "draft",
+      "specifying",
+      "ready",
+      "building",
+      "releasing",
+      "done",
+      "dropped"
+    ],
+    "limits": {
+      "specifying": null,
+      "ready": null,
+      "building": null,
+      "releasing": null
+    },
+    "file": "features.md",
+    "branch": "release/<id>"
+  },
+  "engine": {
+    "slots": 6,
+    "priority": "a lower number goes first",
+    "file": "nodes/backlog.md"
+  },
+  "branches": {
+    "main": "released code; only the user merges",
+    "release/<feature>": "collects the stories of a feature until its release; protected; squash only",
+    "feature/<feature>-<story>": "one story",
+    "bugfix/<feature>-<story>": "a regression or defect story",
+    "hotfix/<name>": "a fix on main",
+    "chore/<name>": "process and tooling changes",
+    "prototype/<feature>": "the prototype of a feature; never merges"
+  }
+}

@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+      - 'release/**'
+      # Open milestone branches from before process 2.1. Remove after their migration.
       - 'milestone/**'
   # A manual run runs every job. The acceptance job checks no evidence on a manual run.
   workflow_dispatch:
@@ -78,6 +80,9 @@ jobs:
         run: node -e "const [a,b]=process.versions.node.split('.').map(Number); if (a<24||(a===24&&b<15)) { console.error('Node 24.15 or later is required. Found '+process.version); process.exit(1) }"
       - run: npm ci
       - run: npm run architecture
+      # Process 2.11: a change to docs/architecture.md or an ADR needs a PASS architecture review of its content.
+      # It passes with a note while docs/architecture.md is from before 2.11.
+      - run: npm run arch:lint -- --review-due
 
   # The job walks the commits of the PR, so it needs the full history.
   # On a pull request, BASE_REF is the target branch. On a push, it is empty.
@@ -115,7 +120,7 @@ jobs:
   # Decision 0017: CI does not run the acceptance tests. One local run writes evidence
   # (scripts/acceptance-evidence.mjs), and this job checks it. The job keeps its name, because
   # the rulesets require it.
-  # - A PR to a milestone branch needs the evidence of its story scope (scripts/acceptance-scope.mjs).
+  # - A PR to a release branch needs the evidence of its story scope (scripts/acceptance-scope.mjs).
   # - A PR to main needs the evidence of the full suite, signed by a key in .github/allowed_signers.
   # - A push and a manual run check nothing: the PR checked the same code before the merge.
   # The job checks out the head of the PR, not the merge commit, because the evidence is for the head.
@@ -152,6 +157,9 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
+          # Git Bash converts "origin/main:.github/allowed_signers" into a Windows path list, so
+          # git show failed and the signers were missing. Keep the arguments as they are.
+          MSYS_NO_PATHCONV: '1'
         run: |
           base="origin/$BASE_REF"
           if ! git cat-file -e "$base:scripts/acceptance-evidence.mjs" 2>/dev/null; then

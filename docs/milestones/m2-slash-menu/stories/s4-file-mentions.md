@@ -148,7 +148,7 @@ Mockup `s4-file-mentions.mockup.html`:
 - `src/features/sessions/send-message/`, `entry.ts`
 - `src/main/index.ts`, `src/main/repository.ts`, `src/preload/index.ts`, `src/shared/bridge.ts`
 - `src/renderer/src/useSuggestions.ts`, `mention.ts`, `fileRows.ts` (new), `components/SessionComposer.tsx`, `ReplyComposer.tsx`, `Transcript.tsx`
-- `docs/decisions/0012-session-settings.md` (note), `docs/architecture.md`
+- `docs/adr/0012-session-settings.md` (note), `docs/architecture.md`
 - `tests/acceptance/m2-slash-menu/s4/` (new)
 
 ## Open choices

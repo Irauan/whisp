@@ -15,6 +15,7 @@
     "electron.vite.config.ts",
     "vitest.config.mts",
     "playwright.config.ts",
+    "playwright.scenarios.config.ts",
     "src/*.ts",
     "src/*.mts",
     "src/**/*.mts",
@@ -32,10 +33,12 @@
     "src/**/*.test.ts",
     "tests/architecture/*.ts",
     "tests/simulated-agent",
-    "tests/acceptance"
+    "tests/acceptance",
+    "tests/scenarios"
   ],
   "exclude": [
     "tests/architecture/fixtures",
+    "tests/scenarios/fixtures/prototypes",
     "src/renderer/**/*.test.ts",
     "src/app/renderer/**/*.test.ts",
     "src/**/*.ui.ts"

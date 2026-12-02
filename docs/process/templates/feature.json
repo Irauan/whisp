@@ -1,0 +1,7 @@
+{
+  "id": "f1-example",
+  "title": "Example feature",
+  "goal": "G1",
+  "state": "draft",
+  "owns": ["example"]
+}

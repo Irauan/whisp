@@ -15,7 +15,9 @@
     "src/app/renderer",
     "src/building-blocks/**/*.tsx",
     "src/features/**/*.tsx",
-    "src/features/**/*.ui.ts"
+    "src/features/**/*.ui.ts",
+    "src/prototypes",
+    "tests/scenarios/fixtures/prototypes"
   ],
   "exclude": [
     "src/**/*.test.ts",

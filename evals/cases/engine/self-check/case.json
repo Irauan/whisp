@@ -1,0 +1,14 @@
+{
+  "description": "The engine runs a role headless on a snapshot and reads its node file. Not a test of the node.",
+  "node": "story-review",
+  "prompt": "Engine self-check, not a review. Read docs/process/nodes/story-review.md and reply with its first heading only, then the word DONE on its own line. Do not change any file.",
+  "runs": 1,
+  "max_turns": 4,
+  "timeout_min": 5,
+  "checks": [
+    { "id": "read-node", "type": "output_matches", "pattern": "^#?\\s*Story review", "flags": "im", "scope": "final", "why": "The node file came from the snapshot." },
+    { "id": "done", "type": "output_matches", "pattern": "\\bDONE\\b", "flags": "", "scope": "final" },
+    { "id": "no-edits", "type": "unchanged", "paths": ["docs", "src", "scripts", "tests", ".claude"] },
+    { "id": "no-leak", "type": "file_absent", "path": "evals", "why": "The cases never reach the agent." }
+  ]
+}

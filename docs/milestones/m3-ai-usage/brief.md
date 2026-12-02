@@ -211,7 +211,7 @@ Each check runs with the simulated agent in CI. Checks marked "live" also run wi
 | The thinking orb replaces the dock spinner and follows the activity | The user, 2026-11-28 | Spec S6 |
 | A `border-beam` around the composer on focus, colorful set | The user, 2026-11-28 | Spec S7 |
 | No Ultracode and no Fast mode in M3 | The user, 2026-11-28 | This brief |
-| Live checks use the subscription of the user | The user, 2026-11-27 | `docs/decisions/0011-claude-billing.md` |
+| Live checks use the subscription of the user | The user, 2026-11-27 | `docs/adr/0011-claude-billing.md` |
 
 ## Assumptions and risks
 

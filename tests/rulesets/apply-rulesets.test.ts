@@ -132,10 +132,10 @@ describe('planRequests', () => {
 describe('readRulesets', () => {
   it('reads both files of .github/rulesets', () => {
     const found = readRulesets()
-    expect(found.map((ruleset) => ruleset.file)).toEqual(['main.json', 'milestone.json'])
+    expect(found.map((ruleset) => ruleset.file)).toEqual(['main.json', 'release.json'])
     expect(found.map((ruleset) => ruleset.name)).toEqual([
       'main protection',
-      'milestone protection'
+      'release protection'
     ])
   })
 })

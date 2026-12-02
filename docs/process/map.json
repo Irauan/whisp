@@ -1,0 +1,284 @@
+{
+  "about": "Layout and review notes for process:map. The structure comes from process.json. Edit this file only for positions, curves and review notes.",
+  "positions": {
+    "intake": [
+      110,
+      100
+    ],
+    "baseline": [
+      150,
+      40
+    ],
+    "brief": [
+      290,
+      100
+    ],
+    "feature-design": [
+      700,
+      100
+    ],
+    "story-design": [
+      890,
+      100
+    ],
+    "prototype": [
+      480,
+      134
+    ],
+    "story-review": [
+      1080,
+      100
+    ],
+    "backlog": [
+      1000,
+      200
+    ],
+    "tests": [
+      830,
+      300
+    ],
+    "build": [
+      650,
+      300
+    ],
+    "review": [
+      470,
+      300
+    ],
+    "merge": [
+      290,
+      300
+    ],
+    "regression": [
+      110,
+      300
+    ],
+    "release-sync": [
+      1000,
+      362
+    ],
+    "waiting": [
+      1190,
+      262
+    ],
+    "stopped": [
+      1190,
+      340
+    ],
+    "validation": [
+      200,
+      478
+    ],
+    "acceptance": [
+      420,
+      478
+    ],
+    "retrospective": [
+      660,
+      478
+    ],
+    "hotfix": [
+      1080,
+      446
+    ],
+    "process-change": [
+      1080,
+      512
+    ],
+    "feature-mockup": [
+      480,
+      68
+    ],
+    "architecture-review": [
+      300,
+      30
+    ],
+    "architecture-conformance": [
+      620,
+      30
+    ]
+  },
+  "star": {
+    "waiting": "build",
+    "stopped": "review",
+    "architecture-review": "intake",
+    "architecture-conformance": "intake"
+  },
+  "bends": {
+    "build>tests": -26,
+    "review>build": -26,
+    "merge>backlog": -70,
+    "regression>backlog": 90,
+    "waiting>*": -40,
+    "stopped>*": 40,
+    "validation>backlog": -60,
+    "acceptance>backlog": -30,
+    "retrospective>backlog": 30,
+    "release-sync>merge": -55,
+    "story-design>story-review": 36,
+    "story-review>story-design": -34,
+    "story-review>feature-design": -60,
+    "brief>feature-design": 0,
+    "feature-design>feature-mockup": -40,
+    "feature-mockup>feature-design": 0,
+    "feature-design>prototype": 40,
+    "prototype>feature-design": 0,
+    "brief>prototype": 0,
+    "brief>feature-mockup": 0,
+    "prototype>brief": 30,
+    "architecture-review>baseline": -30,
+    "baseline>architecture-review": 0,
+    "feature-design>architecture-review": 40,
+    "architecture-review>feature-design": -20,
+    "architecture-conformance>backlog": 0
+  },
+  "lanes": {
+    "project": {
+      "title": "Project and feature",
+      "sub": "Intake and briefs"
+    },
+    "design": {
+      "title": "Design",
+      "sub": "Mockup or prototype, feature design, then each story"
+    },
+    "engine": {
+      "title": "Story engine",
+      "sub": "Stories from any feature, up to engine.slots at once"
+    },
+    "release": {
+      "title": "Release",
+      "sub": "Runs when every story of a feature is done"
+    }
+  },
+  "review": {
+    "intake": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29."
+      ]
+    },
+    "brief": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: a project brief with goals and features, and one brief per feature with its skeleton and deferred items.",
+        "2.10: one table for assumptions and probes; brief:lint --approved."
+      ]
+    },
+    "feature-design": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: cuts stories along the approved screens. The spec is for agents; you read only the summary: stories and hidden behavior."
+      ]
+    },
+    "story-design": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: one spec per story; checks, areas and needs live in stories.json, for scripts; feature.spec.md is prose for you."
+      ]
+    },
+    "prototype": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: instead of the mockup, in the real app, on a branch that never merges. The test author writes the scenarios; the snapshots are the record.",
+        "2.8.1: the dev route, fake store, proto:snapshot and proto:compare are built."
+      ]
+    },
+    "story-review": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: per story, eight criteria (SR-1 to SR-8), a verdict on each.",
+        "2.12: twelve criteria (SR-9 to SR-12 added), each with how to check it; spec:lint checks the paths a spec names."
+      ]
+    },
+    "backlog": {
+      "status": "warn",
+      "notes": [
+        "You order priorities. The engine never reorders."
+      ]
+    },
+    "build": {
+      "status": "open",
+      "open": [
+        "Acceptance runs one at a time while stories build?"
+      ]
+    },
+    "regression": {
+      "status": "open",
+      "open": [
+        "After every N merges, or nightly?"
+      ]
+    },
+    "release-sync": {
+      "status": "warn",
+      "notes": [
+        "Keep features small to keep syncs rare."
+      ]
+    },
+    "acceptance": {
+      "status": "open",
+      "notes": [
+        "No hand test: you try the prototype before development."
+      ],
+      "open": [
+        "Decision 0018: an agent GitHub account would let GitHub enforce that only you merge to main."
+      ]
+    },
+    "stopped": {
+      "status": "ok",
+      "notes": [
+        "Token cap values wait for a probe."
+      ]
+    },
+    "feature-mockup": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: static screens, when looking is enough to decide. The glossary comes from their final text."
+      ]
+    },
+    "baseline": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: designs the target architecture from the project brief and the checklists, never from the code."
+      ]
+    },
+    "architecture-review": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: judges architecture.md and the ADRs on every change and on request (AR-1 to AR-8).",
+        "2.12: each criterion says how to check it."
+      ]
+    },
+    "architecture-conformance": {
+      "status": "ok",
+      "notes": [
+        "Reviewed 2026-11-29: measures the code against the rules and ADRs; each gap is technical debt in the backlog."
+      ]
+    }
+  },
+  "decided": [
+    "A project has goals; a feature serves one, ships on its own and starts with its skeleton.",
+    "Development only sees stories, from a prioritized backlog.",
+    "Each feature has its release branch; its stories merge there; you merge it into main.",
+    "Up to engine.slots stories build at once (6).",
+    "The brief routes to a static mockup or a prototype in the real app; the prototype snapshots are the record.",
+    "No hand test at release; you try the prototype before development.",
+    "Token budget covers stage instructions only; no cap on outputs.",
+    "Loop caps: rework 3, design review 2, full suite 2, same finding 2.",
+    "Loops cap executions; each agent stage caps its tokens per run.",
+    "No coordinator: the engine is a script. The builder guard hook is removed.",
+    "New and changed scenarios per story; the full suite once, locally, before the release PR.",
+    "The ledger lives in the release branch. The prototype branch never merges; a story deletes any prototype part it brings.",
+    "Design is a lane: feature design once, then design and review each story.",
+    "Architecture changes are ADRs (docs/adr/); process and tooling decisions are records (docs/records/).",
+    "Mockups come before the feature design; you approve screens, then the story summary and the hidden behavior.",
+    "Snapshots are reduced HTML, not screenshots: agents read them cheaply and exactly.",
+    "One feature owns the writes of each domain; other features only read it.",
+    "The brief drafts features and stories; the mockup or prototype confirms them.",
+    "Sizes are marks, not caps; each node lists ordered steps, and rules hold only judgment.",
+    "The baseline designs the target architecture from the project brief, not from the code; the architecture review judges it and each ADR; the conformance node measures the code and records technical debt."
+  ],
+  "open": [
+    "Decision 0018: a GitHub account for the agents.",
+    "Token cap value of each stage: set from the first headless runs."
+  ]
+}

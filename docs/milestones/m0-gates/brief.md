@@ -141,8 +141,8 @@ Does not apply. The milestone adds no screen.
 | Decision | Who | Record |
 |---|---|---|
 | Gates, roles, branches, test lock as a rule | The user | `docs/process.md` |
-| Test layers and simulated agent | The user | `docs/decisions/0009-tests-and-simulated-agent.md` |
-| Rule tools | The user | `docs/decisions/0010-rule-tools.md` |
+| Test layers and simulated agent | The user | `docs/records/0009-tests-and-simulated-agent.md` |
+| Rule tools | The user | `docs/records/0010-rule-tools.md` |
 | Milestone 0 before m1-chat, with path step 2 in it | The user, 2026-11-25 | `docs/milestones/m1-chat/brief.md` |
 | The trial runs on path step 2 | The user, 2026-11-25 | This brief |
 | Test lock design, with the one-account gap accepted | The user, 2026-11-25 | This brief |
