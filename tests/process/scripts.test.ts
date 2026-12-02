@@ -57,7 +57,8 @@ import { countCitations } from '../../scripts/process/rules-usage.mjs'
 import { stale, withContract } from '../../scripts/process/render.mjs'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
-const template = (name: string) => readFileSync(join(ROOT, 'docs/process/templates', name), 'utf8')
+// LF, as the fixtures build on it: a Windows checkout (CI) gives the templates CRLF.
+const template = (name: string) => readFileSync(join(ROOT, 'docs/process/templates', name), 'utf8').replace(/\r\n/g, '\n')
 const graph = loadProcess(ROOT)
 const SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678'
 

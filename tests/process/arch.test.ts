@@ -14,8 +14,9 @@ import { checkBacklog, main as backlog, readBacklog } from '../../scripts/proces
 import { loadProcess } from '../../scripts/process/lib.mjs'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
-const TEMPLATE = readFileSync(join(ROOT, 'docs/process/templates/architecture.md'), 'utf8')
-const ADR_TEMPLATE = readFileSync(join(ROOT, 'docs/process/templates/adr.md'), 'utf8')
+// LF, as the fixtures build on it: a Windows checkout (CI) gives the templates CRLF.
+const TEMPLATE = readFileSync(join(ROOT, 'docs/process/templates/architecture.md'), 'utf8').replace(/\r\n/g, '\n')
+const ADR_TEMPLATE = readFileSync(join(ROOT, 'docs/process/templates/adr.md'), 'utf8').replace(/\r\n/g, '\n')
 /** The template with its examples made real. */
 const DOC = TEMPLATE.replace(/for example /g, '')
 const ADRS = [{ name: '0001-slices.md', number: '0001', text: 'Status: accepted\nKind: architecture\n' }]
