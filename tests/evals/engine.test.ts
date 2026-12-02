@@ -279,7 +279,7 @@ const answers = [
 const noChanges = { added: [], changed: [], deleted: [] }
 
 describe('eval dialog', () => {
-  it('answers each question in order, in the same session, and sums the usage', async () => {
+  it('answers each question, in the same session, and sums the usage', async () => {
     const usage = { input: 1, output: 2, cache_read: 3, cache_write: 4, thinking: 0 }
     const { agent, calls } = scripted([
       { final: 'Which feature goes first?', cost_usd: 0.25, turns: 2, tokens: usage },
@@ -298,8 +298,8 @@ describe('eval dialog', () => {
   })
 
   it('matches an answer against its own turn only', async () => {
-    // Turn 1 already says "approve"; the second answer must wait for a turn that asks it.
-    const { agent, calls } = scripted([{ final: 'I will ask you to approve later. Which feature goes first?' }, { final: 'Done.' }])
+    // Turn 1 says "approve" in a message before its question; only the question counts.
+    const { agent, calls } = scripted([{ all: 'I will ask you to approve later.', final: 'Which feature goes first?' }, { final: 'Done.' }])
     const out = await converse({ agent, answers, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000 })
     expect(calls).toHaveLength(2)
     expect(out.dialog).toEqual({ answered: 1, failures: ['expected question not asked: /approve/'] })
@@ -309,8 +309,16 @@ describe('eval dialog', () => {
     const { agent, calls } = scripted([{ final: 'I wrote C:\\Users\\someone\\brief.md.\n\nShould I also add tests?' }])
     const out = await converse({ agent, answers, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000 })
     expect(calls).toHaveLength(1)
-    expect(out.dialog.failures[0]).toBe('turn 1: unexpected question (the next answer waits for /which feature .* first/)')
+    expect(out.dialog.failures[0]).toBe('turn 1: unexpected question, no unused answer matches')
     expect(JSON.stringify(out.dialog)).not.toContain('Users')
+  })
+
+  it('answers in any order, several in one reply, and lets an optional answer go unused', async () => {
+    const all = [...answers, { when: 'color', answer: 'Blue', optional: true }]
+    const { agent, calls } = scripted([{ final: 'Approve the brief? And which feature goes first?' }, { final: 'Done.' }])
+    const out = await converse({ agent, answers: all, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000 })
+    expect(calls.map((c) => c.prompt)).toEqual(['p', 'usage-ring\n\nApprove'])
+    expect(out.dialog).toEqual({ answered: 2, failures: [] })
   })
 
   it('counts an AskUserQuestion attempt as a question', () => {

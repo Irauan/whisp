@@ -46,9 +46,9 @@ export const CaseSchema = z
     max_turns: z.number().int().positive().optional(),
     timeout_min: z.number().positive().optional(),
     runs: z.number().int().positive().optional(),
-    // The user's answers, in order: when a turn's question matches `when` (a regex, case-insensitive),
-    // the run goes on in the same session with `answer` as the user's reply.
-    answers: z.array(z.object({ id: z.string().optional(), when: z.string(), answer: z.string().min(1) }).strict()).min(1).optional(),
+    // The user's answers: when a turn's question matches `when` (a regex, case-insensitive), the run goes
+    // on in the same session with `answer` as the user's reply. An answer is required unless `optional`.
+    answers: z.array(z.object({ id: z.string().optional(), when: z.string(), answer: z.string().min(1), optional: z.boolean().default(false) }).strict()).min(1).optional(),
     checks: z.array(CheckSchema).min(1)
   })
   .strict()

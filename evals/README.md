@@ -52,7 +52,7 @@ One folder per case: `evals/cases/<node>/<case>/case.json`. The id is the folder
 | `remove` | More paths or globs to remove from the snapshot. |
 | `ref` | Not read yet: every case runs on `--ref` or `--from`. |
 | `model`, `effort` | Override the role's row in `process.json`. |
-| `answers` | The user's answers, in order: `{ "when": "<regex>", "answer": "<reply>" }`. See below. |
+| `answers` | The user's answers: `{ "when": "<regex>", "answer": "<reply>", "optional": false }`. See below. |
 | `runs`, `max_turns`, `timeout_min` | Defaults: 3 runs, no turn cap, 20 minutes. `max_turns` counts per turn of the dialog; `timeout_min` covers the whole dialog. |
 | `node_modules` | Default true: the snapshot links the repository's `node_modules`, so `npm run` scripts work. |
 
@@ -77,11 +77,11 @@ Without `answers`, a question ends the run unanswered, and the checks grade what
 
 With `answers`, the case plays the user, so the run goes end to end. After each turn:
 
-1. When the next answer's `when` matches the turn's question (its `AskUserQuestion` attempts and its final message, case-insensitive), the run goes on in the same session (`claude -p --resume`), with `answer` as the user's reply, in plain text.
+1. When unused answers match the turn's question (`when` against its `AskUserQuestion` attempts and its final message, case-insensitive), the run goes on in the same session (`claude -p --resume`). The reply is those answers, in case order, in plain text. Order does not matter: a node may ask in any order, or several things at once.
 2. Else, when the turn ends on a question, the run fails: "unexpected question". A turn ends on a question when it tried `AskUserQuestion`, or when the last paragraph of its final message has a `?`. A closing offer ("Want me to...?") counts: give it an answer, or end the node without one.
-3. Else the run is over. An answer not used fails the run: "expected question not asked".
+3. Else the run is over. A required answer not used fails the run: "expected question not asked". Mark an answer `optional` when the node may decide without asking.
 
-Each answer is used once, in order, so the list also caps the turns. These two failures appear as one more check, `answers`. The other checks grade the snapshot and the text of every turn at the end. The tokens and cost of a run add up every turn; each turn costs more. A run's transcripts are `<case>-r<n>.jsonl`, then `.t2.jsonl`, `.t3.jsonl` for the next turns.
+Each answer is used once, so the list also caps the turns. These two failures appear as one more check, `answers`. The other checks grade the snapshot and the text of every turn at the end. The tokens and cost of a run add up every turn; each turn costs more. A run's transcripts are `<case>-r<n>.jsonl`, then `.t2.jsonl`, `.t3.jsonl` for the next turns.
 
 ```json
 "answers": [

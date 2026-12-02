@@ -1,5 +1,5 @@
 // The scripted user of a case: runs the agent turn by turn, and answers each question with the case's
-// next answer, in the same session, until the run asks nothing more.
+// answers that match it, in the same session, until the run asks nothing more.
 //
 // A headless run cannot use AskUserQuestion (claude -p disables it), so a role asks in its final message.
 // A turn's question is its AskUserQuestion attempts plus its final message.
@@ -45,9 +45,11 @@ export const turnTranscript = (transcript, k) => (k === 1 ? transcript : transcr
 
 /**
  * Runs a case's dialog. Without answers it is one turn, as before. With answers, after each turn:
- * - the next answer's `when` matches the turn's question: resume the session with the answer;
+ * - unused answers whose `when` matches the turn's question: resume the session with them, in case order,
+ *   as one reply. Each answer is used once, so the answers also cap the turns;
  * - else, the turn ends on a question: fail "unexpected question", and stop;
- * - else the run is over. Answers left unused fail "expected question not asked".
+ * - else the run is over. A required answer left unused fails "expected question not asked";
+ *   an answer with `optional: true` may stay unused.
  * An agent error stops the dialog; the run fails on the error alone. One timeout covers every turn.
  * Failures name turns and `when` patterns only, never the question text: it may hold local paths.
  * Returns combine(turns) plus `dialog`: { answered, failures } (null without answers).
@@ -56,7 +58,7 @@ export async function converse({ agent, answers, prompt, transcript, timeoutMs, 
   const deadline = now() + timeoutMs
   const turns = []
   const failures = []
-  let next = 0
+  const used = new Set()
   let message = prompt
   let resume = null
   for (;;) {
@@ -68,21 +70,22 @@ export async function converse({ agent, answers, prompt, transcript, timeoutMs, 
     const turn = await agent({ ...rest, prompt: message, resume, transcript: turnTranscript(transcript, turns.length + 1), timeoutMs: remaining })
     turns.push(turn ?? {})
     if (!answers?.length || turn?.error) break
-    const a = answers[next]
-    if (a && new RegExp(a.when, 'i').test(questionOf(turn))) {
+    const question = questionOf(turn)
+    const hits = answers.map((a, i) => i).filter((i) => !used.has(i) && new RegExp(answers[i].when, 'i').test(question))
+    if (hits.length) {
       if (!turn.session_id) {
         turns.push({ error: `turn ${turns.length} has no session id to resume` })
         break
       }
-      next++
+      for (const i of hits) used.add(i)
       resume = turn.session_id
-      message = a.answer
+      message = hits.map((i) => answers[i].answer).join('\n\n')
       continue
     }
-    if (endsOnQuestion(turn)) failures.push(`turn ${turns.length}: unexpected question${a ? ` (the next answer waits for /${a.when}/)` : ' (no answer left)'}`)
+    if (endsOnQuestion(turn)) failures.push(`turn ${turns.length}: unexpected question, no unused answer matches`)
     break
   }
   const out = combine(turns)
-  if (answers?.length && !out.error) for (const a of answers.slice(next)) failures.push(`expected question not asked: /${a.when}/`)
-  return { ...out, dialog: answers?.length ? { answered: next, failures } : null }
+  if (answers?.length && !out.error) answers.forEach((a, i) => !used.has(i) && !a.optional && failures.push(`expected question not asked: /${a.when}/`))
+  return { ...out, dialog: answers?.length ? { answered: used.size, failures } : null }
 }
