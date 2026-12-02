@@ -157,6 +157,9 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
+          # Git Bash converts "origin/main:.github/allowed_signers" into a Windows path list, so
+          # git show failed and the signers were missing. Keep the arguments as they are.
+          MSYS_NO_PATHCONV: '1'
         run: |
           base="origin/$BASE_REF"
           if ! git cat-file -e "$base:scripts/acceptance-evidence.mjs" 2>/dev/null; then
