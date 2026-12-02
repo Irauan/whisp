@@ -48,7 +48,8 @@
     "proto:snapshot": "node scripts/proto/snapshot.mjs",
     "proto:compare": "node scripts/proto/compare.mjs",
     "proto:selftest": "node scripts/proto/selftest.mjs",
-    "eval": "node scripts/evals/run.mjs"
+    "eval": "node scripts/evals/run.mjs",
+    "eval:lock": "node scripts/evals/lock.mjs"
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "^0.112.0",

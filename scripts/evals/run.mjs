@@ -20,6 +20,7 @@ import { claudeArgs, roleOf, runClaude } from './agent.mjs'
 import { findCases, loadCase, select } from './case.mjs'
 import { converse } from './dialog.mjs'
 import { grade } from './grade.mjs'
+import { checkCase } from './lock.mjs'
 import { diff, fileHash, makeSnapshot, manifest, resolveRef } from './snapshot.mjs'
 import { repoRoot } from '../process/lib.mjs'
 import { isMain, options } from '../process/md.mjs'
@@ -141,6 +142,10 @@ export async function main(argv, { agent = runClaude, root = repoRoot(), log = c
   const loaded = findCases(root).map((d) => loadCase(root, d))
   for (const l of loaded) errors.push(...l.errors)
   const cases = select(loaded.map((l) => l.case).filter(Boolean), o._)
+  for (const c of cases) {
+    const broken = checkCase(c.dir)
+    if (broken) errors.push(`${c.id}: ${broken}. A locked case changes only on the user's approval: then run eval:lock again.`)
+  }
   if (errors.length) {
     for (const e of errors) console.error(`eval: ${e}`)
     return 2

@@ -47,6 +47,7 @@ One folder per case: `evals/cases/<node>/<case>/case.json`. The id is the folder
 | Field | Meaning |
 |---|---|
 | `node` | The node id in `process.json`. Its owner is the role, unless `role` is set. |
+| `claim`, `holdout` | The node review that wrote the case (`evals/reviews/<claim>.md`), and whether it is the hold-out. See `evals/review.md`. |
 | `prompt` or `prompt_file` | What the role receives. For the starting session, a skill works: `/new-feature ...`. |
 | `files` | Files to add to the snapshot: snapshot path → file in the case folder. Fake data only. |
 | `remove` | More paths or globs to remove from the snapshot. |
@@ -89,5 +90,9 @@ Each answer is used once, so the list also caps the turns. These two failures ap
   { "when": "approve", "answer": "Approve" }
 ]
 ```
+
+## Lock
+
+`npm run eval:lock -- <case id> ...` writes `lock.json` in each case folder: the hash of every file of the case. `npm run eval` refuses a locked case whose files changed. `npm run eval:lock` checks every lock; `--since <commit>` also fails when anything under `evals/cases` or `scripts/evals` changed since that commit. A locked case changes only on the user's approval, with a new lock. The node review (`evals/review.md`, skill `/node-review`) locks its cases before it fixes the node.
 
 `evals/cases/engine/self-check` checks the engine itself: run it after a change to `scripts/evals/`.

@@ -33,6 +33,10 @@ export const CaseSchema = z
   .object({
     id: z.string().optional(),
     description: z.string(),
+    // The review that wrote the case: the claim id of evals/reviews/<claim>.md, and whether the case
+    // is the hold-out, which the fixer never opens and runs once at the end.
+    claim: z.string().optional(),
+    holdout: z.boolean().default(false),
     node: z.string(),
     role: z.string().optional(),
     ref: z.string().optional(),
