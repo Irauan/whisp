@@ -8,7 +8,7 @@ const matches = (path, globs) => globs.some((g) => path === g || matchesGlob(pat
 const list = (xs) => (xs.length > 6 ? `${xs.slice(0, 6).join(', ')} and ${xs.length - 6} more` : xs.join(', '))
 
 /**
- * Grades one check. run: { output: { all, final }, tools, dir, changes: { added, changed, deleted } }.
+ * Grades one check. run: { output: { all, final }, tools, dir, changes: { added, changed, deleted }, error, dialog }.
  * Returns { pass, detail }.
  */
 export function gradeCheck(check, run) {
@@ -61,8 +61,12 @@ export function gradeCheck(check, run) {
   }
 }
 
-/** Grades every check. A run with an agent error fails, whatever its checks say. */
+/**
+ * Grades every check. A run with an agent error fails, whatever its checks say. A case with answers
+ * gets one more check, "answers": every answer was used, and no question came without one.
+ */
 export function grade(checks, run) {
   const results = checks.map((c, i) => ({ id: c.id ?? `${i + 1}-${c.type}`, type: c.type, ...gradeCheck(c, run) }))
+  if (run.dialog) results.push({ id: 'answers', type: 'answers', pass: run.dialog.failures.length === 0, detail: run.dialog.failures.join('; ') })
   return { pass: !run.error && results.every((r) => r.pass), checks: results }
 }

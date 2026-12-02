@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { claudeArgs, parseStream, roleOf } from '../../scripts/evals/agent.mjs'
 import { findCases, loadCase, select } from '../../scripts/evals/case.mjs'
 import { grade, gradeCheck } from '../../scripts/evals/grade.mjs'
+import { combine, converse, endsOnQuestion } from '../../scripts/evals/dialog.mjs'
 import { caseStatus, main, pool } from '../../scripts/evals/run.mjs'
 import { diff, makeSnapshot, manifest } from '../../scripts/evals/snapshot.mjs'
 
@@ -171,7 +172,7 @@ describe('eval agent', () => {
       { type: 'system', subtype: 'init', model: 'claude-opus-5-5', permissionMode: 'auto', output_style: 'default' },
       { type: 'assistant', message: { content: [{ type: 'text', text: 'I found 2 features.' }, { type: 'tool_use', name: 'AskUserQuestion', input: { question: 'Which first?' } }] } },
       { type: 'assistant', parent_tool_use_id: 'x', message: { content: [{ type: 'text', text: 'subagent text' }, { type: 'tool_use', name: 'Grep', input: {} }] } },
-      { type: 'result', subtype: 'success', is_error: false, result: 'Done.', num_turns: 3, duration_ms: 10, total_cost_usd: 0.5, usage: { input_tokens: 1, output_tokens: 2, cache_read_input_tokens: 3, cache_creation_input_tokens: 4, output_tokens_details: { thinking_tokens: 1 } } }
+      { type: 'result', subtype: 'success', is_error: false, session_id: 's9', result: 'Done.', num_turns: 3, duration_ms: 10, total_cost_usd: 0.5, usage: { input_tokens: 1, output_tokens: 2, cache_read_input_tokens: 3, cache_creation_input_tokens: 4, output_tokens_details: { thinking_tokens: 1 } } }
     ]
     const r = parseStream(`not json\n${lines.map((l) => JSON.stringify(l)).join('\n')}\n`)
     expect(r.final).toBe('Done.')
@@ -179,6 +180,8 @@ describe('eval agent', () => {
     expect(r.all).toContain('Which first?')
     expect(r.all).not.toContain('subagent text')
     expect(r.tools).toEqual(['AskUserQuestion'])
+    expect(r.questions).toEqual(['{"question":"Which first?"}'])
+    expect(r.session_id).toBe('s9')
     expect(r).toMatchObject({ model: 'claude-opus-5-5', error: null, turns: 3, cost_usd: 0.5, tokens: { input: 1, output: 2, cache_read: 3, cache_write: 4, thinking: 1 } })
     expect(parseStream('').error).toBe('no result event')
     expect(parseStream(JSON.stringify({ type: 'result', is_error: true, subtype: 'error_max_turns', result: '' })).error).toMatch(/^error_max_turns/)
@@ -252,5 +255,131 @@ describe('eval run', () => {
     const code = await main(['--from', root], { agent: async () => ((called = true), {}), root, log: () => {} })
     expect(code).toBe(2)
     expect(called).toBe(false)
+  })
+})
+
+type Turn = { final?: string; questions?: string[]; session_id?: string | null; error?: string | null; cost_usd?: number; turns?: number; tokens?: object; all?: string; tools?: string[] }
+type Call = { prompt: string; resume: string | null; transcript: string; timeoutMs: number }
+
+/** A fake agent that plays the given turns in order, and records each call. */
+function scripted(turns: Turn[]) {
+  const calls: Call[] = []
+  const agent = async (c: Call) => {
+    calls.push(c)
+    const t = turns[calls.length - 1] ?? { final: 'Done.' }
+    return { session_id: 's1', tools: [], all: t.final, error: null, ...t }
+  }
+  return { agent, calls }
+}
+
+const answers = [
+  { when: 'which feature .* first', answer: 'usage-ring' },
+  { when: 'approve', answer: 'Approve' }
+]
+const noChanges = { added: [], changed: [], deleted: [] }
+
+describe('eval dialog', () => {
+  it('answers each question in order, in the same session, and sums the usage', async () => {
+    const usage = { input: 1, output: 2, cache_read: 3, cache_write: 4, thinking: 0 }
+    const { agent, calls } = scripted([
+      { final: 'Which feature goes first?', cost_usd: 0.25, turns: 2, tokens: usage },
+      { final: 'Here is the brief. Approve?', cost_usd: 0.5, turns: 3, tokens: usage, tools: ['Write'] },
+      { final: 'Done: the brief is approved.', cost_usd: 0.25, turns: 1, tokens: usage }
+    ])
+    const out = await converse({ agent, answers, prompt: 'p', transcript: 'x/r1.jsonl', timeoutMs: 60_000 })
+    expect(calls.map((c) => [c.prompt, c.resume, c.transcript])).toEqual([
+      ['p', null, 'x/r1.jsonl'],
+      ['usage-ring', 's1', 'x/r1.t2.jsonl'],
+      ['Approve', 's1', 'x/r1.t3.jsonl']
+    ])
+    expect(out.dialog).toEqual({ answered: 2, failures: [] })
+    expect(out).toMatchObject({ final: 'Done: the brief is approved.', cost_usd: 1, turns: 6, tools: ['Write'], tokens: { input: 3, cache_write: 12 } })
+    expect(out.all).toContain('Which feature goes first?')
+  })
+
+  it('matches an answer against its own turn only', async () => {
+    // Turn 1 already says "approve"; the second answer must wait for a turn that asks it.
+    const { agent, calls } = scripted([{ final: 'I will ask you to approve later. Which feature goes first?' }, { final: 'Done.' }])
+    const out = await converse({ agent, answers, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000 })
+    expect(calls).toHaveLength(2)
+    expect(out.dialog).toEqual({ answered: 1, failures: ['expected question not asked: /approve/'] })
+  })
+
+  it('fails a question that has no answer, without its text', async () => {
+    const { agent, calls } = scripted([{ final: 'I wrote C:\\Users\\someone\\brief.md.\n\nShould I also add tests?' }])
+    const out = await converse({ agent, answers, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000 })
+    expect(calls).toHaveLength(1)
+    expect(out.dialog.failures[0]).toBe('turn 1: unexpected question (the next answer waits for /which feature .* first/)')
+    expect(JSON.stringify(out.dialog)).not.toContain('Users')
+  })
+
+  it('counts an AskUserQuestion attempt as a question', () => {
+    expect(endsOnQuestion({ final: 'Done.', questions: ['{"question":"x"}'] })).toBe(true)
+    expect(endsOnQuestion({ final: 'Is it ok? I chose a.\n\nDone.' })).toBe(false)
+    expect(endsOnQuestion({ final: '' })).toBe(false)
+  })
+
+  it('stops on an agent error, and on a turn with no session id', async () => {
+    const err = scripted([{ final: 'Which feature goes first?', error: 'error_max_turns: x' }])
+    const out = await converse({ agent: err.agent, answers, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000 })
+    expect(err.calls).toHaveLength(1)
+    expect(out.error).toMatch(/max_turns/)
+    expect(out.dialog.failures).toEqual([])
+    const noId = scripted([{ final: 'Which feature goes first?', session_id: null }])
+    expect((await converse({ agent: noId.agent, answers, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000 })).error).toMatch(/no session id/)
+  })
+
+  it('shares one timeout between the turns', async () => {
+    let t = 0
+    const { agent, calls } = scripted([{ final: 'Which feature goes first?' }])
+    const slow = async (c: Call) => ((t += 40_000), agent(c))
+    const out = await converse({ agent: slow, answers, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000, now: () => t })
+    expect(calls.map((c) => c.timeoutMs)).toEqual([60_000, 20_000])
+    expect(out.error).toBeNull()
+    const late = scripted([{ final: 'Which feature goes first?' }])
+    const slower = async (c: Call) => ((t += 70_000), late.agent(c))
+    t = 0
+    expect((await converse({ agent: slower, answers, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000, now: () => t })).error).toMatch(/timed out/)
+  })
+
+  it('keeps one turn and no answers check for a case without answers', async () => {
+    const { agent, calls } = scripted([{ final: 'Which feature goes first?' }])
+    const out = await converse({ agent, prompt: 'p', transcript: 'r.jsonl', timeoutMs: 60_000 })
+    expect(calls).toHaveLength(1)
+    expect(out.dialog).toBeNull()
+    const check = { type: 'output_matches', pattern: 'which feature', flags: 'i', scope: 'all' }
+    expect(grade([check], { output: { all: out.all, final: out.final }, tools: [], dir: '.', changes: noChanges, dialog: null }).checks).toHaveLength(1)
+    expect(combine([]).tokens).toBeNull()
+  })
+
+  it('rejects a bad when pattern, and grades the answers', () => {
+    const root = folder({ 'evals/cases/a/case.json': caseJson({ answers: [{ when: '(', answer: 'x' }] }) })
+    expect(loadCase(root, join(root, 'evals/cases/a')).errors[0]).toMatch(/answers\.0: bad pattern/)
+    const dialog = { answered: 0, failures: ['expected question not asked: /x/'] }
+    const g = grade([], { output: { all: '', final: '' }, tools: [], dir: '.', changes: noChanges, dialog })
+    expect(g).toMatchObject({ pass: false, checks: [{ id: 'answers', pass: false, detail: 'expected question not asked: /x/' }] })
+  })
+
+  it('runs a case with answers end to end and keeps the questions out of the result', async () => {
+    const root = folder({
+      'docs/process/process.json': processJson,
+      'docs/process/nodes/intake.md': '# Intake\n',
+      'evals/cases/intake/dialog/case.json': caseJson({
+        runs: 1,
+        answers: [{ when: 'which', answer: 'f0' }],
+        checks: [{ id: 'brief', type: 'file_exists', path: 'docs/features/f0/brief.md' }]
+      })
+    })
+    const agent = async ({ snapshot, resume, prompt }: { snapshot: string; resume: string | null; prompt: string }) => {
+      if (!resume) return { session_id: 's', final: `I read ${snapshot}. Which feature first?`, all: snapshot, tools: [], error: null }
+      mkdirSync(join(snapshot, `docs/features/${prompt}`), { recursive: true })
+      writeFileSync(join(snapshot, `docs/features/${prompt}/brief.md`), 'x')
+      return { session_id: 's', final: 'Done.', tools: [], error: null }
+    }
+    const code = await main(['--from', root, '--label', 'd'], { agent, root, log: () => {}, now: new Date('2026-12-02T10:00:00Z') })
+    expect(code).toBe(0)
+    const text = readFileSync(join(root, 'evals/results/20261202-100000-d.json'), 'utf8')
+    expect(JSON.parse(text).cases[0].runs[0]).toMatchObject({ pass: true, answered: 1 })
+    expect(text).not.toContain('aether-evals')
   })
 })

@@ -18,12 +18,13 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { claudeArgs, roleOf, runClaude } from './agent.mjs'
 import { findCases, loadCase, select } from './case.mjs'
+import { converse } from './dialog.mjs'
 import { grade } from './grade.mjs'
 import { diff, fileHash, makeSnapshot, manifest, resolveRef } from './snapshot.mjs'
 import { repoRoot } from '../process/lib.mjs'
 import { isMain, options } from '../process/md.mjs'
 
-export const ENGINE_VERSION = 1
+export const ENGINE_VERSION = 2
 export const RESULTS_DIR = 'evals/results'
 export const TRANSCRIPTS_DIR = 'evals/.runs'
 const DEFAULT_RUNS = 3
@@ -86,7 +87,9 @@ export async function runOnce({ root, kase, n, source, work, transcripts, agent,
     }
     const before = manifest(dir)
     mkdirSync(transcripts, { recursive: true })
-    const out = await agent({
+    const out = await converse({
+      agent,
+      answers: kase.answers,
       snapshot: dir,
       prompt: kase.prompt,
       args,
@@ -94,7 +97,7 @@ export async function runOnce({ root, kase, n, source, work, transcripts, agent,
       timeoutMs: (kase.timeout_min ?? DEFAULT_TIMEOUT_MIN) * 60_000
     })
     const changes = diff(before, manifest(dir))
-    const g = grade(kase.checks, { output: { all: out.all ?? '', final: out.final ?? '' }, tools: out.tools ?? [], dir, changes, error: out.error })
+    const g = grade(kase.checks, { output: { all: out.all ?? '', final: out.final ?? '' }, tools: out.tools ?? [], dir, changes, error: out.error, dialog: out.dialog })
     Object.assign(rec, {
       pass: g.pass,
       error: out.error ?? null,
@@ -105,6 +108,7 @@ export async function runOnce({ root, kase, n, source, work, transcripts, agent,
       tokens: out.tokens ?? null,
       cost_usd: out.cost_usd ?? null,
       turns: out.turns ?? null,
+      answered: out.dialog ? out.dialog.answered : undefined,
       duration_ms: out.duration_ms ?? null
     })
   } catch (e) {

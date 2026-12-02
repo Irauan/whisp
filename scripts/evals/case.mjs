@@ -46,6 +46,9 @@ export const CaseSchema = z
     max_turns: z.number().int().positive().optional(),
     timeout_min: z.number().positive().optional(),
     runs: z.number().int().positive().optional(),
+    // The user's answers, in order: when a turn's question matches `when` (a regex, case-insensitive),
+    // the run goes on in the same session with `answer` as the user's reply.
+    answers: z.array(z.object({ id: z.string().optional(), when: z.string(), answer: z.string().min(1) }).strict()).min(1).optional(),
     checks: z.array(CheckSchema).min(1)
   })
   .strict()
@@ -88,6 +91,13 @@ export function loadCase(root, dir) {
       } catch (e) {
         errors.push(`${c.id}: check ${check.id ?? check.type}: bad pattern (${e.message})`)
       }
+    }
+  }
+  for (const [i, a] of (c.answers ?? []).entries()) {
+    try {
+      new RegExp(a.when)
+    } catch (e) {
+      errors.push(`${c.id}: answers.${i}: bad pattern in when (${e.message})`)
     }
   }
   c.prompt = c.prompt ?? (c.prompt_file && existsSync(join(dir, c.prompt_file)) ? readFileSync(join(dir, c.prompt_file), 'utf8') : '')

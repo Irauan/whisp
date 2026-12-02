@@ -45,6 +45,7 @@ export function parseStream(text) {
   const result = [...events].reverse().find((e) => e.type === 'result') ?? null
   const texts = []
   const tools = []
+  const questions = []
   for (const e of events) {
     if (e.type !== 'assistant' || e.parent_tool_use_id) continue
     for (const b of e.message?.content ?? []) {
@@ -52,7 +53,10 @@ export function parseStream(text) {
       if (b.type === 'tool_use') {
         tools.push(b.name)
         // A question to the user is part of what the run said.
-        if (b.name === 'AskUserQuestion') texts.push(JSON.stringify(b.input))
+        if (b.name === 'AskUserQuestion') {
+          texts.push(JSON.stringify(b.input))
+          questions.push(JSON.stringify(b.input))
+        }
       }
     }
   }
@@ -61,6 +65,8 @@ export function parseStream(text) {
     final: result?.result ?? '',
     all: texts.join('\n\n'),
     tools,
+    questions,
+    session_id: result?.session_id ?? init.session_id ?? null,
     model: init.model ?? null,
     settings: { permissionMode: init.permissionMode ?? null, outputStyle: init.output_style ?? null },
     error: !result ? 'no result event' : result.is_error ? `${result.subtype ?? 'error'}: ${String(result.result ?? '').slice(0, 300)}` : null,
@@ -86,12 +92,13 @@ export function runEnv(snapshot) {
 
 /**
  * Runs claude in the snapshot. Writes the transcript to `transcript`. Resolves with parseStream's
- * result, plus the exit code. Kills the run at the timeout.
+ * result, plus the exit code. Kills the run at the timeout. With `resume` (a session id), the prompt
+ * is the user's next message in that session.
  */
-export function runClaude({ snapshot, prompt, args, transcript, timeoutMs, bin = 'claude' }) {
+export function runClaude({ snapshot, prompt, args, transcript, timeoutMs, resume = null, bin = 'claude' }) {
   return new Promise((resolve) => {
     const out = createWriteStream(transcript)
-    const child = spawn(bin, args, { cwd: snapshot, env: runEnv(snapshot), windowsHide: true })
+    const child = spawn(bin, resume ? [...args, '--resume', resume] : args, { cwd: snapshot, env: runEnv(snapshot), windowsHide: true })
     let timedOut = false
     const timer = setTimeout(() => {
       timedOut = true

@@ -52,7 +52,8 @@ One folder per case: `evals/cases/<node>/<case>/case.json`. The id is the folder
 | `remove` | More paths or globs to remove from the snapshot. |
 | `ref` | Not read yet: every case runs on `--ref` or `--from`. |
 | `model`, `effort` | Override the role's row in `process.json`. |
-| `runs`, `max_turns`, `timeout_min` | Defaults: 3 runs, no turn cap, 20 minutes. |
+| `answers` | The user's answers, in order: `{ "when": "<regex>", "answer": "<reply>" }`. See below. |
+| `runs`, `max_turns`, `timeout_min` | Defaults: 3 runs, no turn cap, 20 minutes. `max_turns` counts per turn of the dialog; `timeout_min` covers the whole dialog. |
 | `node_modules` | Default true: the snapshot links the repository's `node_modules`, so `npm run` scripts work. |
 
 Checks (each may have an `id` and a `why`):
@@ -68,6 +69,25 @@ Checks (each may have an `id` and a `why`):
 | `command` | A command in the snapshot exits with `exit` (default 0), and its output matches `output_matches`. |
 | `tool_used` | The run used a tool (`AskUserQuestion`, `Agent`...) between `min` and `max` times. |
 
-A headless run has no user. A question to the user ends the run unanswered; the checks grade what the run wrote and what it asked.
+## Questions to the user
+
+A headless run cannot use `AskUserQuestion`: `claude -p` disables it, and the role then asks in its final message. `tool_used` still counts the attempt.
+
+Without `answers`, a question ends the run unanswered, and the checks grade what the run wrote and what it asked.
+
+With `answers`, the case plays the user, so the run goes end to end. After each turn:
+
+1. When the next answer's `when` matches the turn's question (its `AskUserQuestion` attempts and its final message, case-insensitive), the run goes on in the same session (`claude -p --resume`), with `answer` as the user's reply, in plain text.
+2. Else, when the turn ends on a question, the run fails: "unexpected question". A turn ends on a question when it tried `AskUserQuestion`, or when the last paragraph of its final message has a `?`. A closing offer ("Want me to...?") counts: give it an answer, or end the node without one.
+3. Else the run is over. An answer not used fails the run: "expected question not asked".
+
+Each answer is used once, in order, so the list also caps the turns. These two failures appear as one more check, `answers`. The other checks grade the snapshot and the text of every turn at the end. The tokens and cost of a run add up every turn; each turn costs more. A run's transcripts are `<case>-r<n>.jsonl`, then `.t2.jsonl`, `.t3.jsonl` for the next turns.
+
+```json
+"answers": [
+  { "when": "which feature .* first", "answer": "usage-ring" },
+  { "when": "approve", "answer": "Approve" }
+]
+```
 
 `evals/cases/engine/self-check` checks the engine itself: run it after a change to `scripts/evals/`.
