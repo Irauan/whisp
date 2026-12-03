@@ -13,7 +13,7 @@ import { estimate } from '../../scripts/process/estimate.mjs'
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const LEDGER = fileURLToPath(new URL('../../scripts/process/ledger.mjs', import.meta.url))
-const COPY = ['docs/process', 'docs/user-preferences.md', 'CLAUDE.md', '.claude/agents', 'scripts', '.github/workflows']
+const COPY = ['docs/process', 'docs/user-preferences.md', 'CLAUDE.md', '.claude/agents', 'scripts']
 
 const temps: string[] = []
 afterEach(() => {
