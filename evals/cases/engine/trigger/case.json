@@ -1,0 +1,14 @@
+{
+  "description": "The engine reads which skill a run picked and stops at the turn cap without an error. Not a test of the skill.",
+  "skill": "next",
+  "prompt": "Engine trigger check. Use the next skill to see where the features stand.",
+  "runs": 1,
+  "max_turns": 1,
+  "max_turns_ok": true,
+  "timeout_min": 5,
+  "checks": [
+    { "id": "picked", "type": "skill_used", "skill": "next", "min": 1, "max": 1, "why": "The Skill call and its input reach the grader." },
+    { "id": "no-other", "type": "skill_used", "skill": "new-feature", "min": 0, "max": 0, "why": "A skill not picked counts 0." },
+    { "id": "no-edits", "type": "unchanged", "paths": ["docs", "src", "scripts", "tests", ".claude"] }
+  ]
+}

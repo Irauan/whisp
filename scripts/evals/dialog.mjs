@@ -29,6 +29,7 @@ export function combine(turns) {
     final: last.final ?? '',
     all: turns.map((t) => t.all ?? '').filter(Boolean).join('\n\n'),
     tools: turns.flatMap((t) => t.tools ?? []),
+    calls: turns.flatMap((t) => t.calls ?? []),
     model: first.model ?? null,
     settings: first.settings ?? null,
     error: turns.find((t) => t.error)?.error ?? null,

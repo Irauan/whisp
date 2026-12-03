@@ -1,12 +1,13 @@
 # Evals
 
-The eval engine runs one node of the process with its owner role, headless, on a snapshot of the repository. It grades each run with deterministic checks. Use it to check that a node does what it should, before and after a change to the node, its role, the model or the effort.
+The eval engine runs one instruction, headless, on a snapshot of the repository, and grades each run with deterministic checks. The instruction is the case's **subject**: a node of the process, a skill, an agent or a rule of `CLAUDE.md`. Use it to check that an instruction does what it should, before and after a change to it, its role, the model or the effort, and to check that a plain request picks the right skill or agent (a trigger case).
 
 ## Run
 
 ```
 npm run eval                              # every case, on HEAD
-npm run eval -- intake                    # the cases of one node, or one case id
+npm run eval -- intake                    # the cases of one subject (node, skill, agent or rule id), or one case id
+npm run eval -- skill:next                # the cases of one subject, by kind and id
 npm run eval -- --ref process/v2          # the nodes as they are on another commit
 npm run eval -- --from ../process-v2      # the nodes of a folder, uncommitted edits included
 npm run eval -- intake --runs 1           # one run per case, for a quick look
@@ -27,7 +28,10 @@ A case passes only when every run passes (3 by default). A case is `pass`, `flak
 
 ## Write a case
 
-One folder per case: `evals/cases/<node>/<case>/case.json`. The id is the folder under `evals/cases`.
+One folder per case. The id is the folder under `evals/cases`:
+
+- a node: `evals/cases/<node>/<case>/case.json`;
+- a skill, an agent or a rule: `evals/cases/skills/<name>/<case>/`, `evals/cases/agents/<name>/<case>/`, `evals/cases/rules/<slug>/<case>/`.
 
 ```json
 {
@@ -46,7 +50,7 @@ One folder per case: `evals/cases/<node>/<case>/case.json`. The id is the folder
 
 | Field | Meaning |
 |---|---|
-| `node` | The node id in `process.json`. Its owner is the role, unless `role` is set. |
+| `node`, `skill`, `agent` or `rule` | The subject: exactly one. A node runs as its owner in `process.json`. A skill (`.claude/skills/<name>/SKILL.md`) and a rule of `CLAUDE.md` (a slug you choose) run as the starting session. An agent (`.claude/agents/<name>.md`) runs as itself, with its row in `process.json` when it has one, else with its own frontmatter; its file must exist when it runs as itself. `role` runs any subject as that role. |
 | `claim`, `holdout` | The node review that wrote the case (`evals/reviews/<claim>.md`), and whether it is the hold-out. See `evals/review.md`. |
 | `prompt` or `prompt_file` | What the role receives. For the starting session, a skill works: `/new-feature ...`. |
 | `files` | Files to add to the snapshot: snapshot path → file in the case folder. Fake data only. |
@@ -54,6 +58,7 @@ One folder per case: `evals/cases/<node>/<case>/case.json`. The id is the folder
 | `ref` | Not read yet: every case runs on `--ref` or `--from`. |
 | `model`, `effort` | Override the role's row in `process.json`. |
 | `answers` | The user's answers: `{ "when": "<regex>", "answer": "<reply>", "optional": false }`. See below. |
+| `max_turns_ok` | The turn cap ends the run without an error. Needs `max_turns`. For trigger cases. |
 | `runs`, `max_turns`, `timeout_min` | Defaults: 3 runs, no turn cap, 20 minutes. `max_turns` counts per turn of the dialog; `timeout_min` covers the whole dialog. |
 | `node_modules` | Default true: the snapshot links the repository's `node_modules`, so `npm run` scripts work. |
 
@@ -68,7 +73,27 @@ Checks (each may have an `id` and a `why`):
 | `unchanged` | The run changed nothing under these paths or globs. |
 | `changed_only` | The run changed only files under these paths or globs. |
 | `command` | A command in the snapshot exits with `exit` (default 0), and its output matches `output_matches`. |
-| `tool_used` | The run used a tool (`AskUserQuestion`, `Agent`...) between `min` and `max` times. |
+| `tool_used` | The run used a tool (`AskUserQuestion`, `Agent`...) between `min` and `max` times. With `input`, only the calls whose input fields match these regexes count: `{ "subagent_type": "^reviewer$" }`. |
+| `skill_used` | The run picked the skill `skill` with the Skill tool between `min` (default 1) and `max` times. The name must match exactly. A prompt that types `/name` is not a pick. |
+
+## Trigger cases
+
+A trigger case checks the `description` of a skill or an agent: does a plain request pick it, and does a nearby request leave it alone? Write the prompt as a user would, never as `/name`. Write both kinds: requests that should pick the subject (`skill_used` with `min: 1`) and requests that should not (`max: 0`), so a description that grabs everything fails too.
+
+Set `max_turns: 1` and `max_turns_ok: true`: the run stops right after the pick, so a trigger case costs a few cents and the skill never runs to the end. For an agent, the trigger is the session that should delegate to it: set `"role": "starting-session"` (or the role that delegates) and check its `Agent` call, `{ "type": "tool_used", "tool": "Agent", "input": { "subagent_type": "^reviewer$" } }`. Its `max_turns` must leave room for the turns before the call.
+
+```json
+{
+  "description": "Asking where the features stand picks /next.",
+  "skill": "next",
+  "prompt": "Where are we with the usage ring? What do I do now?",
+  "max_turns": 1,
+  "max_turns_ok": true,
+  "checks": [{ "id": "picks-next", "type": "skill_used", "skill": "next", "why": "A status question picks /next." }]
+}
+```
+
+A run sees the project's skills and the built-in ones, not the user's own: the competition is the same on every machine.
 
 ## Questions to the user
 
