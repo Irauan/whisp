@@ -58,10 +58,6 @@
             "integration_id": 15368
           },
           {
-            "context": "acceptance",
-            "integration_id": 15368
-          },
-          {
             "context": "lock",
             "integration_id": 15368
           }

@@ -46,10 +46,8 @@ const checkNames = (ruleset: Ruleset) => {
 describe('required checks and ci.yml', () => {
   const { ids, named } = readJobs(read('.github/workflows/ci.yml'))
 
-  it('finds the six gate jobs in ci.yml', () => {
-    expect([...ids].sort()).toEqual(
-      ['acceptance', 'architecture', 'lint', 'lock', 'typecheck', 'unit'].sort()
-    )
+  it('finds the five gate jobs in ci.yml, and no acceptance job (record 0021)', () => {
+    expect([...ids].sort()).toEqual(['architecture', 'lint', 'lock', 'typecheck', 'unit'].sort())
   })
 
   it('has no job with its own name, because the check context would change', () => {
