@@ -21,7 +21,7 @@ import { claudeArgs, roleOf, runClaude } from './agent.mjs'
 import { findCases, loadCase, select, subjectFile, subjectOf } from './case.mjs'
 import { converse } from './dialog.mjs'
 import { grade } from './grade.mjs'
-import { checkCase } from './lock.mjs'
+import { checkCase, LOCK_FILE } from './lock.mjs'
 import { diff, fileHash, makeSnapshot, manifest, resolveRef } from './snapshot.mjs'
 import { repoRoot } from '../process/lib.mjs'
 import { isMain, options } from '../process/md.mjs'
@@ -211,6 +211,8 @@ export async function main(argv, { agent = runClaude, root = repoRoot(), log = c
     return {
       id: kase.id,
       subject: subjectOf(kase),
+      // The lock of the case when it ran: eval:first ties a red run to the locked case, not to a commit.
+      lock: existsSync(join(kase.dir, LOCK_FILE)) ? (JSON.parse(readFileSync(join(kase.dir, LOCK_FILE), 'utf8')).sha256 ?? null) : null,
       ...(kase.node ? { node: kase.node } : {}),
       role: first.role ?? null,
       model: first.model ?? null,

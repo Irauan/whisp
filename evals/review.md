@@ -4,7 +4,7 @@ A node review checks one claim about an instruction with an eval, then fixes the
 
 The instruction under review is the **subject**: a node of `docs/process`, a skill in `.claude/skills/`, an agent in `.claude/agents/`, or a rule of `CLAUDE.md`. A claim is about behaviour (what the subject does once it runs) or about its trigger (which plain requests pick a skill or make a session delegate to an agent, and which do not). See "Trigger cases" in `evals/README.md`.
 
-A new instruction goes through the same loop: the claim and the locked cases come first, and the red run shows the instruction missing. Write no new skill, agent, node or rule without one. `npm run process:prepush` checks it for skills, agents and nodes with `eval:first`: a new one needs a locked case whose subject it is, a lock commit before the commit that adds it, and a red run on that lock commit in `evals/results/`.
+A new instruction goes through the same loop: the claim and the locked cases come first, and the red run shows the instruction missing. Write no new skill, agent, node or rule without one. `npm run process:prepush` checks it for skills, agents and nodes with `eval:first`: a new one needs a locked case whose subject it is, and a result in `evals/results/` where that locked case ran red while the instruction did not exist.
 
 ## Roles
 

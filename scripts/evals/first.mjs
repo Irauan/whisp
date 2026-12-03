@@ -1,7 +1,9 @@
 // eval:first: test first for instructions. Each skill, agent or node that is new since the base needs a
-// locked case whose subject it is, a lock commit before the commit that adds it, and a red run on that
-// lock commit in evals/results (evals/review.md, steps 4 and 5). Rules of CLAUDE.md are not checked:
-// a new rule is a few lines in a file that already exists.
+// locked case whose subject it is, and a red run of that locked case made while the instruction did not
+// exist yet (evals/review.md, steps 4 and 5). The evidence is the content of evals/results: the lock
+// hash of the case and the hash of the subject (null when missing) that each result records. It does
+// not depend on commits, so a squash or a rebase keeps it. Rules of CLAUDE.md are not checked: a new
+// rule is a few lines in a file that already exists.
 //
 //   npm run eval:first [-- --base <ref>]
 //
@@ -10,14 +12,13 @@
 // Exit 0 when every new instruction came test first, 1 when one did not, 2 on a usage error.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, posix, relative, sep } from 'node:path'
+import { join } from 'node:path'
 import { findCases, loadCase, subjectOf } from './case.mjs'
 import { checkCase, LOCK_FILE } from './lock.mjs'
 import { repoRoot } from '../process/lib.mjs'
 import { isMain, options } from '../process/md.mjs'
 
 const RESULTS_DIR = 'evals/results'
-const toPosix = (p) => p.split(sep).join(posix.sep)
 const git = (args, root) => spawnSync('git', args, { cwd: root, encoding: 'utf8' })
 const lines = (text) => String(text ?? '').split(/\r?\n/).filter(Boolean)
 const sha = (root, ref) => {
@@ -54,18 +55,17 @@ export function newSubjects(root, base) {
   return out.sort((a, b) => order[a.kind] - order[b.kind] || a.id.localeCompare(b.id))
 }
 
-/** The red runs on disk: commit sha → ids of the cases that did not pass on it. */
+/** A run that shows the subject missing: it did not pass, and failed on its checks or on the missing file. */
+const isRed = (r) => !r.pass && r.versions?.subject == null && (!r.error || /is missing/.test(r.error))
+
+/** The red runs on disk: "<case id> <lock hash>" of each case that ran red before its subject existed. */
 function redRuns(root) {
   const dir = join(root, RESULTS_DIR)
-  const reds = new Map()
+  const reds = new Set()
   if (!existsSync(dir)) return reds
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     try {
-      const r = JSON.parse(readFileSync(join(dir, f), 'utf8'))
-      if (!r.source?.sha) continue
-      const ids = reds.get(r.source.sha) ?? new Set()
-      for (const c of r.cases ?? []) if (c.status !== 'pass') ids.add(c.id)
-      reds.set(r.source.sha, ids)
+      for (const c of JSON.parse(readFileSync(join(dir, f), 'utf8')).cases ?? []) if (c.lock && (c.runs ?? []).some(isRed)) reds.add(`${c.id} ${c.lock}`)
     } catch {
       // A result that does not parse is no evidence.
     }
@@ -74,29 +74,16 @@ function redRuns(root) {
 }
 
 /** Why a new subject did not come test first, or null. */
-export function checkSubject(root, base, subject, reds) {
+export function checkSubject(root, subject, reds) {
   const cases = findCases(root)
     .map((d) => loadCase(root, d).case)
     .filter((c) => c && subjectOf(c)?.kind === subject.kind && subjectOf(c)?.id === subject.id)
   if (!cases.length) return 'no case: write its cases with /node-review before the instruction'
   const locked = cases.filter((c) => existsSync(join(c.dir, LOCK_FILE)) && !checkCase(c.dir))
   if (!locked.length) return 'no locked case: lock its cases (npm run eval:lock) and commit them first'
-  // The first commit since the base that adds the subject; none while it is not committed.
-  const added = lines(git(['log', '--format=%H', '--diff-filter=A', `${base}..HEAD`, '--', subject.file], root).stdout).at(-1) ?? null
-  let committed = false
-  let ahead = false
-  for (const c of locked) {
-    const lockPath = toPosix(relative(root, join(c.dir, LOCK_FILE)))
-    for (const commit of lines(git(['log', '--format=%H', '--', lockPath], root).stdout)) {
-      committed = true
-      if (added && (commit === added || git(['merge-base', '--is-ancestor', commit, added], root).status !== 0)) continue
-      ahead = true
-      if (reds.get(commit)?.has(c.id)) return null
-    }
-  }
-  if (!committed) return 'commit the locked cases first: the lock commit comes before the instruction'
-  if (!ahead) return `its file came before or with its lock (${added.slice(0, 12)})`
-  return `no red run on its lock commit in ${RESULTS_DIR}: npm run eval -- <case> --ref <lock commit> --label red`
+  const lockOf = (c) => JSON.parse(readFileSync(join(c.dir, LOCK_FILE), 'utf8')).sha256
+  if (locked.some((c) => reds.has(`${c.id} ${lockOf(c)}`))) return null
+  return `no red run of its locked case before it existed, in ${RESULTS_DIR}: npm run eval -- <case> --ref <lock commit> --label red`
 }
 
 export function main(argv, { root = repoRoot(), log = console.log, error = console.error } = {}) {
@@ -114,7 +101,7 @@ export function main(argv, { root = repoRoot(), log = console.log, error = conso
   const reds = redRuns(root)
   let failed = 0
   for (const s of subjects) {
-    const why = checkSubject(root, base.sha, s, reds)
+    const why = checkSubject(root, s, reds)
     if (why) {
       failed++
       error(`eval:first: ${s.kind} ${s.id} (${s.file}): ${why}`)

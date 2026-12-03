@@ -125,8 +125,9 @@ Each answer is used once, so the list also caps the turns. These two failures ap
 `npm run eval:first` (a step of `process:prepush`) fails when a skill, agent or node is new since the base (the merge base with `origin/main`, or `--base`) and did not come test first. It needs:
 
 1. a case whose subject is the new instruction, locked, and its lock unbroken;
-2. the commit that adds its `lock.json` before the commit that adds the instruction, or the instruction not committed yet;
-3. a red run on that lock commit: a result in `evals/results/` whose `source.sha` is the lock commit, where that case did not pass.
+2. a red run of that locked case while the instruction did not exist: a result in `evals/results/` whose case has the same `lock` hash, with a run that did not pass, whose `versions.subject` is null, and that failed on its checks or on the missing file (a timeout is no red).
+
+The evidence is content, not commits: a squash or a rebase keeps it. Each result records the `lock` of each case for this.
 
 A new rule of `CLAUDE.md` is not checked: the loop in `evals/review.md` still applies to it.
 
