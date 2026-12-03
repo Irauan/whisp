@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { compare, dirtyPaths, evidencePath, fingerprint, NAMESPACE, record, verify } from '../../scripts/acceptance-evidence.mjs'
+import { appFingerprint, compare, dirtyPaths, evidencePath, fingerprint, NAMESPACE, record, verify } from '../../scripts/acceptance-evidence.mjs'
 import { testId } from '../../scripts/evidence-reporter.mjs'
 
 vi.setConfig({ testTimeout: 60_000 })
@@ -73,6 +73,14 @@ describe('compare', () => {
     expect(problems.join()).toMatch(/other code/)
   })
 
+  it('holds on evidence of other files when the app fingerprint matches (record 0020)', () => {
+    const withApp = evidence({ app_fingerprint: 'a1' })
+    expect(compare({ evidence: withApp, fingerprint: 'f2', appFingerprint: 'a1', scope: SCOPE, expectedIds: IDS })).toEqual([])
+    expect(compare({ evidence: withApp, fingerprint: 'f2', appFingerprint: 'a2', scope: SCOPE, expectedIds: IDS }).join()).toMatch(/other code/)
+    // Evidence from before record 0020 has no app fingerprint: only the full fingerprint counts.
+    expect(compare({ evidence: evidence(), fingerprint: 'f2', appFingerprint: 'a1', scope: SCOPE, expectedIds: IDS }).join()).toMatch(/other code/)
+  })
+
   it('fails on another scope than the scope that CI computes', () => {
     const problems = compare({
       evidence: evidence({ scope: { all: false, folders: [] } }),
@@ -134,6 +142,43 @@ describe('fingerprint and the working copy', () => {
     expect(fingerprint('HEAD', root)).not.toBe(before)
   })
 
+  it('leaves the instructions, the evals and the process tooling out of the app fingerprint (record 0020)', () => {
+    const root = repo({ 'src/a.ts': 'one\n', 'package.json': '{}\n', 'scripts/acceptance-evidence.mjs': 'x\n' })
+    const full = fingerprint('HEAD', root)
+    const app = appFingerprint('HEAD', root)
+    for (const path of ['.claude/skills/x/SKILL.md', '.claude/agents/x.md', 'evals/cases/x/case.json', 'scripts/evals/run.mjs', 'scripts/process/prepush.mjs', 'tests/evals/x.test.ts', 'tests/process/x.test.ts', 'CLAUDE.md', 'README.md', 'docs/a.md']) {
+      write(root, path, 'x\n')
+    }
+    commitAll(root)
+    expect(fingerprint('HEAD', root)).not.toBe(full)
+    expect(appFingerprint('HEAD', root)).toBe(app)
+    for (const path of ['src/a.ts', 'package.json', 'scripts/acceptance-evidence.mjs', 'tests/acceptance/x.spec.ts', 'src/.claude/x.json']) {
+      const before = appFingerprint('HEAD', root)
+      write(root, path, `changed ${path}\n`)
+      commitAll(root)
+      expect(appFingerprint('HEAD', root), path).not.toBe(before)
+    }
+  })
+
+  it('leaves out the npm scripts that run only excluded tooling, and nothing else of package.json (record 0020)', () => {
+    const pkg = (scripts: Record<string, string>, deps: Record<string, string> = {}) => `${JSON.stringify({ name: 'x', scripts, dependencies: deps }, null, 2)}\n`
+    const root = repo({ 'src/a.ts': 'one\n', 'package.json': pkg({ build: 'electron-vite build' }) })
+    const app = appFingerprint('HEAD', root)
+    write(root, 'package.json', pkg({ build: 'electron-vite build', 'eval:first': 'node scripts/evals/first.mjs', 'process:next': 'node scripts/process/next.mjs' }))
+    commitAll(root)
+    expect(appFingerprint('HEAD', root)).toBe(app)
+    for (const next of [
+      pkg({ build: 'electron-vite build --mode x' }),
+      pkg({ build: 'electron-vite build', 'eval:first': 'node scripts/evals/first.mjs && npm run build' }),
+      pkg({ build: 'electron-vite build' }, { left: '1.0.0' })
+    ]) {
+      const before = appFingerprint('HEAD', root)
+      write(root, 'package.json', next)
+      commitAll(root)
+      expect(appFingerprint('HEAD', root), next).not.toBe(before)
+    }
+  })
+
   it('reports changed and untracked files, but not docs or evidence', () => {
     const root = repo({ 'src/a.ts': 'one\n' })
     expect(dirtyPaths(root)).toEqual([])
@@ -160,6 +205,7 @@ describe('record', () => {
     expect(record({ scope: SCOPE, branch: BRANCH, cwd: root, runner: fakeRun() })).toBe(0)
     const written = JSON.parse(readFileSync(join(root, FILE), 'utf8'))
     expect(written.fingerprint).toBe(fingerprint('HEAD', root))
+    expect(written.app_fingerprint).toBe(appFingerprint('HEAD', root))
     expect(written.scope).toEqual(SCOPE)
     expect(compare({ evidence: written, fingerprint: fingerprint('HEAD', root), scope: SCOPE, expectedIds: IDS })).toEqual([])
   })

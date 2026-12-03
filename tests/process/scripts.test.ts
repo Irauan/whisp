@@ -131,6 +131,13 @@ describe('merge:guard', () => {
 })
 
 describe('process:prepush', () => {
+  it('checks that new instructions came test first, before the unit tests, against the base when given', () => {
+    const names = steps(null).map(([, a]: [string, string[]]) => a.join(' '))
+    expect(names.indexOf('run -s eval:first')).toBeGreaterThan(names.indexOf('run -s process:check'))
+    expect(names.indexOf('run -s eval:first')).toBeLessThan(names.findIndex((n: string) => n.startsWith('test')))
+    expect(steps('origin/release/m9').map(([, a]: [string, string[]]) => a.join(' '))).toContain('run -s eval:first -- --base origin/release/m9')
+  })
+
   it('adds the lock check only with a base', () => {
     expect(steps(null).some(([, a]: [string, string[]]) => a.includes('lock'))).toBe(false)
     expect(steps('origin/release/m9').at(-1)[1]).toContain('origin/release/m9')

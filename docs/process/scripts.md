@@ -19,7 +19,7 @@ A deterministic step runs as a script, not as prose. `process.json` lists each s
 | `spec:lint` | story design | Spec sections, the story in stories.json, glossary terms, mockups, renamed terms, named paths in the areas |
 | `tests:lint` | tests | Each acceptance test names a brief check |
 | `tests:red` | tests | Each new acceptance test fails |
-| `process:prepush` | build | Typecheck, lint, architecture, process check, unit, lock |
+| `process:prepush` | build | Typecheck, lint, architecture, process check, test first for new instructions (`eval:first`), unit, lock |
 | `process:verdict` | review | Writes the review verdict for one commit |
 | `merge:guard` | merge, fix, prototype | PASS verdict for the head, green CI, milestone base, then squash; never a prototype branch |
 | `proto:snapshot` | prototype | Scenarios on the prototype; each state as reduced HTML |

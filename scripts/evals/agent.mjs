@@ -3,11 +3,24 @@ import { spawn } from 'node:child_process'
 import { createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** The role, model and effort of a case: the case first, then the snapshot's process.json. */
+/**
+ * The role, model and effort of a case: the case first, then the snapshot's process.json. A node runs
+ * as its owner; a skill or a rule as the starting session; an agent as itself, with its row in
+ * process.json when it has one, else with its own frontmatter. With `role`, any subject runs as that
+ * role: a trigger case of an agent runs the session that should delegate to it.
+ */
 export function roleOf(kase, processJson) {
-  const node = processJson.nodes.find((n) => n.id === kase.node)
-  if (!node) return { error: `node ${kase.node} is not in process.json` }
-  const role = kase.role ?? node.owner
+  if (kase.agent && (!kase.role || kase.role === kase.agent)) {
+    const spec = processJson.roles?.[kase.agent] ?? {}
+    const effort = kase.effort ?? spec.effort
+    return { role: kase.agent, model: kase.model ?? spec.model ?? null, effort: effort && effort !== 'default' ? effort : null }
+  }
+  let role = kase.role ?? 'starting-session'
+  if (kase.node) {
+    const node = processJson.nodes.find((n) => n.id === kase.node)
+    if (!node) return { error: `node ${kase.node} is not in process.json` }
+    role = kase.role ?? node.owner
+  }
   const spec = processJson.roles?.[role]
   if (!spec) return { error: `role ${role} is not in process.json roles` }
   const effort = kase.effort ?? spec.effort
@@ -45,6 +58,7 @@ export function parseStream(text) {
   const result = [...events].reverse().find((e) => e.type === 'result') ?? null
   const texts = []
   const tools = []
+  const calls = []
   const questions = []
   for (const e of events) {
     if (e.type !== 'assistant' || e.parent_tool_use_id) continue
@@ -52,6 +66,7 @@ export function parseStream(text) {
       if (b.type === 'text' && b.text) texts.push(b.text)
       if (b.type === 'tool_use') {
         tools.push(b.name)
+        calls.push({ name: b.name, input: b.input ?? {} })
         // A question to the user is part of what the run said.
         if (b.name === 'AskUserQuestion') {
           texts.push(JSON.stringify(b.input))
@@ -65,6 +80,7 @@ export function parseStream(text) {
     final: result?.result ?? '',
     all: texts.join('\n\n'),
     tools,
+    calls,
     questions,
     session_id: result?.session_id ?? init.session_id ?? null,
     model: init.model ?? null,

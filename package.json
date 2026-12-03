@@ -49,7 +49,8 @@
     "proto:compare": "node scripts/proto/compare.mjs",
     "proto:selftest": "node scripts/proto/selftest.mjs",
     "eval": "node scripts/evals/run.mjs",
-    "eval:lock": "node scripts/evals/lock.mjs"
+    "eval:lock": "node scripts/evals/lock.mjs",
+    "eval:first": "node scripts/evals/first.mjs"
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "^0.112.0",

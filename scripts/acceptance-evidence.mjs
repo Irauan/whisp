@@ -15,6 +15,11 @@
 // The fingerprint covers every file in git except `docs/**` and `tests/evidence/**`. It uses the
 // git blob IDs, so line endings of the working copy do not change it.
 //
+// The app fingerprint (record 0020) also leaves out what neither the app nor the acceptance tests
+// read: the instructions (`.claude/`, `CLAUDE.md`, `README.md`), the evals and the process tooling
+// with their tests, and the npm scripts of package.json that only run that tooling. The evidence holds when either fingerprint matches. Evidence from before record
+// 0020 has no app fingerprint, so only the full one counts for it.
+//
 // The CI job runs the copy of this file from the base branch. So it imports Node modules only.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -27,6 +32,8 @@ export const EVIDENCE_DIR = 'tests/evidence'
 export const FULL_FILE = `${EVIDENCE_DIR}/full.json`
 export const NAMESPACE = 'aether-regression'
 const EXCLUDED = ['docs/', `${EVIDENCE_DIR}/`]
+/** Record 0020: paths that neither the app nor the acceptance tests read. Root-level paths only. */
+export const APP_EXCLUDED = [...EXCLUDED, '.claude/', 'evals/', 'scripts/evals/', 'scripts/process/', 'tests/evals/', 'tests/process/', 'CLAUDE.md', 'README.md']
 const HERE = dirname(fileURLToPath(import.meta.url))
 
 function git(args, cwd) {
@@ -38,13 +45,45 @@ export function isExcluded(path) {
   return EXCLUDED.some((prefix) => path.startsWith(prefix))
 }
 
-/** The SHA-256 of the git tree of `rev`, without the excluded paths. */
-export function fingerprint(rev = 'HEAD', cwd = process.cwd()) {
+/** Record 0020: an npm script that only runs one file of the excluded tooling, with plain arguments. */
+const TOOLING_SCRIPT = /^node scripts\/(evals|process)\/[^\s&|;<>`$()]+( [^&|;<>`$()]*)?$/
+
+/**
+ * The package.json of a blob, without the npm scripts that only run excluded tooling: they cannot
+ * change the app. Every other field and script counts. A file that does not parse counts as it is.
+ */
+function appPackageEntry(entry, cwd) {
+  const blob = entry.split('\t')[0].split(' ')[2]
+  try {
+    const pkg = JSON.parse(git(['cat-file', 'blob', blob], cwd))
+    const scripts = Object.fromEntries(Object.entries(pkg.scripts ?? {}).filter(([, run]) => !TOOLING_SCRIPT.test(String(run))))
+    return `package.json ${createHash('sha256').update(JSON.stringify({ ...pkg, scripts })).digest('hex')}`
+  } catch {
+    return entry
+  }
+}
+
+/** The SHA-256 of the git tree of `rev`, without the paths that start with one of `excluded`. */
+function treeHash(rev, cwd, excluded, app = false) {
   const entries = git(['ls-tree', '-r', '--full-tree', '-z', rev], cwd)
     .split('\0')
     .filter(Boolean)
-    .filter((entry) => !isExcluded(entry.slice(entry.indexOf('\t') + 1)))
+    .filter((entry) => {
+      const path = entry.slice(entry.indexOf('\t') + 1)
+      return !excluded.some((prefix) => path === prefix || path.startsWith(prefix))
+    })
+    .map((entry) => (app && entry.endsWith('\tpackage.json') ? appPackageEntry(entry, cwd) : entry))
   return createHash('sha256').update(entries.join('\n')).digest('hex')
+}
+
+/** The SHA-256 of the git tree of `rev`, without the excluded paths. */
+export function fingerprint(rev = 'HEAD', cwd = process.cwd()) {
+  return treeHash(rev, cwd, EXCLUDED)
+}
+
+/** Record 0020: the fingerprint of what the app and the acceptance tests read. */
+export function appFingerprint(rev = 'HEAD', cwd = process.cwd()) {
+  return treeHash(rev, cwd, APP_EXCLUDED, true)
 }
 
 /** The changed and untracked paths of the working copy, without the excluded paths. */
@@ -71,13 +110,14 @@ const sameFolders = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([
 
 /**
  * Compares evidence with what CI expects. Returns the problems; none means the evidence holds.
- * @param {{ evidence: any, fingerprint: string, scope: { all: boolean, folders: string[] }, expectedIds: string[] }} input
+ * @param {{ evidence: any, fingerprint: string, appFingerprint?: string, scope: { all: boolean, folders: string[] }, expectedIds: string[] }} input
  */
-export function compare({ evidence, fingerprint: expected, scope, expectedIds }) {
+export function compare({ evidence, fingerprint: expected, appFingerprint: expectedApp, scope, expectedIds }) {
   if (!evidence) return ['There is no evidence file. Run the acceptance tests and commit the evidence.']
   if (evidence.version !== 1) return [`The evidence has version ${evidence.version}. This check reads version 1.`]
   const problems = []
-  if (evidence.fingerprint !== expected) {
+  const sameApp = Boolean(evidence.app_fingerprint) && evidence.app_fingerprint === expectedApp
+  if (evidence.fingerprint !== expected && !sameApp) {
     problems.push('The evidence is for other code. Run the tests again after the last change and commit the new evidence.')
   }
   if (Boolean(evidence.scope?.all) !== scope.all || !sameFolders(evidence.scope?.folders ?? [], scope.folders)) {
@@ -193,6 +233,7 @@ export function record({ scope, branch, sign: signRun = false, write = true, cwd
     return runner({ folders: scope.folders, cwd }).status
   }
   const before = fingerprint('HEAD', cwd)
+  const app = appFingerprint('HEAD', cwd)
   const commit = git(['rev-parse', 'HEAD'], cwd).trim()
   const startedAt = new Date().toISOString()
   const { status, tests } = runner({ folders: scope.folders, cwd })
@@ -203,6 +244,7 @@ export function record({ scope, branch, sign: signRun = false, write = true, cwd
   const evidence = {
     version: 1,
     fingerprint: before,
+    app_fingerprint: app,
     commit,
     branch,
     scope: { all: scope.all, folders: [...scope.folders].sort() },
@@ -262,6 +304,7 @@ function check(args) {
   const problems = compare({
     evidence,
     fingerprint: fingerprint('HEAD'),
+    appFingerprint: appFingerprint('HEAD'),
     scope,
     expectedIds: listed.tests.map((test) => test.id)
   })

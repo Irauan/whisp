@@ -12,6 +12,8 @@ export function steps(base) {
     ['npm', ['run', '-s', 'lint']],
     ['npm', ['run', '-s', 'architecture']],
     ['npm', ['run', '-s', 'process:check']],
+    // Test first for instructions: a new skill, agent or node comes after its locked cases and red run.
+    ['npm', ['run', '-s', 'eval:first', ...(base ? ['--', '--base', base] : [])]],
     ['npm', ['test', '--', '--reporter=dot']]
   ]
   if (base) list.push(['npm', ['run', '-s', 'lock', '--', '--base', base]])

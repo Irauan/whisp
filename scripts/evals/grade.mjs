@@ -8,7 +8,7 @@ const matches = (path, globs) => globs.some((g) => path === g || matchesGlob(pat
 const list = (xs) => (xs.length > 6 ? `${xs.slice(0, 6).join(', ')} and ${xs.length - 6} more` : xs.join(', '))
 
 /**
- * Grades one check. run: { output: { all, final }, tools, dir, changes: { added, changed, deleted }, error, dialog }.
+ * Grades one check. run: { output: { all, final }, tools, calls: [{ name, input }], dir, changes: { added, changed, deleted }, error, dialog }.
  * Returns { pass, detail }.
  */
 export function gradeCheck(check, run) {
@@ -52,9 +52,19 @@ export function gradeCheck(check, run) {
       return { pass: true, detail: '' }
     }
     case 'tool_used': {
-      const n = run.tools.filter((t) => t === check.tool).length
+      const fields = Object.entries(check.input ?? {})
+      const n = fields.length
+        ? (run.calls ?? []).filter((c) => c.name === check.tool && fields.every(([k, re]) => new RegExp(re).test(String(c.input?.[k] ?? '')))).length
+        : run.tools.filter((t) => t === check.tool).length
       const pass = n >= check.min && (check.max === undefined || n <= check.max)
-      return { pass, detail: pass ? '' : `${check.tool} used ${n} times` }
+      const what = fields.map(([k, re]) => `${k} ~ /${re}/`).join(', ')
+      return { pass, detail: pass ? '' : `${check.tool} used ${n} times${what ? ` with input ${what}` : ''}` }
+    }
+    case 'skill_used': {
+      const picked = (run.calls ?? []).filter((c) => c.name === 'Skill').map((c) => String(c.input?.skill ?? ''))
+      const n = picked.filter((s) => s === check.skill).length
+      const pass = n >= check.min && (check.max === undefined || n <= check.max)
+      return { pass, detail: pass ? '' : `skill ${check.skill} picked ${n} times; picked: ${picked.length ? list(picked) : 'none'}` }
     }
     default:
       return { pass: false, detail: `unknown check ${check.type}` }
