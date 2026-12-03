@@ -120,4 +120,14 @@ Each answer is used once, so the list also caps the turns. These two failures ap
 
 `npm run eval:lock -- <case id> ...` writes `lock.json` in each case folder: the hash of every file of the case. `npm run eval` refuses a locked case whose files changed. `npm run eval:lock` checks every lock; `--since <commit>` also fails when anything under `evals/cases` or `scripts/evals` changed since that commit. A locked case changes only on the user's approval, with a new lock. The node review (`evals/review.md`, skill `/node-review`) locks its cases before it fixes the node.
 
+## Test first
+
+`npm run eval:first` (a step of `process:prepush`) fails when a skill, agent or node is new since the base (the merge base with `origin/main`, or `--base`) and did not come test first. It needs:
+
+1. a case whose subject is the new instruction, locked, and its lock unbroken;
+2. the commit that adds its `lock.json` before the commit that adds the instruction, or the instruction not committed yet;
+3. a red run on that lock commit: a result in `evals/results/` whose `source.sha` is the lock commit, where that case did not pass.
+
+A new rule of `CLAUDE.md` is not checked: the loop in `evals/review.md` still applies to it.
+
 `evals/cases/engine/self-check` checks the engine itself: run it after a change to `scripts/evals/`.
