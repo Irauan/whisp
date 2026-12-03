@@ -1621,7 +1621,8 @@
     },
     {
       "name": "ci",
-      "state": "built",
+      "state": "planned",
+      "does": "GitHub Actions CI. Removed for now by record 0021; the user brings it back later.",
       "file": ".github/workflows/ci.yml"
     },
     {

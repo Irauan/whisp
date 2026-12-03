@@ -25,7 +25,7 @@ CI ran the acceptance tests on every push of a story PR. A run took 6 to 13 minu
 8. A push and a manual run check no evidence. The PR checked the same code before the merge.
 9. The builder guard blocks `Edit` and `Write` on the evidence and on the files that write and check it.
    - Replaced by the user on 2026-11-29: the guard hook never ran, so it is removed. The CI job and the reviewer (REV-5) protect these files.
-10. Replaced by the user on 2026-12-03: CI has no `acceptance` job, and the rulesets do not require it. Points 1, 5, 6 and 7 no longer apply. See record 0021.
+10. Replaced by the user on 2026-12-03: CI has no jobs for now, and the rulesets require no check. Points 1, 5, 6 and 7 no longer apply. See record 0021.
 
 ## Consequences
 

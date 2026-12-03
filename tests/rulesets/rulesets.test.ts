@@ -1,6 +1,6 @@
-// Tests of the ruleset files (S7). The required checks must equal the jobs of ci.yml,
-// so a renamed job fails here before it blocks every merge on GitHub.
-import { readFileSync } from 'node:fs'
+// Tests of the ruleset files (S7). Record 0021: no CI jobs for now, so the rulesets require no
+// status check. When CI comes back, its required checks must equal its jobs again.
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -21,50 +21,16 @@ const load = (file: string) => JSON.parse(read(`.github/rulesets/${file}`)) as R
 const FILES = { main: load('main.json'), milestone: load('release.json') }
 const ruleOf = (ruleset: Ruleset, type: string) => ruleset.rules.find((rule) => rule.type === type)
 
-/** The job ids of ci.yml, and the job ids that set their own `name:`. */
-function readJobs(yaml: string) {
-  const lines = yaml.split('\n')
-  const start = lines.findIndex((line) => /^jobs:\s*$/.test(line))
-  if (start < 0) throw new Error('ci.yml has no jobs: section.')
-  const ids: string[] = []
-  const named: string[] = []
-  for (const line of lines.slice(start + 1)) {
-    if (/^\S/.test(line)) break
-    const id = /^ {2}([\w-]+):\s*$/.exec(line)
-    if (id) ids.push(id[1]!)
-    else if (/^ {4}name:/.test(line) && ids.length > 0) named.push(ids[ids.length - 1]!)
-  }
-  return { ids, named }
-}
-
-const checkNames = (ruleset: Ruleset) => {
-  const rule = ruleOf(ruleset, 'required_status_checks')
-  const checks = (rule?.parameters?.required_status_checks ?? []) as { context: string }[]
-  return checks.map((check) => check.context)
-}
-
-describe('required checks and ci.yml', () => {
-  const { ids, named } = readJobs(read('.github/workflows/ci.yml'))
-
-  it('finds the five gate jobs in ci.yml, and no acceptance job (record 0021)', () => {
-    expect([...ids].sort()).toEqual(['architecture', 'lint', 'lock', 'typecheck', 'unit'].sort())
-  })
-
-  it('has no job with its own name, because the check context would change', () => {
-    expect(named).toEqual([])
+describe('no CI jobs for now (record 0021)', () => {
+  it('has no workflow in .github/workflows', () => {
+    expect(existsSync(`${ROOT}.github/workflows`) ? readdirSync(`${ROOT}.github/workflows`) : []).toEqual([])
   })
 
   for (const [label, ruleset] of Object.entries(FILES)) {
-    it(`requires in ${label}.json exactly the jobs of ci.yml`, () => {
-      expect([...checkNames(ruleset)].sort()).toEqual([...ids].sort())
+    it(`requires no status check in ${label}.json, so no PR waits for a check that never runs`, () => {
+      expect(ruleOf(ruleset, 'required_status_checks')).toBeUndefined()
     })
   }
-
-  it('detects a renamed job', () => {
-    const renamed = read('.github/workflows/ci.yml').replace(/^ {2}unit:/m, '  tests:')
-    const { ids: renamedIds } = readJobs(renamed)
-    expect([...checkNames(FILES.main)].sort()).not.toEqual([...renamedIds].sort())
-  })
 })
 
 describe('both rulesets', () => {
@@ -90,13 +56,6 @@ describe('both rulesets', () => {
         expect(parameters).toBeDefined()
         expect(parameters?.required_approving_review_count).toBe(0)
         expect(parameters?.require_code_owner_review).toBe(false)
-      })
-
-      it('requires up-to-date checks from GitHub Actions', () => {
-        const parameters = ruleOf(ruleset, 'required_status_checks')?.parameters
-        expect(parameters?.strict_required_status_checks_policy).toBe(true)
-        const checks = parameters?.required_status_checks as { integration_id: number }[]
-        expect(checks.every((check) => check.integration_id === 15368)).toBe(true)
       })
 
       it('has each rule type once', () => {
