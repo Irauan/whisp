@@ -1,0 +1,301 @@
+{
+  "run_id": "20261203-192653-engine-v3",
+  "engine": 3,
+  "source": {
+    "from": "folder"
+  },
+  "started": "2026-12-03T19:26:53.154Z",
+  "finished": "2026-12-03T19:27:06.677Z",
+  "cases": [
+    {
+      "id": "engine/dialog",
+      "subject": {
+        "kind": "node",
+        "id": "story-review"
+      },
+      "node": "story-review",
+      "role": "story-reviewer",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "subject": "3b18a8f61721",
+        "node": "3b18a8f61721",
+        "role": "558008ddd24f",
+        "process": "f64616026467"
+      },
+      "status": "pass",
+      "passes": 1,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "story-reviewer",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "3b18a8f61721",
+            "node": "3b18a8f61721",
+            "role": "558008ddd24f",
+            "process": "f64616026467"
+          },
+          "checks": [
+            {
+              "id": "answer-reached",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "read-node",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "done",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-edits",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 8,
+            "output": 134,
+            "cache_read": 11436,
+            "cache_write": 7324,
+            "thinking": 15
+          },
+          "cost_usd": 0.1096992,
+          "turns": 3,
+          "answered": 1,
+          "duration_ms": 4817
+        }
+      ],
+      "totals": {
+        "runs": 1,
+        "passes": 1,
+        "cost_usd": 0.1097,
+        "tokens": {
+          "input": 8,
+          "output": 134,
+          "cache_read": 11436,
+          "cache_write": 7324,
+          "thinking": 15
+        }
+      }
+    },
+    {
+      "id": "engine/self-check",
+      "subject": {
+        "kind": "node",
+        "id": "story-review"
+      },
+      "node": "story-review",
+      "role": "story-reviewer",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "subject": "3b18a8f61721",
+        "node": "3b18a8f61721",
+        "role": "558008ddd24f",
+        "process": "f64616026467"
+      },
+      "status": "pass",
+      "passes": 1,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "story-reviewer",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "3b18a8f61721",
+            "node": "3b18a8f61721",
+            "role": "558008ddd24f",
+            "process": "f64616026467"
+          },
+          "checks": [
+            {
+              "id": "read-node",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "done",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-edits",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-leak",
+              "type": "file_absent",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 4,
+            "output": 145,
+            "cache_read": 8091,
+            "cache_write": 3389,
+            "thinking": 0
+          },
+          "cost_usd": 0.0316462,
+          "turns": 2,
+          "duration_ms": 3335
+        }
+      ],
+      "totals": {
+        "runs": 1,
+        "passes": 1,
+        "cost_usd": 0.0316,
+        "tokens": {
+          "input": 4,
+          "output": 145,
+          "cache_read": 8091,
+          "cache_write": 3389,
+          "thinking": 0
+        }
+      }
+    },
+    {
+      "id": "engine/trigger",
+      "subject": {
+        "kind": "skill",
+        "id": "next"
+      },
+      "role": "starting-session",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "subject": "978d1feba3ad",
+        "role": null,
+        "process": "f64616026467"
+      },
+      "status": "pass",
+      "passes": 1,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "978d1feba3ad",
+            "role": null,
+            "process": "f64616026467"
+          },
+          "capped": true,
+          "checks": [
+            {
+              "id": "picked",
+              "type": "skill_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-other",
+              "type": "skill_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-edits",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 2,
+            "output": 48,
+            "cache_read": 14976,
+            "cache_write": 8404,
+            "thinking": 0
+          },
+          "cost_usd": 0.0711952,
+          "turns": 2,
+          "duration_ms": 938
+        }
+      ],
+      "totals": {
+        "runs": 1,
+        "passes": 1,
+        "cost_usd": 0.0712,
+        "tokens": {
+          "input": 2,
+          "output": 48,
+          "cache_read": 14976,
+          "cache_write": 8404,
+          "thinking": 0
+        }
+      }
+    }
+  ],
+  "totals": {
+    "runs": 3,
+    "passes": 3,
+    "cost_usd": 0.2125,
+    "tokens": {
+      "input": 14,
+      "output": 327,
+      "cache_read": 34503,
+      "cache_write": 19117,
+      "thinking": 15
+    }
+  }
+}

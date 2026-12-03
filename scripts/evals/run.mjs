@@ -1,7 +1,8 @@
-// eval: runs eval cases. Each case runs one node with its owner role, headless, several times, each time
-// in a fresh snapshot of the repository, and grades each run with deterministic checks.
+// eval: runs eval cases. Each case runs its subject (a node with its owner role, a skill, an agent or a
+// rule of CLAUDE.md), headless, several times, each time in a fresh snapshot of the repository, and
+// grades each run with deterministic checks.
 //
-//   npm run eval -- [<case id | case folder prefix | node id> ...] [--ref <git ref>] [--from <folder>]
+//   npm run eval -- [<case id | case folder prefix | subject id | kind:id> ...] [--ref <git ref>] [--from <folder>]
 //                   [--runs <n>] [--parallel <n>] [--label <text>] [--keep] [--dry-run] [--no-write]
 //
 //   --ref      the commit to test (default HEAD). The nodes, roles and skills come from this commit.
@@ -17,15 +18,15 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { claudeArgs, roleOf, runClaude } from './agent.mjs'
-import { findCases, loadCase, select } from './case.mjs'
+import { findCases, loadCase, select, subjectFile, subjectOf } from './case.mjs'
 import { converse } from './dialog.mjs'
 import { grade } from './grade.mjs'
-import { checkCase } from './lock.mjs'
+import { checkCase, LOCK_FILE } from './lock.mjs'
 import { diff, fileHash, makeSnapshot, manifest, resolveRef } from './snapshot.mjs'
 import { repoRoot } from '../process/lib.mjs'
 import { isMain, options } from '../process/md.mjs'
 
-export const ENGINE_VERSION = 2
+export const ENGINE_VERSION = 3
 export const RESULTS_DIR = 'evals/results'
 export const TRANSCRIPTS_DIR = 'evals/.runs'
 const DEFAULT_RUNS = 3
@@ -68,14 +69,17 @@ export async function runOnce({ root, kase, n, source, work, transcripts, agent,
     const processJson = JSON.parse(readFileSync(join(dir, 'docs/process/process.json'), 'utf8'))
     const r = roleOf(kase, processJson)
     if (r.error) throw new Error(r.error)
-    const node = processJson.nodes.find((x) => x.id === kase.node)
     const hasAgentFile = existsSync(join(dir, '.claude/agents', `${r.role}.md`))
+    if (kase.agent && r.role === kase.agent && !hasAgentFile) throw new Error(`the agent file .claude/agents/${kase.agent}.md is missing`)
+    // The hash of the instruction under test; null for a skill that does not exist yet.
+    const subject = fileHash(dir, subjectFile(kase, processJson))
     Object.assign(rec, {
       role: r.role,
       model: r.model,
       effort: r.effort,
       versions: {
-        node: fileHash(dir, `docs/process/${node.file}`),
+        subject,
+        ...(kase.node ? { node: subject } : {}),
         role: hasAgentFile ? fileHash(dir, `.claude/agents/${r.role}.md`) : null,
         process: fileHash(dir, 'docs/process/process.json')
       },
@@ -98,10 +102,14 @@ export async function runOnce({ root, kase, n, source, work, transcripts, agent,
       timeoutMs: (kase.timeout_min ?? DEFAULT_TIMEOUT_MIN) * 60_000
     })
     const changes = diff(before, manifest(dir))
-    const g = grade(kase.checks, { output: { all: out.all ?? '', final: out.final ?? '' }, tools: out.tools ?? [], dir, changes, error: out.error, dialog: out.dialog })
+    // A trigger case ends at its turn cap on purpose: the pick is made, the skill need not finish.
+    const capped = Boolean(kase.max_turns_ok && /^error_max_turns/.test(out.error ?? ''))
+    if (capped) out.error = null
+    const g = grade(kase.checks, { output: { all: out.all ?? '', final: out.final ?? '' }, tools: out.tools ?? [], calls: out.calls ?? [], dir, changes, error: out.error, dialog: out.dialog })
     Object.assign(rec, {
       pass: g.pass,
       error: out.error ?? null,
+      ...(capped ? { capped } : {}),
       checks: g.checks,
       changes,
       model_reported: out.model ?? null,
@@ -202,7 +210,10 @@ export async function main(argv, { agent = runClaude, root = repoRoot(), log = c
     const first = runs.find((r) => r.role) ?? {}
     return {
       id: kase.id,
-      node: kase.node,
+      subject: subjectOf(kase),
+      // The lock of the case when it ran: eval:first ties a red run to the locked case, not to a commit.
+      lock: existsSync(join(kase.dir, LOCK_FILE)) ? (JSON.parse(readFileSync(join(kase.dir, LOCK_FILE), 'utf8')).sha256 ?? null) : null,
+      ...(kase.node ? { node: kase.node } : {}),
       role: first.role ?? null,
       model: first.model ?? null,
       effort: first.effort ?? null,

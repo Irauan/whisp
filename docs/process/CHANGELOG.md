@@ -2,6 +2,14 @@
 
 Each entry: version, date, what changed, why, and who approved it.
 
+## Unreleased (the version is set at merge)
+
+- A node review (`/node-review`, `evals/review.md`) checks any instruction, not only a node: its subject is a node, a skill, an agent or a rule of `CLAUDE.md`. A skill or a rule runs as the starting session; an agent runs as itself, or as the role that should delegate to it. A new instruction goes through the same loop, test first: claim, locked cases, red run, then the instruction.
+- Trigger evals: a case checks whether a plain request picks a skill (`skill_used`) or makes a session delegate to an agent (`tool_used` with `input`), and whether nearby requests leave it alone. `max_turns_ok` stops the run right after the pick. New engine case `engine/trigger`.
+- `process:prepush` runs `eval:first`: a skill, agent or node that is new since the base needs a locked case whose subject it is, and a result where that locked case ran red while the instruction did not exist. Each result records the lock of each case, so the evidence survives a squash or a rebase. New rules of `CLAUDE.md` are not checked.
+- Why: the user wants verification-driven development for every new instruction, as the code has TDD, and the description of a skill decides when it runs, so it needs its own eval.
+- Asked for by the user on 2026-12-03.
+
 ## 2.13.0 (2026-11-30)
 
 - Four skills in `.claude/skills/` run the design lane with the user: `/new-feature` runs the intake and the brief, from an idea or from an old milestone, which stays in `docs/milestones/` as history; `/next` shows where each feature stands and runs the next node, launching the owning agent and stopping at each human guard; `/architecture` runs the baseline and the review loop; `/architecture-review` judges the documents or measures the code.
