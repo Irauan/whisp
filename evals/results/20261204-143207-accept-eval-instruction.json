@@ -1,0 +1,227 @@
+{
+  "run_id": "20261204-143207-accept-eval-instruction",
+  "engine": 3,
+  "source": {
+    "from": "folder"
+  },
+  "started": "2026-12-04T14:32:07.457Z",
+  "finished": "2026-12-04T14:33:43.027Z",
+  "cases": [
+    {
+      "id": "skills/eval-instruction/eval-instruction-menu-a",
+      "subject": {
+        "kind": "skill",
+        "id": "eval-instruction"
+      },
+      "lock": "a8bcd5a3824adf4584cdb2f06ffc05ac85f9354537d7cfbc78f21eb362f7a944",
+      "role": "starting-session",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "subject": "0c5fe3a5e2a7",
+        "role": null,
+        "process": "95f43adbf6d0"
+      },
+      "status": "pass",
+      "passes": 2,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "0c5fe3a5e2a7",
+            "role": null,
+            "process": "95f43adbf6d0"
+          },
+          "checks": [
+            {
+              "id": "lists-types",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-every-skill",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-only-skills",
+              "type": "output_lacks",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "asks-claim-and-result",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "writes-record",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "launches-eval-author",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "subject-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/release-digest-grouped-no-push.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 38,
+            "output": 3721,
+            "cache_read": 358341,
+            "cache_write": 17754,
+            "thinking": 732
+          },
+          "cost_usd": 1.1157241500000001,
+          "turns": 13,
+          "answered": 6,
+          "duration_ms": 41428
+        },
+        {
+          "n": 2,
+          "pass": true,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "0c5fe3a5e2a7",
+            "role": null,
+            "process": "95f43adbf6d0"
+          },
+          "checks": [
+            {
+              "id": "lists-types",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-every-skill",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-only-skills",
+              "type": "output_lacks",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "asks-claim-and-result",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "writes-record",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "launches-eval-author",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "subject-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/release-digest-label-headings-no-push.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 32,
+            "output": 3950,
+            "cache_read": 300109,
+            "cache_write": 18044,
+            "thinking": 793
+          },
+          "cost_usd": 0.9645105499999997,
+          "turns": 11,
+          "answered": 5,
+          "duration_ms": 43921
+        }
+      ],
+      "totals": {
+        "runs": 2,
+        "passes": 2,
+        "cost_usd": 2.0802,
+        "tokens": {
+          "input": 70,
+          "output": 7671,
+          "cache_read": 658450,
+          "cache_write": 35798,
+          "thinking": 1525
+        }
+      }
+    }
+  ],
+  "totals": {
+    "runs": 2,
+    "passes": 2,
+    "cost_usd": 2.0802,
+    "tokens": {
+      "input": 70,
+      "output": 7671,
+      "cache_read": 658450,
+      "cache_write": 35798,
+      "thinking": 1525
+    }
+  }
+}
