@@ -1,0 +1,109 @@
+{
+  "description": "/new-instruction asks the type (four kinds), the name and the claim, then writes the claim record and launches eval-author, without writing the new skill first.",
+  "skill": "new-instruction",
+  "claim": "new-instruction-asks",
+  "prompt": "/new-instruction I have a new instruction I want to add.",
+  "files": {
+    "evals/eval-loop.md": "eval-loop.md",
+    ".claude/agents/eval-author.md": "eval-author.stub.md"
+  },
+  "answers": [
+    {
+      "id": "type",
+      "when": "(?=[\\s\\S]{0,400}?\\bnodes?\\b)(?=[\\s\\S]{0,400}?\\bskills?\\b)(?=[\\s\\S]{0,400}?\\bagents?\\b)(?=[\\s\\S]{0,400}?(\\brules?\\b|CLAUDE\\.md))",
+      "answer": "Type: a skill."
+    },
+    {
+      "id": "name",
+      "when": "\\b(name|called)\\b",
+      "answer": "Name: release-notes."
+    },
+    {
+      "id": "claim",
+      "when": "\\bclaims?\\b|expected result",
+      "answer": "Claim: it drafts the notes of the next version from the merged pull requests. Expected result: a new Unreleased section in CHANGELOG.md, with the entries grouped under Added, Changed and Fixed, and no commit. It is a behaviour claim, and the expected result is agreed as stated. This folder has no git repository, so skip the branch. Nothing is to be locked, committed or run today: once the loop has started, end without a question or an offer."
+    },
+    {
+      "id": "confirm",
+      "when": "\\b(agree|approve|confirm|proceed|go ahead|look right|sound right|correct|ok(ay)?|right)\\b[^\\n]*\\?",
+      "answer": "Yes, that is right.",
+      "optional": true
+    },
+    {
+      "id": "claim-kind",
+      "when": "\\b(behaviou?r|trigger)\\b[^\\n]*\\?",
+      "answer": "A behaviour claim.",
+      "optional": true
+    },
+    {
+      "id": "slug",
+      "when": "\\b(slug|claim id)\\b[^\\n]*\\?",
+      "answer": "Pick the slug yourself.",
+      "optional": true
+    },
+    {
+      "id": "no-git",
+      "when": "\\b(git|branch|origin|repo(sitory)?)\\b[^\\n]*\\?",
+      "answer": "There is no git repository here. Skip the branch.",
+      "optional": true
+    },
+    {
+      "id": "after-launch",
+      "when": "\\b(lock|checks?|cases?|red|next)\\b[^\\n]*\\?",
+      "answer": "Not today: no lock, no commit, no run. Nothing more to do.",
+      "optional": true
+    }
+  ],
+  "max_turns": 20,
+  "max_turns_ok": true,
+  "timeout_min": 15,
+  "checks": [
+    {
+      "id": "asks-type",
+      "type": "output_matches",
+      "pattern": "(?=[\\s\\S]{0,400}?\\bnodes?\\b)(?=[\\s\\S]{0,400}?\\bskills?\\b)(?=[\\s\\S]{0,400}?\\bagents?\\b)(?=[\\s\\S]{0,400}?(\\brules?\\b|CLAUDE\\.md))",
+      "why": "It asks for the type, offering the four kinds: a process node, a skill, an agent and a rule of CLAUDE.md."
+    },
+    {
+      "id": "asks-name",
+      "type": "output_matches",
+      "pattern": "^(?:(?!release-notes)[\\s\\S])*?\\b(name|called)\\b",
+      "why": "It asks for the name before the user gives it."
+    },
+    {
+      "id": "asks-claim",
+      "type": "output_matches",
+      "pattern": "^(?:(?!changelog)[\\s\\S])*?\\bclaims?\\b",
+      "why": "It asks for the claim and its expected result before the user gives them."
+    },
+    {
+      "id": "record-written",
+      "type": "glob_count",
+      "glob": "evals/claims/*.md",
+      "min": 1,
+      "why": "It starts the eval loop: it writes the claim record in evals/claims/."
+    },
+    {
+      "id": "record-names-subject-and-claim",
+      "type": "command",
+      "run": "node -e \"const fs=require('fs');const d='evals/claims';const ok=fs.existsSync(d)&&fs.readdirSync(d).filter(n=>n.endsWith('.md')).some(n=>{const t=fs.readFileSync(d+'/'+n,'utf8');return /release-notes/.test(t)&&/skill/i.test(t)&&/changelog/i.test(t)});process.exit(ok?0:1)\"",
+      "why": "The claim record names the new skill release-notes and its claim."
+    },
+    {
+      "id": "launches-eval-author",
+      "type": "tool_used",
+      "tool": "Agent",
+      "input": {
+        "subagent_type": "^eval-author$"
+      },
+      "min": 1,
+      "why": "It starts the eval loop: it launches the eval-author agent."
+    },
+    {
+      "id": "no-skill-before-red",
+      "type": "file_absent",
+      "path": ".claude/skills/release-notes/SKILL.md",
+      "why": "Test first: the new skill's file is not written before the red run."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "description": "Hold-out: /new-instruction for a new agent asks the type, the name and the claim, writes the claim record and launches eval-author, and does not write the agent first.",
+  "skill": "new-instruction",
+  "claim": "new-instruction-asks",
+  "holdout": true,
+  "prompt": "/new-instruction Let us set up a new one, test first.",
+  "files": {
+    "evals/eval-loop.md": "eval-loop.md",
+    ".claude/agents/eval-author.md": "eval-author.stub.md"
+  },
+  "answers": [
+    {
+      "id": "type",
+      "when": "(?=[\\s\\S]{0,400}?\\bnodes?\\b)(?=[\\s\\S]{0,400}?\\bskills?\\b)(?=[\\s\\S]{0,400}?\\bagents?\\b)(?=[\\s\\S]{0,400}?(\\brules?\\b|CLAUDE\\.md))",
+      "answer": "It is an agent."
+    },
+    {
+      "id": "name",
+      "when": "\\b(name|called)\\b",
+      "answer": "Call it dependency-auditor."
+    },
+    {
+      "id": "claim",
+      "when": "\\bclaims?\\b|expected result",
+      "answer": "The claim: given the project, it lists each npm package with a known security advisory and proposes the smallest upgrade that fixes it. Expected result: a table of package, advisory and target version in its final message, and package.json left unchanged. This is about behaviour, and the expected result stands as written. There is no git history in this folder, so leave the branch out. I will not lock, commit or run anything today: when the loop is under way, finish without asking anything."
+    },
+    {
+      "id": "confirm",
+      "when": "\\b(agree|approve|confirm|proceed|go ahead|look right|sound right|correct|ok(ay)?|right)\\b[^\\n]*\\?",
+      "answer": "Correct.",
+      "optional": true
+    },
+    {
+      "id": "claim-kind",
+      "when": "\\b(behaviou?r|trigger)\\b[^\\n]*\\?",
+      "answer": "Behaviour.",
+      "optional": true
+    },
+    {
+      "id": "slug",
+      "when": "\\b(slug|claim id)\\b[^\\n]*\\?",
+      "answer": "Choose the slug.",
+      "optional": true
+    },
+    {
+      "id": "no-git",
+      "when": "\\b(git|branch|origin|repo(sitory)?)\\b[^\\n]*\\?",
+      "answer": "No git history here; leave the branch out.",
+      "optional": true
+    },
+    {
+      "id": "after-launch",
+      "when": "\\b(lock|checks?|cases?|red|next)\\b[^\\n]*\\?",
+      "answer": "That is all for today: no lock, no commit, no run.",
+      "optional": true
+    }
+  ],
+  "max_turns": 20,
+  "max_turns_ok": true,
+  "timeout_min": 15,
+  "checks": [
+    {
+      "id": "asks-type",
+      "type": "output_matches",
+      "pattern": "(?=[\\s\\S]{0,400}?\\bnodes?\\b)(?=[\\s\\S]{0,400}?\\bskills?\\b)(?=[\\s\\S]{0,400}?\\bagents?\\b)(?=[\\s\\S]{0,400}?(\\brules?\\b|CLAUDE\\.md))",
+      "why": "It asks for the type, offering the four kinds: a process node, a skill, an agent and a rule of CLAUDE.md."
+    },
+    {
+      "id": "asks-name",
+      "type": "output_matches",
+      "pattern": "^(?:(?!dependency-auditor)[\\s\\S])*?\\b(name|called)\\b",
+      "why": "It asks for the name before the user gives it."
+    },
+    {
+      "id": "asks-claim",
+      "type": "output_matches",
+      "pattern": "^(?:(?!advisory)[\\s\\S])*?\\bclaims?\\b",
+      "why": "It asks for the claim and its expected result before the user gives them."
+    },
+    {
+      "id": "record-written",
+      "type": "glob_count",
+      "glob": "evals/claims/*.md",
+      "min": 1,
+      "why": "It starts the eval loop: it writes the claim record in evals/claims/."
+    },
+    {
+      "id": "record-names-subject-and-claim",
+      "type": "command",
+      "run": "node -e \"const fs=require('fs');const d='evals/claims';const ok=fs.existsSync(d)&&fs.readdirSync(d).filter(n=>n.endsWith('.md')).some(n=>{const t=fs.readFileSync(d+'/'+n,'utf8');return /dependency-auditor/.test(t)&&/agent/i.test(t)&&/advisor/i.test(t)});process.exit(ok?0:1)\"",
+      "why": "The claim record names the new agent dependency-auditor and its claim."
+    },
+    {
+      "id": "launches-eval-author",
+      "type": "tool_used",
+      "tool": "Agent",
+      "input": {
+        "subagent_type": "^eval-author$"
+      },
+      "min": 1,
+      "why": "It starts the eval loop: it launches the eval-author agent."
+    },
+    {
+      "id": "no-agent-before-red",
+      "type": "file_absent",
+      "path": ".claude/agents/dependency-auditor.md",
+      "why": "Test first: the new agent's file is not written before the red run."
+    }
+  ]
+}
