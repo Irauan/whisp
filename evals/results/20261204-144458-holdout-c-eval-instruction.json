@@ -1,0 +1,314 @@
+{
+  "run_id": "20261204-144458-holdout-c-eval-instruction",
+  "engine": 3,
+  "source": {
+    "ref": "HEAD",
+    "sha": "e260b25e95725fcd6f83878d54473f58eb404b66"
+  },
+  "started": "2026-12-04T14:44:58.627Z",
+  "finished": "2026-12-04T14:47:12.795Z",
+  "cases": [
+    {
+      "id": "skills/eval-instruction/eval-instruction-menu-c",
+      "subject": {
+        "kind": "skill",
+        "id": "eval-instruction"
+      },
+      "lock": "704287da09ace6714f1cfd1d05f9e07174283106ee68c1d42811503a97ae0777",
+      "role": "starting-session",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "subject": "1f35e6b37d6f",
+        "role": null,
+        "process": "4d9eae0c4be8"
+      },
+      "status": "pass",
+      "passes": 3,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "1f35e6b37d6f",
+            "role": null,
+            "process": "4d9eae0c4be8"
+          },
+          "checks": [
+            {
+              "id": "type-menu",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "every-node-listed",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "claim-record",
+              "type": "glob_count",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "claim-record-names",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "eval-author-launched",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "node-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "instructions-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/dependency-audit-deps-report.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 36,
+            "output": 3152,
+            "cache_read": 327266,
+            "cache_write": 17958,
+            "thinking": 601
+          },
+          "cost_usd": 1.07161755,
+          "turns": 12,
+          "answered": 9,
+          "duration_ms": 35188
+        },
+        {
+          "n": 2,
+          "pass": true,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "1f35e6b37d6f",
+            "role": null,
+            "process": "4d9eae0c4be8"
+          },
+          "checks": [
+            {
+              "id": "type-menu",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "every-node-listed",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "claim-record",
+              "type": "glob_count",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "claim-record-names",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "eval-author-launched",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "node-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "instructions-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/dependency-audit-deps-report.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 36,
+            "output": 3939,
+            "cache_read": 365713,
+            "cache_write": 21095,
+            "thinking": 786
+          },
+          "cost_usd": 1.17656893,
+          "turns": 13,
+          "answered": 9,
+          "duration_ms": 41829
+        },
+        {
+          "n": 3,
+          "pass": true,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "1f35e6b37d6f",
+            "role": null,
+            "process": "4d9eae0c4be8"
+          },
+          "checks": [
+            {
+              "id": "type-menu",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "every-node-listed",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "claim-record",
+              "type": "glob_count",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "claim-record-names",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "eval-author-launched",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "node-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "instructions-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/dependency-audit-deps-report.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 36,
+            "output": 3689,
+            "cache_read": 327785,
+            "cache_write": 18067,
+            "thinking": 751
+          },
+          "cost_usd": 1.0316156799999998,
+          "turns": 12,
+          "answered": 8,
+          "duration_ms": 41020
+        }
+      ],
+      "totals": {
+        "runs": 3,
+        "passes": 3,
+        "cost_usd": 3.2798,
+        "tokens": {
+          "input": 108,
+          "output": 10780,
+          "cache_read": 1020764,
+          "cache_write": 57120,
+          "thinking": 2138
+        }
+      }
+    }
+  ],
+  "totals": {
+    "runs": 3,
+    "passes": 3,
+    "cost_usd": 3.2798,
+    "tokens": {
+      "input": 108,
+      "output": 10780,
+      "cache_read": 1020764,
+      "cache_write": 57120,
+      "thinking": 2138
+    }
+  }
+}

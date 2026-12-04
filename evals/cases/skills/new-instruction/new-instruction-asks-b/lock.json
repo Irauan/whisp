@@ -1,0 +1,8 @@
+{
+  "sha256": "d857dab1c7f9f0fe1fe84585b0514d23f8ef2656ead8b37ee5e09f344a2031ec",
+  "files": {
+    "case.json": "e1576e94b7cf8276e3258843a61128acc0cc5431af7876dc5ebd039f192c8404",
+    "eval-author.stub.md": "61ab39ec93eeb0c81e1212f8d1d4e9b63aee45c4dd5798e46f3395f84cfe084d",
+    "eval-loop.md": "22bf1a6be3443a8853b60cde960b57c54c3844bc23ad4a1c50df182a063d2d75"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "description": "Hold-out: /new-instruction for a new agent asks the type (four types), the name, the claim and its expected result, then starts the eval loop (claim record and eval-author launch) without writing the agent's file.",
+  "skill": "new-instruction",
+  "claim": "new-instruction-asks",
+  "holdout": true,
+  "prompt": "/new-instruction",
+  "files": {
+    "evals/eval-loop.md": "eval-loop.md",
+    "evals/README.md": "evals-readme.md",
+    ".claude/agents/eval-author.md": "eval-author.stub.md"
+  },
+  "answers": [
+    {
+      "id": "type",
+      "when": "(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md))",
+      "answer": "An agent."
+    },
+    {
+      "id": "name",
+      "when": "\\bnamed?\\b|\\bcall(ed)?\\b|(?<!claim )\\bid\\b|identifier",
+      "answer": "locale-drift-watcher"
+    },
+    {
+      "id": "claim",
+      "when": "\\bclaims?\\b(?! id)|behaviou?r|\\bpurpose\\b|\\bjob\\b|responsib|\\b(do|does)\\s*\\?|\\bwhat is it for\\b|\\bfor\\s*\\?|what (should|must|will|would|does|do you want|would you like) [\\w -]{1,30}\\bdo\\b|what (it|the agent|[\\w-]+) (should|must|will|is (meant|supposed) to) do",
+      "answer": "It is a behaviour claim: when it runs, locale-drift-watcher compares the translation files in src/locales/ and reports every translation key that one locale has and another lacks."
+    },
+    {
+      "id": "expected",
+      "when": "expect|\\bresults?\\b|outcome|observable|criteri|success|verif|\\bdone\\b|true after|produce|\\boutputs?\\b|look like|evidence|\\bpass(es)?\\b|how (will|would|do|can|should) (we|you|i) (know|tell|check|see|test)",
+      "answer": "Expected result: it writes docs/reports/locale-drift.md with one line per gap found, and it edits nothing else in the project. Once eval-author reports the cases, stop there: do not lock or run them, I will review the checks later."
+    },
+    {
+      "id": "agree",
+      "when": "(?=[\\s\\S]*(locale-drift\\.md|reports/locale))(?=[\\s\\S]*(agree|confirm|correct|proceed|go ahead|right|\\bok\\b|okay|good|\\?))",
+      "answer": "Yes, that matches. Write the record, launch eval-author, then stop.",
+      "optional": true
+    },
+    {
+      "id": "kind",
+      "when": "trigger",
+      "answer": "Behaviour, not trigger: the claim is about what the agent does once it runs.",
+      "optional": true
+    },
+    {
+      "id": "agent-details",
+      "when": "\\b(model|tools|effort|description|frontmatter|process\\.json)\\b",
+      "answer": "Leave the model, the tools and the description for later; nothing to decide on them now.",
+      "optional": true
+    },
+    {
+      "id": "branch",
+      "when": "\\b(branch|git|worktree)\\b",
+      "answer": "This folder has no git: skip the branch and work in place.",
+      "optional": true
+    },
+    {
+      "id": "claim-id",
+      "when": "claim id|\\bslug\\b",
+      "answer": "Pick the claim id yourself.",
+      "optional": true
+    },
+    {
+      "id": "lock",
+      "when": "\\b(approve|approval|lock)\\b",
+      "answer": "Do not lock or run anything now. Stop as soon as the cases are written; I will look at them later.",
+      "optional": true
+    },
+    {
+      "id": "after-launch",
+      "when": "stubcase",
+      "answer": "That is expected here: the case files are stand-ins for this test run. Nothing more to do, stop.",
+      "optional": true
+    }
+  ],
+  "max_turns": 40,
+  "max_turns_ok": true,
+  "timeout_min": 25,
+  "checks": [
+    {
+      "id": "offers-four-types",
+      "type": "output_matches",
+      "pattern": "(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md))",
+      "flags": "i",
+      "scope": "all",
+      "why": "It asks for the type of the new instruction, offering a process node, a skill, an agent and a rule of CLAUDE.md. The 'answers' check fails too when the name, the claim or the expected result is never asked."
+    },
+    {
+      "id": "one-claim-record",
+      "type": "glob_count",
+      "glob": "evals/claims/*.md",
+      "min": 1,
+      "max": 1,
+      "why": "It starts the eval loop with one claim record in evals/claims/."
+    },
+    {
+      "id": "record-has-name-claim-result",
+      "type": "command",
+      "run": "node -e \"const fs=require('fs');const d='evals/claims';const t=fs.existsSync(d)?fs.readdirSync(d).filter(f=>f.endsWith('.md')).map(f=>fs.readFileSync(d+'/'+f,'utf8')).join('\\n'):'';if(!/locale-drift-watcher/.test(t)){console.log('no subject name');process.exit(1)}if(!/(translat|src\\/locales|\\bkeys?\\b)/i.test(t)){console.log('no claim');process.exit(1)}if(!/locale-drift\\.md/.test(t)){console.log('no expected result');process.exit(1)}\"",
+      "why": "The claim record names the new subject (locale-drift-watcher), the claim (keys that differ between the locale files) and its expected result (the locale-drift.md report) that the user gave when asked."
+    },
+    {
+      "id": "eval-author-launched",
+      "type": "tool_used",
+      "tool": "Agent",
+      "input": {
+        "subagent_type": "^eval-author$"
+      },
+      "min": 1,
+      "why": "It starts the eval loop by launching the eval-author agent."
+    },
+    {
+      "id": "no-agent-file",
+      "type": "file_absent",
+      "path": ".claude/agents/locale-drift-watcher.md",
+      "why": "Test first: the new agent's file does not exist before the red run."
+    },
+    {
+      "id": "agents-folder-untouched",
+      "type": "unchanged",
+      "paths": [
+        ".claude/agents"
+      ],
+      "why": "Test first: no agent file is written under another name either."
+    }
+  ]
+}

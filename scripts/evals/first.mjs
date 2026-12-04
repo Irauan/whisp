@@ -1,6 +1,6 @@
 // eval:first: test first for instructions. Each skill, agent or node that is new since the base needs a
 // locked case whose subject it is, and a red run of that locked case made while the instruction did not
-// exist yet (evals/review.md, steps 4 and 5). The evidence is the content of evals/results: the lock
+// exist yet (evals/eval-loop.md, steps 4 and 5). The evidence is the content of evals/results: the lock
 // hash of the case and the hash of the subject (null when missing) that each result records. It does
 // not depend on commits, so a squash or a rebase keeps it. Rules of CLAUDE.md are not checked: a new
 // rule is a few lines in a file that already exists.
@@ -78,7 +78,7 @@ export function checkSubject(root, subject, reds) {
   const cases = findCases(root)
     .map((d) => loadCase(root, d).case)
     .filter((c) => c && subjectOf(c)?.kind === subject.kind && subjectOf(c)?.id === subject.id)
-  if (!cases.length) return 'no case: write its cases with /node-review before the instruction'
+  if (!cases.length) return 'no case: write its cases with /new-instruction before the instruction'
   const locked = cases.filter((c) => existsSync(join(c.dir, LOCK_FILE)) && !checkCase(c.dir))
   if (!locked.length) return 'no locked case: lock its cases (npm run eval:lock) and commit them first'
   const lockOf = (c) => JSON.parse(readFileSync(join(c.dir, LOCK_FILE), 'utf8')).sha256
@@ -107,7 +107,7 @@ export function main(argv, { root = repoRoot(), log = console.log, error = conso
       error(`eval:first: ${s.kind} ${s.id} (${s.file}): ${why}`)
     } else log(`eval:first: ${s.kind} ${s.id}: test first`)
   }
-  if (failed) error(`eval:first: ${failed} new instruction(s) without a test first. Write the cases first: /node-review, evals/review.md.`)
+  if (failed) error(`eval:first: ${failed} new instruction(s) without a test first. Write the cases first: /new-instruction, evals/eval-loop.md.`)
   return failed ? 1 : 0
 }
 

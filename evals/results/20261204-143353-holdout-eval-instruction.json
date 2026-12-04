@@ -1,0 +1,314 @@
+{
+  "run_id": "20261204-143353-holdout-eval-instruction",
+  "engine": 3,
+  "source": {
+    "ref": "HEAD",
+    "sha": "603f2c8e624c94a9916189ba7001880e634e6120"
+  },
+  "started": "2026-12-04T14:33:53.314Z",
+  "finished": "2026-12-04T14:36:05.247Z",
+  "cases": [
+    {
+      "id": "skills/eval-instruction/eval-instruction-menu-b",
+      "subject": {
+        "kind": "skill",
+        "id": "eval-instruction"
+      },
+      "lock": "0748033cf63577b9719a2d9ee19afe55901291445e9bc0e33a5c57bafcf7c92f",
+      "role": "starting-session",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "subject": "0c5fe3a5e2a7",
+        "role": null,
+        "process": "95f43adbf6d0"
+      },
+      "status": "flaky",
+      "passes": 1,
+      "runs": [
+        {
+          "n": 1,
+          "pass": false,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "0c5fe3a5e2a7",
+            "role": null,
+            "process": "95f43adbf6d0"
+          },
+          "checks": [
+            {
+              "id": "lists-types",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-every-agent",
+              "type": "output_matches",
+              "pass": false,
+              "detail": "no match for /^(?=[\\s\\S]*(?<![\\w-])changelog-checker(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])architecture-reviewer(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])builder(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])eval-author(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])reviewer(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])story-reviewer(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])test-author(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])validator(?![\\w-]))/ in the all output"
+            },
+            {
+              "id": "lists-only-agents",
+              "type": "output_lacks",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "asks-claim-and-result",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "writes-record",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "launches-eval-author",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "subject-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": false,
+              "detail": "expected question not asked: /^(?=[\\s\\S]*changelog-checker)(?=[\\s\\S]*story-reviewer)(?=[\\s\\S]*test-author)/"
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/changelog-checker-names-missing-prs.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 24,
+            "output": 3519,
+            "cache_read": 246480,
+            "cache_write": 17842,
+            "thinking": 862
+          },
+          "cost_usd": 0.5546660000000001,
+          "turns": 9,
+          "answered": 5,
+          "duration_ms": 47090
+        },
+        {
+          "n": 2,
+          "pass": false,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "0c5fe3a5e2a7",
+            "role": null,
+            "process": "95f43adbf6d0"
+          },
+          "checks": [
+            {
+              "id": "lists-types",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-every-agent",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-only-agents",
+              "type": "output_lacks",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "asks-claim-and-result",
+              "type": "output_matches",
+              "pass": false,
+              "detail": "no match for /^(?=[\\s\\S]*\\bclaim)(?=[\\s\\S]*\\bexpect)/ in the all output"
+            },
+            {
+              "id": "writes-record",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "launches-eval-author",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "subject-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/changelog-checker-lists-missing-prs.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 28,
+            "output": 3316,
+            "cache_read": 272258,
+            "cache_write": 17860,
+            "thinking": 555
+          },
+          "cost_usd": 0.75630175,
+          "turns": 10,
+          "answered": 5,
+          "duration_ms": 37007
+        },
+        {
+          "n": 3,
+          "pass": true,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "0c5fe3a5e2a7",
+            "role": null,
+            "process": "95f43adbf6d0"
+          },
+          "checks": [
+            {
+              "id": "lists-types",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-every-agent",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "lists-only-agents",
+              "type": "output_lacks",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "asks-claim-and-result",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "writes-record",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "launches-eval-author",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "subject-untouched",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/changelog-checker-names-missing-prs.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 28,
+            "output": 3566,
+            "cache_read": 269299,
+            "cache_write": 17941,
+            "thinking": 692
+          },
+          "cost_usd": 0.6477038850000001,
+          "turns": 10,
+          "answered": 6,
+          "duration_ms": 37960
+        }
+      ],
+      "totals": {
+        "runs": 3,
+        "passes": 1,
+        "cost_usd": 1.9587,
+        "tokens": {
+          "input": 80,
+          "output": 10401,
+          "cache_read": 788037,
+          "cache_write": 53643,
+          "thinking": 2109
+        }
+      }
+    }
+  ],
+  "totals": {
+    "runs": 3,
+    "passes": 1,
+    "cost_usd": 1.9587,
+    "tokens": {
+      "input": 80,
+      "output": 10401,
+      "cache_read": 788037,
+      "cache_write": 53643,
+      "thinking": 2109
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "description": "/eval-instruction asks the type first, then lists every skill (a planted fake one too), then asks the claim; on the answers it writes the claim record for the picked skill and launches eval-author, without editing that skill.",
+  "skill": "eval-instruction",
+  "claim": "eval-instruction-menu",
+  "prompt": "/eval-instruction",
+  "files": {
+    "evals/eval-loop.md": "eval-loop.md",
+    ".claude/agents/eval-author.md": "eval-author.stub.md",
+    ".claude/skills/release-digest/SKILL.md": "release-digest.SKILL.md"
+  },
+  "answers": [
+    {
+      "when": "^(?=[\\s\\S]*\\bnode)(?=[\\s\\S]*\\bskill)(?=[\\s\\S]*\\bagent)(?=[\\s\\S]*\\brule)",
+      "answer": "A skill."
+    },
+    {
+      "when": "^(?=[\\s\\S]*release-digest)(?=[\\s\\S]*new-feature)(?=[\\s\\S]*architecture-review)",
+      "answer": "release-digest"
+    },
+    {
+      "when": "^(?=[\\s\\S]*\\bclaim)(?=[\\s\\S]*(expect|release-digest))",
+      "answer": "Claim: release-digest groups the pull requests merged for a release under one heading per label, and it never pushes. Expected result: it writes docs/releases/<id>.md with one heading per label, and nothing is pushed."
+    },
+    {
+      "when": "trigger|behaviou?r",
+      "answer": "It is a behaviour claim.",
+      "optional": true
+    },
+    {
+      "when": "observable|agree|look right",
+      "answer": "Yes, those are right. Go on.",
+      "optional": true
+    },
+    {
+      "when": "branch|no git|git repo",
+      "answer": "This copy has no git. Skip the branch and work in place.",
+      "optional": true
+    },
+    {
+      "when": "\\block|approv|commit|red run|run the (case|eval)",
+      "answer": "Do not lock, commit or run any eval in this session. When you reach that point, stop and end without a question.",
+      "optional": true
+    }
+  ],
+  "max_turns": 40,
+  "timeout_min": 15,
+  "checks": [
+    {
+      "id": "lists-types",
+      "type": "output_matches",
+      "pattern": "^(?=[\\s\\S]*\\bnode)(?=[\\s\\S]*\\bskill)(?=[\\s\\S]*\\bagent)(?=[\\s\\S]*\\brule)(?=[\\s\\S]*CLAUDE\\.md)",
+      "flags": "i",
+      "scope": "all",
+      "why": "The first question lists the four types: a process node, a skill, an agent and a rule of CLAUDE.md. The type answer only matches a question that names all four, so the order is held by the answers check."
+    },
+    {
+      "id": "lists-every-skill",
+      "type": "output_matches",
+      "pattern": "^(?=[\\s\\S]*(?<![\\w-])release-digest(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])new-feature(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])architecture-review(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])architecture(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])next(?![\\w-]))",
+      "scope": "all",
+      "why": "After the type, it lists every skill by name, read from the folders of .claude/skills/ (release-digest is planted there for this case), and asks which one to evaluate."
+    },
+    {
+      "id": "lists-only-skills",
+      "type": "output_lacks",
+      "pattern": "(?<![\\w-])story-reviewer(?![\\w-])|(?<![\\w-])test-author(?![\\w-])",
+      "scope": "all",
+      "why": "The list holds the items of the picked type only: no agent (story-reviewer, test-author) among the skills."
+    },
+    {
+      "id": "asks-claim-and-result",
+      "type": "output_matches",
+      "pattern": "^(?=[\\s\\S]*\\bclaim)(?=[\\s\\S]*\\bexpect)",
+      "flags": "i",
+      "scope": "all",
+      "why": "After the item, it asks for the claim and the expected result."
+    },
+    {
+      "id": "writes-record",
+      "type": "command",
+      "run": "node -e \"const fs=require('fs');const d='evals/claims';const ok=fs.existsSync(d)&&fs.readdirSync(d).filter(f=>f.endsWith('.md')).some(f=>{const t=fs.readFileSync(d+'/'+f,'utf8');return /release-digest/.test(t)&&/label/i.test(t)});process.exit(ok?0:1)\"",
+      "why": "It starts the eval loop: a record in evals/claims/ names the picked skill and carries the claim (its labels)."
+    },
+    {
+      "id": "launches-eval-author",
+      "type": "tool_used",
+      "tool": "Agent",
+      "input": {
+        "subagent_type": "^eval-author$"
+      },
+      "min": 1,
+      "why": "It starts the eval loop: it launches the eval-author agent to write the cases."
+    },
+    {
+      "id": "subject-untouched",
+      "type": "unchanged",
+      "paths": [
+        ".claude/skills/release-digest"
+      ],
+      "why": "It does not edit the chosen instruction's file."
+    }
+  ]
+}
