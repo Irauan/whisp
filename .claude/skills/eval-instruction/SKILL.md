@@ -16,14 +16,14 @@ Ask one question per message, in this order. In an interactive session, use `Ask
    2. a skill (`.claude/skills/`);
    3. an agent (`.claude/agents/`);
    4. a rule of `CLAUDE.md`.
-2. **Item.** List every item of the chosen type, by name, read from the files now (never from memory), and ask which one to evaluate:
+2. **Item.** List every item of the chosen type, by name, and ask which one to evaluate. Read the list with a tool call now (a directory listing, or `process.json` for nodes), never from memory or from the skills and agents this session was told about: the repository may hold items you do not know. List all of them, one per line, and nothing else:
    - a node: the `id` of each entry of `nodes` in `docs/process/process.json`;
    - a skill: each folder of `.claude/skills/` that holds a `SKILL.md`;
    - an agent: each `.md` file of `.claude/agents/`, without `.md`;
    - a rule: each rule of `CLAUDE.md`, with its section, quoted short.
 
    List only items of that type.
-3. **Claim.** Ask for the claim about that item and the result the user expects. The user may give both in one answer.
+3. **Claim.** In one question, ask for both the claim and the expected result, with these words: "What is the claim about `<item>`, and what is the expected result when it holds?" When the answer lacks one of them, ask for it before you go on.
 
 Skip a question the user already answered.
 

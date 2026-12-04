@@ -17,7 +17,7 @@ Ask one question per message, in this order. In an interactive session, use `Ask
    3. an agent (`.claude/agents/`);
    4. a rule of `CLAUDE.md`.
 2. **Name.** What the new instruction is called: a lowercase id with hyphens, such as `release-notes`. Check that no instruction of that type has this name yet; if one does, say so and ask again, or offer `/change-instruction`.
-3. **Claim.** Ask for the claim (what the new instruction should do, or which requests should pick it) and the result the user expects. The user may give both in one answer.
+3. **Claim.** In one question, ask for both the claim and the expected result, with these words: "What is the claim about `<name>` (what it should do, or which requests should pick it), and what is the expected result when it holds?" When the answer lacks one of them, ask for it before you go on.
 
 Skip a question the user already answered.
 
