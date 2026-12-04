@@ -1,0 +1,142 @@
+{
+  "run_id": "20261204-144603-regress-b-new-instruction",
+  "engine": 3,
+  "source": {
+    "ref": "HEAD",
+    "sha": "bf744811572316490b4f0900eebf09d190796c9c"
+  },
+  "started": "2026-12-04T14:46:03.881Z",
+  "finished": "2026-12-04T14:46:39.439Z",
+  "cases": [
+    {
+      "id": "skills/new-instruction/new-instruction-asks-b",
+      "subject": {
+        "kind": "skill",
+        "id": "new-instruction"
+      },
+      "lock": "d857dab1c7f9f0fe1fe84585b0514d23f8ef2656ead8b37ee5e09f344a2031ec",
+      "role": "starting-session",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "subject": "79372846c150",
+        "role": null,
+        "process": "95f43adbf6d0"
+      },
+      "status": "pass",
+      "passes": 1,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "starting-session",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "79372846c150",
+            "role": null,
+            "process": "95f43adbf6d0"
+          },
+          "checks": [
+            {
+              "id": "asks-type",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "asks-name",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "asks-claim",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "record-written",
+              "type": "glob_count",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "record-names-subject-and-claim",
+              "type": "command",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "launches-eval-author",
+              "type": "tool_used",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-agent-before-red",
+              "type": "file_absent",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "answers",
+              "type": "answers",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [
+              "evals/claims/dependency-auditor-advisory-upgrades.md"
+            ],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 28,
+            "output": 2946,
+            "cache_read": 261727,
+            "cache_write": 16659,
+            "thinking": 377
+          },
+          "cost_usd": 0.59044479,
+          "turns": 10,
+          "answered": 3,
+          "duration_ms": 31877
+        }
+      ],
+      "totals": {
+        "runs": 1,
+        "passes": 1,
+        "cost_usd": 0.5904,
+        "tokens": {
+          "input": 28,
+          "output": 2946,
+          "cache_read": 261727,
+          "cache_write": 16659,
+          "thinking": 377
+        }
+      }
+    }
+  ],
+  "totals": {
+    "runs": 1,
+    "passes": 1,
+    "cost_usd": 0.5904,
+    "tokens": {
+      "input": 28,
+      "output": 2946,
+      "cache_read": 261727,
+      "cache_write": 16659,
+      "thinking": 377
+    }
+  }
+}
