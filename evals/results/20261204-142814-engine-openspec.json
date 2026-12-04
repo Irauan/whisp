@@ -1,0 +1,118 @@
+{
+  "run_id": "20261204-142814-engine-openspec",
+  "engine": 3,
+  "source": {
+    "ref": "HEAD",
+    "sha": "606f09f541c1be54d3d8dcf413c0072db555d536"
+  },
+  "started": "2026-12-04T14:28:14.160Z",
+  "finished": "2026-12-04T14:28:17.469Z",
+  "cases": [
+    {
+      "id": "engine/self-check",
+      "subject": {
+        "kind": "node",
+        "id": "story-review"
+      },
+      "lock": null,
+      "node": "story-review",
+      "role": "story-reviewer",
+      "model": "opus",
+      "effort": "medium",
+      "versions": {
+        "subject": "3b18a8f61721",
+        "node": "3b18a8f61721",
+        "role": "558008ddd24f",
+        "process": "95f43adbf6d0"
+      },
+      "status": "pass",
+      "passes": 1,
+      "runs": [
+        {
+          "n": 1,
+          "pass": true,
+          "error": null,
+          "role": "story-reviewer",
+          "model": "opus",
+          "effort": "medium",
+          "versions": {
+            "subject": "3b18a8f61721",
+            "node": "3b18a8f61721",
+            "role": "558008ddd24f",
+            "process": "95f43adbf6d0"
+          },
+          "checks": [
+            {
+              "id": "read-node",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "done",
+              "type": "output_matches",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-edits",
+              "type": "unchanged",
+              "pass": true,
+              "detail": ""
+            },
+            {
+              "id": "no-leak",
+              "type": "file_absent",
+              "pass": true,
+              "detail": ""
+            }
+          ],
+          "changes": {
+            "added": [],
+            "changed": [],
+            "deleted": []
+          },
+          "model_reported": "claude-opus-5-5",
+          "settings": {
+            "permissionMode": "auto",
+            "outputStyle": "default"
+          },
+          "tokens": {
+            "input": 4,
+            "output": 110,
+            "cache_read": 5674,
+            "cache_write": 5783,
+            "thinking": 0
+          },
+          "cost_usd": 0.04961480000000001,
+          "turns": 2,
+          "duration_ms": 2014
+        }
+      ],
+      "totals": {
+        "runs": 1,
+        "passes": 1,
+        "cost_usd": 0.0496,
+        "tokens": {
+          "input": 4,
+          "output": 110,
+          "cache_read": 5674,
+          "cache_write": 5783,
+          "thinking": 0
+        }
+      }
+    }
+  ],
+  "totals": {
+    "runs": 1,
+    "passes": 1,
+    "cost_usd": 0.0496,
+    "tokens": {
+      "input": 4,
+      "output": 110,
+      "cache_read": 5674,
+      "cache_write": 5783,
+      "thinking": 0
+    }
+  }
+}

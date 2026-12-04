@@ -7,11 +7,13 @@ import { dirname, join, posix, relative, sep } from 'node:path'
 import { hashContent } from '../check-lock.mjs'
 
 /**
- * Never in a snapshot: the cases and results of the evals themselves, and the evidence of past work
- * (reviews, ledgers, retrospectives and metrics name the findings a case may expect).
+ * Never in a snapshot: the cases and results of the evals themselves, the evidence of past work
+ * (reviews, ledgers, retrospectives and metrics name the findings a case may expect), and the specs
+ * (openspec/ describes what an instruction should do: a run that reads it needs no instruction).
  */
 export const LEAKS = [
   'evals',
+  'openspec',
   'docs/milestones',
   'docs/features/*/reviews',
   'docs/features/*/ledger.jsonl',

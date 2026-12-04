@@ -84,13 +84,14 @@ describe('eval snapshot', () => {
       'docs/features/x/reviews/s1.json': '{}',
       'docs/features/x/brief.md': 'brief',
       'evals/cases/a/case.json': '{}',
+      'openspec/changes/c/specs/s/spec.md': 'the answer',
       'node_modules/x/index.js': '',
       '.claude/settings.local.json': '{}'
     })
     const caseDir = folder({ 'idea.md': 'my idea' })
     const dest = join(folder({}), 'snap')
     const snap = makeSnapshot({ root: src, source: { dir: src }, dest, kase: { dir: caseDir, files: { 'docs/idea.md': 'idea.md' }, remove: ['docs/features/x/brief.md'], node_modules: false } })
-    expect(snap.removed).toEqual(['docs/features/x/brief.md', 'docs/features/x/reviews', 'docs/milestones', 'evals'])
+    expect(snap.removed).toEqual(['docs/features/x/brief.md', 'docs/features/x/reviews', 'docs/milestones', 'evals', 'openspec'])
     expect(existsSync(join(dest, 'docs/process/process.json'))).toBe(true)
     expect(existsSync(join(dest, 'node_modules'))).toBe(false)
     expect(existsSync(join(dest, '.claude/settings.local.json'))).toBe(false)
