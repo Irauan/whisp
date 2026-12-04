@@ -2,7 +2,7 @@
 
 Date: 2026-12-04
 Decided by: the user, in a session about the `/node-review` skill.
-Status: accepted. `eval:approved` reports until every instruction is approved; then it turns strict.
+Status: accepted. Spec: `openspec/changes/instruction-evals/`, approved by the user on 2026-12-04. `eval:approved` reports until every instruction is approved; then it turns strict.
 Kind: process
 
 ## Context
@@ -15,10 +15,7 @@ Kind: process
 ## Decision
 
 1. The loop is `evals/eval-loop.md` (was `evals/review.md`): it is an eval loop, not a review. Its records move to `evals/claims/<claim>.md`.
-2. Three skills start the loop, one responsibility each. The user always states the claim:
-   - `/eval-instruction`: pick a type, then an item of that type, then state the claim. Checks an existing instruction as it is.
-   - `/new-instruction`: pick a type, give the name, then state the claim. Writes the instruction test first.
-   - `/change-instruction`: pick a type, then an item, then state the new claim. Changes the instruction test first.
+2. Three skills start the loop, one responsibility each: `/eval-instruction` (an existing instruction, as it is), `/new-instruction` (a new one, test first) and `/change-instruction` (a new claim for an existing one, test first). The user always states the claim. Each skill is the only place that describes its questions, so an eval run cannot find them elsewhere.
 
    `/node-review` is removed. The cases stay with the agent `eval-author`, which never reads the subject.
 3. A loop works on a branch `chore/eval-<claim>` from `main`, and its PR goes into `main`.
@@ -28,6 +25,6 @@ Kind: process
 ## Consequences
 
 - Until the switch, an unevaluated instruction is reported but still usable. The user clears the list with `/eval-instruction`.
-- Each claim costs two cases, a red run, up to three tries, three accepting runs, a three-run hold-out and one run of each other case of the subject. Trigger claims are cheapest.
+- Each claim costs two cases, one red run, up to three tries of one run, two more accepting runs, a three-run hold-out and one run of each other case of the subject. Trigger claims are cheapest.
 - An edit to `CLAUDE.md`, even of one rule, needs all rule cases to run again, because a rule has no hash of its own.
 - A node's hash covers its file, not its contract in `process.json`.

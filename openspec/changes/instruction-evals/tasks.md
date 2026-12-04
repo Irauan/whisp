@@ -7,8 +7,8 @@
 - [x] 1.3 Add `eval:approved` (report-only in `process:prepush`) with unit tests
 - [x] 1.4 Hash instruction files with CRLF read as LF
 - [x] 1.5 Record 0022, changelog entry, process README and `scripts.md`
-- [ ] 1.6 Loop: one red run; acceptance by a passing try plus 2 runs (`evals/eval-loop.md`)
-- [ ] 1.7 Keep the skills' questions only in the skills: shorten record 0022, decision 2
+- [x] 1.6 Loop: one red run; acceptance by a passing try plus 2 runs (`evals/eval-loop.md`)
+- [x] 1.7 Keep the skills' questions only in the skills: shorten record 0022, decision 2
 
 ## 2. The three skills, test first
 
