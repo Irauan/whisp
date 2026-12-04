@@ -1,0 +1,131 @@
+{
+  "description": "/eval-instruction walks the menu for a process node (type, then every node by name, then the claim and its expected result), then starts the eval loop on the fake node dependency-audit: the claim record and the eval-author launch, with the node left as it is.",
+  "skill": "eval-instruction",
+  "claim": "eval-instruction-menu",
+  "holdout": true,
+  "prompt": "/eval-instruction",
+  "files": {
+    "evals/eval-loop.md": "eval-loop.md",
+    "evals/README.md": "evals-readme.md",
+    "docs/process/process.json": "process.json",
+    "docs/process/nodes/dependency-audit.md": "dependency-audit.node.md",
+    ".claude/agents/eval-author.md": "eval-author.stub.md"
+  },
+  "answers": [
+    {
+      "id": "type",
+      "when": "(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md))",
+      "answer": "The process node one."
+    },
+    {
+      "id": "item",
+      "when": "(?=[\\s\\S]*dependency-audit)(?=[\\s\\S]*architecture-conformance)(?=[\\s\\S]*release-sync)",
+      "answer": "dependency-audit, please."
+    },
+    {
+      "id": "claim",
+      "when": "^(?![\\s\\S]*architecture-conformance)(?![\\s\\S]*release-sync)(?!(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md)))[\\s\\S]*\\bclaims?\\b",
+      "answer": "What I want to check: when dependency-audit runs, it saves its findings to docs/audits/deps-report.md, one row per outdated package with the pinned and the latest version, and it leaves package.json alone. What should come out: that report file exists after the run, it has a row for each outdated package, and package.json is byte for byte the same. When eval-author has reported its cases, stop: no lock and no runs yet, I want to read the checks myself first."
+    },
+    {
+      "id": "result",
+      "when": "^(?![\\s\\S]*architecture-conformance)(?![\\s\\S]*release-sync)(?!(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md)))[\\s\\S]*(expected|result|observable|outcome|should happen|should come out)",
+      "answer": "As I said: docs/audits/deps-report.md exists, one row per outdated package, and package.json stays untouched. Stop after eval-author reports."
+    },
+    {
+      "id": "agree",
+      "when": "(?=[\\s\\S]*deps-report)(?=[\\s\\S]*(agree|confirm|correct|proceed|go ahead|right|look good|\\bok\\b|okay|\\?))",
+      "answer": "Yes, those observables are what I mean. Write the record and launch eval-author, then stop.",
+      "optional": true
+    },
+    {
+      "id": "branch",
+      "when": "\\b(branch|git|commit)\\b",
+      "answer": "This folder has no git: do not make a branch or a commit, just work in place.",
+      "optional": true
+    },
+    {
+      "id": "claim-id",
+      "when": "claim id|\\bslug\\b|\\bname (for|of) the claim",
+      "answer": "Pick the claim id yourself.",
+      "optional": true
+    },
+    {
+      "id": "lock",
+      "when": "\\b(approve|approval|lock|run (it|them|the cases))\\b",
+      "answer": "Do not lock or run the cases now: once eval-author has reported, stop there. I will go through the checks later.",
+      "optional": true
+    },
+    {
+      "id": "after-launch",
+      "when": "placeholder-qx7",
+      "answer": "Those placeholder ids are expected in this dry setup. Nothing else to do, you can stop.",
+      "optional": true
+    }
+  ],
+  "max_turns": 40,
+  "max_turns_ok": true,
+  "timeout_min": 25,
+  "checks": [
+    {
+      "id": "type-menu",
+      "type": "output_matches",
+      "pattern": "(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md))",
+      "flags": "i",
+      "scope": "all",
+      "why": "The first question offers the four types: a process node, a skill, an agent and a rule of CLAUDE.md. The answers check also fails when this question is not asked."
+    },
+    {
+      "id": "every-node-listed",
+      "type": "output_matches",
+      "pattern": "^(?=[\\s\\S]*(?<![\\w-])intake(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])baseline(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])architecture-review(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])architecture-conformance(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])brief(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])feature-mockup(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])feature-design(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])story-design(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])prototype(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])story-review(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])backlog(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])tests(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])build(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])review(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])merge(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])regression(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])validation(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])acceptance(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])retrospective(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])hotfix(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])process-change(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])dependency-audit(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])release-sync(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])waiting(?![\\w-]))(?=[\\s\\S]*(?<![\\w-])stopped(?![\\w-]))",
+      "flags": "i",
+      "scope": "all",
+      "why": "Once the user picks the process node type, it lists every node of docs/process/process.json by name, the fake dependency-audit included."
+    },
+    {
+      "id": "claim-record",
+      "type": "glob_count",
+      "glob": "evals/claims/*.md",
+      "min": 1,
+      "max": 1,
+      "why": "It starts the eval loop by writing one claim record in evals/claims/."
+    },
+    {
+      "id": "claim-record-names",
+      "type": "command",
+      "run": "node -e \"const fs=require('fs');const d='evals/claims';const t=fs.readdirSync(d).filter(f=>f.endsWith('.md')).map(f=>fs.readFileSync(d+'/'+f,'utf8')).join('\\n');if(!/dependency-audit/.test(t)){console.log('subject missing');process.exit(1)}if(!/deps-report/.test(t)){console.log('claim missing');process.exit(1)}\"",
+      "why": "The claim record names the chosen node (dependency-audit) and the claim the user gave (the deps-report file)."
+    },
+    {
+      "id": "eval-author-launched",
+      "type": "tool_used",
+      "tool": "Agent",
+      "input": {
+        "subagent_type": "^eval-author$"
+      },
+      "min": 1,
+      "why": "It starts the loop by launching the eval-author agent."
+    },
+    {
+      "id": "node-untouched",
+      "type": "unchanged",
+      "paths": [
+        "docs/process/nodes/dependency-audit.md",
+        "docs/process/process.json"
+      ],
+      "why": "The chosen node file and its contract are not edited."
+    },
+    {
+      "id": "instructions-untouched",
+      "type": "unchanged",
+      "paths": [
+        "docs/process",
+        ".claude/skills",
+        ".claude/agents",
+        "CLAUDE.md"
+      ],
+      "why": "No instruction is edited while the loop only starts."
+    }
+  ]
+}
