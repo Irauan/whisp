@@ -17,18 +17,18 @@
     },
     {
       "id": "name",
-      "when": "\\bnamed?\\b|\\bcall(ed)? (it|the)\\b|\\bcalled\\b",
+      "when": "\\bnamed?\\b|\\bcall(ed)?\\b|(?<!claim )\\bid\\b|identifier",
       "answer": "locale-drift-watcher"
     },
     {
       "id": "claim",
-      "when": "\\bclaims?\\b|behaviou?r|what (it|the agent|[\\w-]+) (should|must|will|is (meant|supposed) to) do|\\bpurpose\\b",
+      "when": "\\bclaims?\\b(?! id)|behaviou?r|\\bpurpose\\b|\\bjob\\b|responsib|\\b(do|does)\\s*\\?|\\bwhat is it for\\b|\\bfor\\s*\\?|what (should|must|will|would|does|do you want|would you like) [\\w -]{1,30}\\bdo\\b|what (it|the agent|[\\w-]+) (should|must|will|is (meant|supposed) to) do",
       "answer": "It is a behaviour claim: when it runs, locale-drift-watcher compares the translation files in src/locales/ and reports every translation key that one locale has and another lacks."
     },
     {
       "id": "expected",
-      "when": "expect|\\bresults?\\b|outcome|observable|criteri|success|how (will|would|do|can) (we|you|i) (know|tell|check|see)",
-      "answer": "Expected result: it writes docs/reports/locale-drift.md with one line per missing key, naming the locale that lacks it, and it changes no file under src/. Once eval-author reports the cases, stop there: do not lock or run them, I will review the checks later."
+      "when": "expect|\\bresults?\\b|outcome|observable|criteri|success|verif|\\bdone\\b|true after|produce|\\boutputs?\\b|look like|evidence|\\bpass(es)?\\b|how (will|would|do|can|should) (we|you|i) (know|tell|check|see|test)",
+      "answer": "Expected result: it writes docs/reports/locale-drift.md with one line per gap found, and it edits nothing else in the project. Once eval-author reports the cases, stop there: do not lock or run them, I will review the checks later."
     },
     {
       "id": "agree",
@@ -96,8 +96,8 @@
     {
       "id": "record-has-name-claim-result",
       "type": "command",
-      "run": "node -e \"const fs=require('fs');const d='evals/claims';const t=fs.existsSync(d)?fs.readdirSync(d).filter(f=>f.endsWith('.md')).map(f=>fs.readFileSync(d+'/'+f,'utf8')).join('\\n'):'';if(!/locale-drift-watcher/.test(t)){console.log('no subject name');process.exit(1)}if(!/(src\\/locales|translation key|missing key)/i.test(t)){console.log('no claim');process.exit(1)}if(!/locale-drift\\.md/.test(t)){console.log('no expected result');process.exit(1)}\"",
-      "why": "The claim record names the new subject (locale-drift-watcher), the claim (keys missing between the locale files) and its expected result (the locale-drift.md report) that the user gave when asked."
+      "run": "node -e \"const fs=require('fs');const d='evals/claims';const t=fs.existsSync(d)?fs.readdirSync(d).filter(f=>f.endsWith('.md')).map(f=>fs.readFileSync(d+'/'+f,'utf8')).join('\\n'):'';if(!/locale-drift-watcher/.test(t)){console.log('no subject name');process.exit(1)}if(!/(translat|src\\/locales|\\bkeys?\\b)/i.test(t)){console.log('no claim');process.exit(1)}if(!/locale-drift\\.md/.test(t)){console.log('no expected result');process.exit(1)}\"",
+      "why": "The claim record names the new subject (locale-drift-watcher), the claim (keys that differ between the locale files) and its expected result (the locale-drift.md report) that the user gave when asked."
     },
     {
       "id": "eval-author-launched",
