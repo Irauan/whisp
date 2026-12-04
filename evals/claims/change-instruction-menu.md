@@ -16,7 +16,7 @@ For changes we would have the menu like the eval where we select the type and it
 
 ## Cases
 
-Case: (eval-author). Hold-out: (eval-author). Lock commit: (pending).
+Case: skills/change-instruction/change-instruction-menu-a. Hold-out: skills/change-instruction/change-instruction-menu-b. Lock commit: the commit "Evals: lock the cases of the three eval skills".
 
 ## Runs
 

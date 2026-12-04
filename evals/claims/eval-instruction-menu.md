@@ -16,7 +16,7 @@ To execute it against existing instructions we could have a menu that would list
 
 ## Cases
 
-Case: (eval-author). Hold-out: (eval-author). Lock commit: (pending).
+Case: skills/eval-instruction/eval-instruction-menu-a. Hold-out: skills/eval-instruction/eval-instruction-menu-b. Lock commit: the commit "Evals: lock the cases of the three eval skills".
 
 ## Runs
 

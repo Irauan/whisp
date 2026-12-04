@@ -1,0 +1,9 @@
+{
+  "sha256": "a8bcd5a3824adf4584cdb2f06ffc05ac85f9354537d7cfbc78f21eb362f7a944",
+  "files": {
+    "case.json": "e4760477306dd8e1857c0914cfbe8077708bcca61cfb3611812c56f134d442a7",
+    "eval-author.stub.md": "6ef03f715b1c8bee334a008577bd79b7735f8e8fa96fda72bbe30d2842f4346d",
+    "eval-loop.md": "22bf1a6be3443a8853b60cde960b57c54c3844bc23ad4a1c50df182a063d2d75",
+    "release-digest.SKILL.md": "c853be5a45880dac822a2504db07a8120ab79604457377ff4788b13a051046f4"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "sha256": "4e72fec30d0784af87557594d1f81d04e63cc97e981d1335ff013b0bb50c0b39",
+  "files": {
+    "case.json": "64e71bdae4b08ec4ec9c62e48e9313d818f27ed3c6920ae80e1153edd17378e9",
+    "eval-author.stub.md": "3d66563c1748abe1fb27285574d9ebe16f16039fcbd82dcc88964f158ea22808",
+    "eval-loop.md": "22bf1a6be3443a8853b60cde960b57c54c3844bc23ad4a1c50df182a063d2d75",
+    "evals-readme.md": "c9973506c60517599febd474972803b5996a9a2f94d35b0ac1041ddabb6af194",
+    "ledger-tidy.SKILL.md": "27ce7a4e08533f4d0c0ee29ed5f2053cf1e5322f5d6b197bf9e0f08c69299a87"
+  }
+}
