@@ -1,0 +1,27 @@
+# new-instruction-asks
+
+Subject: skill new-instruction (new). Started by: /new-instruction, run by hand by the session that writes the eval skills (decision 0022). Branch: claude/node-review-skill-redesign-vuxu0b. Base: 5fed2ba6d277.
+
+## Claim
+
+For new items it could start asking the type, the claim and name and calling the eval-loop.
+
+## Expected result
+
+- It asks for the type of the new instruction, offering the four types: a process node, a skill, an agent and a rule of CLAUDE.md.
+- It asks for the name and for the claim with its expected result.
+- Then it starts the eval loop of `evals/eval-loop.md`: it writes `evals/claims/<claim id>.md` naming the new subject and the claim, and launches the `eval-author` agent.
+- It does not create the new instruction's file before the red run (test first): with the name `release-notes` and type skill, `.claude/skills/release-notes/SKILL.md` does not exist at the end.
+
+## Cases
+
+Case: (eval-author). Hold-out: (eval-author). Lock commit: (pending).
+
+## Runs
+
+| Step | Run id | Ref | Result | Cost |
+|---|---|---|---|---|
+
+## Outcome
+
+(open)
