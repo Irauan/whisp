@@ -131,6 +131,12 @@ describe('merge:guard', () => {
 })
 
 describe('process:prepush', () => {
+  it('reports the approved instructions after the test-first check, before the unit tests', () => {
+    const names = steps(null).map(([, a]: [string, string[]]) => a.join(' '))
+    expect(names.indexOf('run -s eval:approved')).toBeGreaterThan(names.indexOf('run -s eval:first'))
+    expect(names.indexOf('run -s eval:approved')).toBeLessThan(names.findIndex((n: string) => n.startsWith('test')))
+  })
+
   it('checks that new instructions came test first, before the unit tests, against the base when given', () => {
     const names = steps(null).map(([, a]: [string, string[]]) => a.join(' '))
     expect(names.indexOf('run -s eval:first')).toBeGreaterThan(names.indexOf('run -s process:check'))

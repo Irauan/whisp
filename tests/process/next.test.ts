@@ -114,7 +114,7 @@ describe('process:next status', () => {
 
 describe('process skills', () => {
   const ROOT = join(__dirname, '..', '..')
-  const skills = ['next', 'new-feature', 'architecture', 'architecture-review', 'node-review']
+  const skills = ['next', 'new-feature', 'architecture', 'architecture-review']
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> }
 
   it('name only npm scripts and process files that exist', () => {

@@ -6,7 +6,7 @@ Principle: automated evidence replaces the user's attention. The user owns the s
 
 ## Start here
 
-The user starts work with a skill, never a node id: `/new-feature` (an idea or an old milestone), `/next` (where things stand and the next step), `/architecture` (design or redefine it) and `/architecture-review` (judge the documents or measure the code). `/next` reads `npm run process:next`.
+The user starts work with a skill, never a node id: `/new-feature` (an idea or an old milestone), `/next` (where things stand and the next step), `/architecture` (design or redefine it), `/architecture-review` (judge the documents or measure the code), and, for the instructions themselves, `/eval-instruction`, `/new-instruction` and `/change-instruction` (`evals/eval-loop.md`). `/next` reads `npm run process:next`.
 
 ## The model
 

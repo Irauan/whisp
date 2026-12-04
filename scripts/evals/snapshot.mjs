@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, globSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs'
 import { dirname, join, posix, relative, sep } from 'node:path'
+import { hashContent } from '../check-lock.mjs'
 
 /**
  * Never in a snapshot: the cases and results of the evals themselves, and the evidence of past work
@@ -114,8 +115,11 @@ export function diff(before, after) {
   return { added, changed, deleted }
 }
 
-/** sha256 of one file of the snapshot (the first 12 hex), or null when it is missing. */
+/**
+ * sha256 of one file of the snapshot (the first 12 hex), or null when it is missing. CRLF reads as LF,
+ * so a Windows checkout and a Linux one give the same hash (eval:approved compares them).
+ */
 export function fileHash(dir, path) {
   const p = join(dir, path)
-  return existsSync(p) ? createHash('sha256').update(readFileSync(p)).digest('hex').slice(0, 12) : null
+  return existsSync(p) ? hashContent(readFileSync(p)).slice(0, 12) : null
 }

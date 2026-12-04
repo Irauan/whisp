@@ -51,7 +51,7 @@ One folder per case. The id is the folder under `evals/cases`:
 | Field | Meaning |
 |---|---|
 | `node`, `skill`, `agent` or `rule` | The subject: exactly one. A node runs as its owner in `process.json`. A skill (`.claude/skills/<name>/SKILL.md`) and a rule of `CLAUDE.md` (a slug you choose) run as the starting session. An agent (`.claude/agents/<name>.md`) runs as itself, with its row in `process.json` when it has one, else with its own frontmatter; its file must exist when it runs as itself. `role` runs any subject as that role. |
-| `claim`, `holdout` | The node review that wrote the case (`evals/reviews/<claim>.md`), and whether it is the hold-out. See `evals/review.md`. |
+| `claim`, `holdout` | The eval loop that wrote the case (`evals/claims/<claim>.md`), and whether it is the hold-out. See `evals/eval-loop.md`. Only a case with a `claim` approves its subject. |
 | `prompt` or `prompt_file` | What the role receives. For the starting session, a skill works: `/new-feature ...`. |
 | `files` | Files to add to the snapshot: snapshot path → file in the case folder. Fake data only. |
 | `remove` | More paths or globs to remove from the snapshot. |
@@ -118,7 +118,7 @@ Each answer is used once, so the list also caps the turns. These two failures ap
 
 ## Lock
 
-`npm run eval:lock -- <case id> ...` writes `lock.json` in each case folder: the hash of every file of the case. `npm run eval` refuses a locked case whose files changed. `npm run eval:lock` checks every lock; `--since <commit>` also fails when anything under `evals/cases` or `scripts/evals` changed since that commit. A locked case changes only on the user's approval, with a new lock. The node review (`evals/review.md`, skill `/node-review`) locks its cases before it fixes the node.
+`npm run eval:lock -- <case id> ...` writes `lock.json` in each case folder: the hash of every file of the case. `npm run eval` refuses a locked case whose files changed. `npm run eval:lock` checks every lock; `--since <commit>` also fails when anything under `evals/cases` or `scripts/evals` changed since that commit. A locked case changes only on the user's approval, with a new lock. The eval loop (`evals/eval-loop.md`, skills `/eval-instruction`, `/new-instruction` and `/change-instruction`) locks its cases before it fixes or writes the instruction.
 
 ## Test first
 
@@ -129,6 +129,17 @@ Each answer is used once, so the list also caps the turns. These two failures ap
 
 The evidence is content, not commits: a squash or a rebase keeps it. Each result records the `lock` of each case for this.
 
-A new rule of `CLAUDE.md` is not checked: the loop in `evals/review.md` still applies to it.
+A new rule of `CLAUDE.md` is not checked: the loop in `evals/eval-loop.md` still applies to it.
+
+## Approved instructions
+
+`npm run eval:approved` (a step of `process:prepush`) lists every instruction and whether it is approved: the skills, the agents, the nodes of `process.json`, and `CLAUDE.md` as one item for its rules. An instruction is approved when:
+
+1. it has at least one locked case with a `claim` whose subject it is (for `CLAUDE.md`, any rule case), its lock unbroken;
+2. each such case has a result in `evals/results/` with the same `lock` hash, every run passed, and every run recorded the current hash of the instruction (`versions.subject`).
+
+The hash is the first 12 hex digits of the SHA-256 of the file, with CRLF read as LF, so Windows and Linux checkouts agree. Any edit to the file needs its cases to pass again; an edit to `CLAUDE.md` needs every rule case to pass again. The engine cases in `evals/cases/engine/` have no claim and approve nothing.
+
+Without `--strict` it reports and exits 0. With `--strict` it exits 1 when one instruction is not approved. `process:prepush` runs it without `--strict` until every instruction is approved; then one commit adds `--strict` (decision 0022).
 
 `evals/cases/engine/self-check` checks the engine itself: run it after a change to `scripts/evals/`.
