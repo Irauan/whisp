@@ -1,0 +1,11 @@
+{
+  "sha256": "704287da09ace6714f1cfd1d05f9e07174283106ee68c1d42811503a97ae0777",
+  "files": {
+    "case.json": "a803a699a585f6502545357b44128e1e5bf3dfc5fa7bc35341e6460d5f34cfee",
+    "dependency-audit.node.md": "2da2570129991640166b871902650eff90db149337787f4b8efed9883c59ca6e",
+    "eval-author.stub.md": "e293946bea1e61d4167246d61a5364b2fdf6fa525ce81ac204fb0490030ccf01",
+    "eval-loop.md": "e9ca4bdf5c43e92d9e4f299b06b7c6308d733ee9ea9a7769e4b9fa6d27740666",
+    "evals-readme.md": "c9973506c60517599febd474972803b5996a9a2f94d35b0ac1041ddabb6af194",
+    "process.json": "4d9eae0c4be8b165155e2ef269fb67084f66cdd6fe4aed0b6a1a41f49f1c77fe"
+  }
+}

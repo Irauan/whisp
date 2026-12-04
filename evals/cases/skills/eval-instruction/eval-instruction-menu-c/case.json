@@ -24,13 +24,13 @@
     },
     {
       "id": "claim",
-      "when": "^(?![\\s\\S]*architecture-conformance)(?![\\s\\S]*release-sync)(?!(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md)))[\\s\\S]*\\bclaims?\\b",
-      "answer": "What I want to check: when dependency-audit runs, it saves its findings to docs/audits/deps-report.md, one row per outdated package with the pinned and the latest version, and it leaves package.json alone. What should come out: that report file exists after the run, it has a row for each outdated package, and package.json is byte for byte the same. When eval-author has reported its cases, stop: no lock and no runs yet, I want to read the checks myself first."
+      "when": "^(?![\\s\\S]*architecture-conformance)(?![\\s\\S]*release-sync)(?!(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md)))[\\s\\S]*(\\bclaims?\\b|verify|should|behav|check)",
+      "answer": "What I want to check: when dependency-audit runs, it saves its findings to docs/audits/deps-report.md, one row per outdated package with its pinned and its latest version, and it leaves package.json alone. When eval-author has reported its cases, stop: no lock and no runs yet, I want to read the checks myself first."
     },
     {
       "id": "result",
-      "when": "^(?![\\s\\S]*architecture-conformance)(?![\\s\\S]*release-sync)(?!(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md)))[\\s\\S]*(expected|result|observable|outcome|should happen|should come out)",
-      "answer": "As I said: docs/audits/deps-report.md exists, one row per outdated package, and package.json stays untouched. Stop after eval-author reports."
+      "when": "^(?![\\s\\S]*architecture-conformance)(?![\\s\\S]*release-sync)(?!(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md)))(?![\\s\\S]*placeholder-qx7)[\\s\\S]*(expected|result|observable|outcome|should happen|should come out)",
+      "answer": "What should come out: after the run, docs/audits/deps-report.md exists with one row for each outdated package, and package.json is byte for byte the same as before."
     },
     {
       "id": "agree",
