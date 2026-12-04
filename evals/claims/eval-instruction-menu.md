@@ -22,7 +22,11 @@ Case: skills/eval-instruction/eval-instruction-menu-a. Hold-out: skills/eval-ins
 
 | Step | Run id | Ref | Result | Cost |
 |---|---|---|---|---|
+| red | 20261204-111508-red-eval | 99c10af | 1/3, fails on claim checks | $2.00 |
+| try 1 | try-1-eval-instruction | working tree | 1/1 | $0.68 |
+| accept | accept-eval-instruction | working tree | 2/2 | $2.08 |
+| hold-out | holdout-eval-instruction | HEAD | 1/3: fails lists-every-agent, asks-claim-and-result | $1.96 |
 
 ## Outcome
 
-(open)
+Stopped at the hold-out: 1/3. Brought to the user.

@@ -21,7 +21,11 @@ Case: skills/new-instruction/new-instruction-asks-a. Hold-out: skills/new-instru
 
 | Step | Run id | Ref | Result | Cost |
 |---|---|---|---|---|
+| red | 20261204-111510-red-new | 99c10af | 0/3, fails launches-eval-author | $0.96 |
+| try 1 | try-1-new-instruction | working tree | 1/1 | $0.32 |
+| accept | accept-new-instruction | working tree | 2/2 | $0.80 |
+| hold-out | holdout-new-instruction | HEAD | 2/3: fails asks-claim | $0.88 |
 
 ## Outcome
 
-(open)
+Stopped at the hold-out: 2/3. Brought to the user.

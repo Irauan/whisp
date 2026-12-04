@@ -22,7 +22,12 @@ Case: skills/change-instruction/change-instruction-menu-a. Hold-out: skills/chan
 
 | Step | Run id | Ref | Result | Cost |
 |---|---|---|---|---|
+| red | 20261204-111512-red-change | 99c10af | 3/3: broken red, the menu was in record 0022 | $3.03 |
+| red | 20261204-142944-red-change-2 | 923eabe | 0/1, fails asks-type | $0.96 |
+| try 1 | try-1-change-instruction | working tree | 1/1 | $1.24 |
+| accept | accept-change-instruction | working tree | 2/2 | $1.82 |
+| hold-out | holdout-change-instruction | HEAD | 3/3 | $2.95 |
 
 ## Outcome
 
-(open)
+Written: case a and the hold-out pass.
