@@ -1,0 +1,6 @@
+schema: spec-driven
+
+context: |
+  Aether: an Electron, React and TypeScript desktop workspace for agent sessions.
+  Its process instructions are nodes (docs/process), skills (.claude/skills), agents (.claude/agents) and rules of CLAUDE.md.
+  The eval engine (evals/README.md) runs an instruction headless on a snapshot of the repository and grades it.
