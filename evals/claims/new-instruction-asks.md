@@ -25,7 +25,11 @@ Case: skills/new-instruction/new-instruction-asks-a. Hold-out: skills/new-instru
 | try 1 | try-1-new-instruction | working tree | 1/1 | $0.32 |
 | accept | accept-new-instruction | working tree | 2/2 | $0.80 |
 | hold-out | holdout-new-instruction | HEAD | 2/3: fails asks-claim | $0.88 |
+| try 2 | try-2-new-instruction | working tree | 1/1 after the fix | $0.32 |
+| accept | accept-2-new-instruction | HEAD | 2/2 | $0.75 |
+| hold-out | holdout-c-new-instruction | HEAD | 3/3 (new hold-out -c) | $2.71 |
+| regression | regress-b-new-instruction | HEAD | 1/1 (old hold-out -b) | $0.59 |
 
 ## Outcome
 
-Stopped at the hold-out: 2/3. Brought to the user.
+Written. The first hold-out (-b) failed 2/3; the user chose a fix and a fresh hold-out. After the fix: case a 3/3, hold-out -c 3/3, -b 1/1. Approved by eval:approved.

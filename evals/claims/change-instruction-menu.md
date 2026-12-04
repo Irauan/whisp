@@ -30,4 +30,4 @@ Case: skills/change-instruction/change-instruction-menu-a. Hold-out: skills/chan
 
 ## Outcome
 
-Written: case a and the hold-out pass.
+Written: case a 3/3 and the hold-out 3/3. Approved by eval:approved.

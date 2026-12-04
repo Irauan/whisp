@@ -26,7 +26,11 @@ Case: skills/eval-instruction/eval-instruction-menu-a. Hold-out: skills/eval-ins
 | try 1 | try-1-eval-instruction | working tree | 1/1 | $0.68 |
 | accept | accept-eval-instruction | working tree | 2/2 | $2.08 |
 | hold-out | holdout-eval-instruction | HEAD | 1/3: fails lists-every-agent, asks-claim-and-result | $1.96 |
+| try 2 | try-2-eval-instruction | working tree | 1/1 after the fix | $1.11 |
+| accept | accept-2-eval-instruction | HEAD | 2/2 | $2.18 |
+| hold-out | holdout-c-eval-instruction | HEAD | 3/3 (new hold-out -c) | $3.28 |
+| regression | regress-b-eval-instruction | HEAD | 1/1 (old hold-out -b) | $1.11 |
 
 ## Outcome
 
-Stopped at the hold-out: 1/3. Brought to the user.
+Written. The first hold-out (-b) failed 1/3; the user chose a fix and a fresh hold-out. After the fix: case a 3/3, hold-out -c 3/3, -b 1/1. Approved by eval:approved.

@@ -15,14 +15,14 @@
 - [x] 2.1 Claim records for `/eval-instruction`, `/new-instruction`, `/change-instruction`
 - [x] 2.2 Cases by `eval-author`, approved by the user and locked
 - [x] 2.3 Red runs: `/new-instruction` and `/eval-instruction` failed on the claim; `/change-instruction` passed (broken red, see design 3)
-- [ ] 2.4 After 1.7, on the new lock commit b1d1c3ef7190 (openspec/ left out of the snapshot), run the `/change-instruction` red once again
-- [ ] 2.5 Write the three skills; tries of 1 run, then 2 more runs
-- [ ] 2.6 Hold-outs (3 runs each) and the other skills' trigger cases (1 run)
+- [x] 2.4 After 1.7, on the new lock commit b1d1c3ef7190 (openspec/ left out of the snapshot), run the `/change-instruction` red once again
+- [x] 2.5 Write the three skills; tries of 1 run, then 2 more runs
+- [x] 2.6 Hold-outs (3 runs each). /eval-instruction and /new-instruction failed theirs; after a fix, fresh hold-outs (-c) passed 3/3 and the old ones 1/1. No other skill has trigger cases yet
 - [ ] 2.7 Trigger claims for the three skills (the `Trigger` requirements), each through the loop
 
 ## 3. Close
 
-- [ ] 3.1 `eval:lock --since <lock commit>`, `eval:first`, `process:prepush`
-- [ ] 3.2 Pull request into `main` (or what the user decides)
+- [x] 3.1 `eval:lock --since <lock commit>`, `eval:first`, `process:prepush`
+- [x] 3.2 Pull request into `main`, for the user to merge
 - [ ] 3.3 Evaluate the other 33 instructions with `/eval-instruction`, then turn on `--strict`
 - [ ] 3.4 Archive this change into `openspec/specs/`
