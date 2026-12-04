@@ -15,7 +15,7 @@
 - [x] 2.1 Claim records for `/eval-instruction`, `/new-instruction`, `/change-instruction`
 - [x] 2.2 Cases by `eval-author`, approved by the user and locked
 - [x] 2.3 Red runs: `/new-instruction` and `/eval-instruction` failed on the claim; `/change-instruction` passed (broken red, see design 3)
-- [ ] 2.4 After 1.7, run the `/change-instruction` red once again
+- [ ] 2.4 After 1.7, on the new lock commit b1d1c3ef7190 (openspec/ left out of the snapshot), run the `/change-instruction` red once again
 - [ ] 2.5 Write the three skills; tries of 1 run, then 2 more runs
 - [ ] 2.6 Hold-outs (3 runs each) and the other skills' trigger cases (1 run)
 - [ ] 2.7 Trigger claims for the three skills (the `Trigger` requirements), each through the loop

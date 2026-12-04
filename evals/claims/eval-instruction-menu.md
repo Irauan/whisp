@@ -16,7 +16,7 @@ To execute it against existing instructions we could have a menu that would list
 
 ## Cases
 
-Case: skills/eval-instruction/eval-instruction-menu-a. Hold-out: skills/eval-instruction/eval-instruction-menu-b. Lock commit: the commit "Evals: lock the cases of the three eval skills".
+Case: skills/eval-instruction/eval-instruction-menu-a. Hold-out: skills/eval-instruction/eval-instruction-menu-b. Lock commit: b1d1c3ef7190 (was 99c10afbd4c9, before openspec/ left the snapshot).
 
 ## Runs
 

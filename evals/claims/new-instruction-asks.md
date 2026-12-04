@@ -15,7 +15,7 @@ For new items it could start asking the type, the claim and name and calling the
 
 ## Cases
 
-Case: skills/new-instruction/new-instruction-asks-a. Hold-out: skills/new-instruction/new-instruction-asks-b. Lock commit: the commit "Evals: lock the cases of the three eval skills".
+Case: skills/new-instruction/new-instruction-asks-a. Hold-out: skills/new-instruction/new-instruction-asks-b. Lock commit: b1d1c3ef7190 (was 99c10afbd4c9, before openspec/ left the snapshot).
 
 ## Runs
 

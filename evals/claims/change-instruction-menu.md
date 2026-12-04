@@ -16,7 +16,7 @@ For changes we would have the menu like the eval where we select the type and it
 
 ## Cases
 
-Case: skills/change-instruction/change-instruction-menu-a. Hold-out: skills/change-instruction/change-instruction-menu-b. Lock commit: the commit "Evals: lock the cases of the three eval skills".
+Case: skills/change-instruction/change-instruction-menu-a. Hold-out: skills/change-instruction/change-instruction-menu-b. Lock commit: b1d1c3ef7190 (was 99c10afbd4c9, before openspec/ left the snapshot).
 
 ## Runs
 
