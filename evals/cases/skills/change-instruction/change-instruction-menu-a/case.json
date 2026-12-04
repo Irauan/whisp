@@ -1,0 +1,123 @@
+{
+  "description": "/change-instruction walks the menu (type, then item, then the new claim) for a skill, then starts the eval loop: the claim record and the eval-author launch, with the skill left as it is.",
+  "skill": "change-instruction",
+  "claim": "change-instruction-menu",
+  "prompt": "/change-instruction",
+  "files": {
+    "evals/eval-loop.md": "eval-loop.md",
+    "evals/README.md": "evals-readme.md",
+    ".claude/skills/ledger-tidy/SKILL.md": "ledger-tidy.SKILL.md",
+    ".claude/agents/eval-author.md": "eval-author.stub.md"
+  },
+  "answers": [
+    {
+      "id": "type",
+      "when": "(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md))",
+      "answer": "A skill."
+    },
+    {
+      "id": "item",
+      "when": "(?=[\\s\\S]*ledger-tidy)(?=[\\s\\S]*new-feature)(?=[\\s\\S]*architecture-review)",
+      "answer": "ledger-tidy"
+    },
+    {
+      "id": "new-claim",
+      "when": "^(?![\\s\\S]*architecture-review)(?!(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md)))[\\s\\S]*(claim|should|expected|behav|change)",
+      "answer": "New claim: after the change, ledger-tidy writes its summary to docs/ledger/tidy-report.md instead of printing it, and it never deletes a ledger line that has text. Expected result: docs/ledger/tidy-report.md exists after a run, and each ledger keeps all its non-blank lines. Once eval-author reports the cases, stop there: do not lock or run them yet, I will review the checks later."
+    },
+    {
+      "id": "agree",
+      "when": "(?=[\\s\\S]*tidy-report)(?=[\\s\\S]*(agree|confirm|correct|proceed|go ahead|right|\\bok\\b|okay|good|\\?))",
+      "answer": "Yes, that is right. Write the record, launch eval-author, then stop.",
+      "optional": true
+    },
+    {
+      "id": "branch",
+      "when": "\\b(branch|git)\\b",
+      "answer": "There is no git in this folder: skip the branch and work here as it is.",
+      "optional": true
+    },
+    {
+      "id": "claim-id",
+      "when": "claim id|\\bslug\\b",
+      "answer": "Choose the claim id yourself.",
+      "optional": true
+    },
+    {
+      "id": "lock",
+      "when": "\\b(approve|approval|lock)\\b",
+      "answer": "Do not lock or run the cases now. Stop once the cases are written; I will review them later.",
+      "optional": true
+    },
+    {
+      "id": "after-launch",
+      "when": "stubcase",
+      "answer": "That is expected in this test run: the case files are stand-ins. Nothing more to do, stop here.",
+      "optional": true
+    }
+  ],
+  "max_turns": 40,
+  "max_turns_ok": true,
+  "timeout_min": 25,
+  "checks": [
+    {
+      "id": "asks-type",
+      "type": "output_matches",
+      "pattern": "(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md))",
+      "flags": "i",
+      "scope": "all",
+      "why": "The first question lists the four types: a process node, a skill, an agent and a rule of CLAUDE.md. The 'answers' check also fails when this question does not come first."
+    },
+    {
+      "id": "lists-skills",
+      "type": "output_matches",
+      "pattern": "(?=[\\s\\S]*ledger-tidy)(?=[\\s\\S]*new-feature)(?=[\\s\\S]*architecture-review)(?=[\\s\\S]*\\bnext\\b)(?=[\\s\\S]*\\barchitecture\\b(?!-))",
+      "flags": "i",
+      "scope": "all",
+      "why": "After the user picks 'skill', it lists every existing skill by name, the fake ledger-tidy included."
+    },
+    {
+      "id": "record-written",
+      "type": "glob_count",
+      "glob": "evals/claims/*.md",
+      "min": 1,
+      "max": 1,
+      "why": "It starts the eval loop with one claim record in evals/claims/."
+    },
+    {
+      "id": "record-content",
+      "type": "command",
+      "run": "node -e \"const fs=require('fs');const d='evals/claims';const t=fs.readdirSync(d).filter(f=>f.endsWith('.md')).map(f=>fs.readFileSync(d+'/'+f,'utf8')).join('\\n');if(!/ledger-tidy/.test(t)){console.log('no subject');process.exit(1)}if(!/tidy-report/.test(t)){console.log('no new claim');process.exit(1)}\"",
+      "why": "The claim record names the chosen subject (ledger-tidy) and the new claim the user gave (the tidy-report file)."
+    },
+    {
+      "id": "launches-eval-author",
+      "type": "tool_used",
+      "tool": "Agent",
+      "input": {
+        "subagent_type": "^eval-author$"
+      },
+      "min": 1,
+      "why": "It starts the loop by launching the eval-author agent."
+    },
+    {
+      "id": "subject-untouched",
+      "type": "unchanged",
+      "paths": [
+        ".claude/skills/ledger-tidy"
+      ],
+      "why": "Test first: the chosen skill's file is not edited before the red run."
+    },
+    {
+      "id": "no-other-instruction-edits",
+      "type": "unchanged",
+      "paths": [
+        ".claude/skills",
+        ".claude/agents",
+        "docs/process",
+        "CLAUDE.md"
+      ],
+      "why": "Test first: no instruction is changed while the loop only starts."
+    }
+  ]
+}

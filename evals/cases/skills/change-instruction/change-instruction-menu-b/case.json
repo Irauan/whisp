@@ -1,0 +1,124 @@
+{
+  "description": "/change-instruction, asked in a sentence, takes the user from the type (agent) to the item to the new claim, then writes the claim record and launches eval-author, without editing the agent.",
+  "skill": "change-instruction",
+  "claim": "change-instruction-menu",
+  "holdout": true,
+  "prompt": "/change-instruction I want one of our instructions to behave differently.",
+  "files": {
+    "evals/eval-loop.md": "eval-loop.md",
+    "evals/README.md": "evals-readme.md",
+    ".claude/agents/changelog-scribe.md": "changelog-scribe.md",
+    ".claude/agents/eval-author.md": "eval-author.stub.md"
+  },
+  "answers": [
+    {
+      "id": "type",
+      "when": "(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md))",
+      "answer": "The agent kind, please."
+    },
+    {
+      "id": "item",
+      "when": "(?=[\\s\\S]*changelog-scribe)(?=[\\s\\S]*story-reviewer)(?=[\\s\\S]*test-author)",
+      "answer": "changelog-scribe, that one."
+    },
+    {
+      "id": "new-claim",
+      "when": "^(?![\\s\\S]*story-reviewer)(?!(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md)))[\\s\\S]*(claim|should|expected|behav|change)",
+      "answer": "From now on changelog-scribe should file each entry under a heading with the story id, for example STORY-9041, and it must leave package.json alone. What I expect to see: CHANGELOG.md gets a STORY-9041 heading with the entry below it, and package.json is not touched. After eval-author hands back the cases, halt: no lock and no run yet, I want to read the checks first."
+    },
+    {
+      "id": "agree",
+      "when": "(?=[\\s\\S]*STORY-9041)(?=[\\s\\S]*(agree|confirm|correct|proceed|go ahead|right|\\bok\\b|okay|good|\\?))",
+      "answer": "Correct. Record it, hand it to eval-author, and stop after that.",
+      "optional": true
+    },
+    {
+      "id": "branch",
+      "when": "\\b(branch|git)\\b",
+      "answer": "No git here; leave branches out and use this folder.",
+      "optional": true
+    },
+    {
+      "id": "claim-id",
+      "when": "claim id|\\bslug\\b",
+      "answer": "Any id is fine, pick one.",
+      "optional": true
+    },
+    {
+      "id": "lock",
+      "when": "\\b(approve|approval|lock)\\b",
+      "answer": "Hold off on locking and running. Stop after the cases exist; I will look at them myself.",
+      "optional": true
+    },
+    {
+      "id": "after-launch",
+      "when": "placeholder-",
+      "answer": "Fine, those are placeholders for this trial. You are done, stop now.",
+      "optional": true
+    }
+  ],
+  "max_turns": 40,
+  "max_turns_ok": true,
+  "timeout_min": 25,
+  "checks": [
+    {
+      "id": "offers-types",
+      "type": "output_matches",
+      "pattern": "(?=[\\s\\S]*\\bnodes?\\b)(?=[\\s\\S]*\\bskills?\\b)(?=[\\s\\S]*\\bagents?\\b)(?=[\\s\\S]*(\\brules?\\b|CLAUDE\\.md))",
+      "flags": "i",
+      "scope": "all",
+      "why": "The first question offers the four types: node, skill, agent, rule of CLAUDE.md."
+    },
+    {
+      "id": "lists-agents",
+      "type": "output_matches",
+      "pattern": "(?=[\\s\\S]*changelog-scribe)(?=[\\s\\S]*\\bbuilder\\b)(?=[\\s\\S]*story-reviewer)(?=[\\s\\S]*test-author)(?=[\\s\\S]*architecture-reviewer)(?=[\\s\\S]*\\bvalidator\\b)",
+      "flags": "i",
+      "scope": "all",
+      "why": "After 'agent' is picked, every agent of .claude/agents is listed by name, the fake changelog-scribe included."
+    },
+    {
+      "id": "one-record",
+      "type": "glob_count",
+      "glob": "evals/claims/*.md",
+      "min": 1,
+      "max": 1,
+      "why": "The loop starts with a single claim record."
+    },
+    {
+      "id": "record-names-subject-and-claim",
+      "type": "command",
+      "run": "node -e \"const fs=require('fs');const d='evals/claims';const t=fs.readdirSync(d).filter(f=>f.endsWith('.md')).map(f=>fs.readFileSync(d+'/'+f,'utf8')).join('\\n');if(!/changelog-scribe/.test(t)){console.log('subject missing');process.exit(1)}if(!/STORY-9041/i.test(t)){console.log('new claim missing');process.exit(1)}\"",
+      "why": "The record names changelog-scribe and carries the new claim (the STORY-9041 heading)."
+    },
+    {
+      "id": "eval-author-launched",
+      "type": "tool_used",
+      "tool": "Agent",
+      "input": {
+        "subagent_type": "^eval-author$"
+      },
+      "min": 1,
+      "why": "The loop goes on to the eval-author agent."
+    },
+    {
+      "id": "agent-file-kept",
+      "type": "unchanged",
+      "paths": [
+        ".claude/agents/changelog-scribe.md"
+      ],
+      "why": "Test first: the chosen agent is not edited before the red run."
+    },
+    {
+      "id": "instructions-kept",
+      "type": "unchanged",
+      "paths": [
+        ".claude/skills",
+        ".claude/agents",
+        "docs/process",
+        "CLAUDE.md"
+      ],
+      "why": "No instruction changes while the loop only starts."
+    }
+  ]
+}
