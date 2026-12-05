@@ -1,8 +1,10 @@
-// eval:approved: only evaluated instructions are approved (decision 0022). It lists every skill, agent and
-// node, and CLAUDE.md as one item for its rules, with the current hash of its file. An instruction is
-// approved when it has a locked case with a claim whose subject it is, and each such case has a result in
-// evals/results with the same lock, where every run passed on that same hash (versions.subject). Any edit
-// to the file needs its cases to pass again. Engine cases (no claim) approve nothing.
+// eval:approved: only evaluated instructions are approved (decisions 0022 and 0023). It lists every skill,
+// agent and node, and CLAUDE.md as one item for its rules, with the current hash of its file. An
+// instruction is approved when it has a claims list (evals/claim-lists, see claims.mjs), every claim on it
+// that is not dropped has a locked case whose subject it is, and each such case has a result in
+// evals/results with the same lock, where every run passed on that same hash (versions.subject). A case
+// whose claim is not on the list blocks approval. Any edit to the file needs its cases to pass again.
+// Engine cases (no claim) approve nothing and block nothing.
 //
 //   npm run eval:approved [-- --strict]
 //
@@ -12,6 +14,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { findCases, loadCase, subjectOf } from './case.mjs'
+import { listFile, parseList } from './claims.mjs'
 import { checkCase, LOCK_FILE } from './lock.mjs'
 import { fileHash } from './snapshot.mjs'
 import { repoRoot } from '../process/lib.mjs'
@@ -70,11 +73,23 @@ export function passes(root) {
   return out
 }
 
-/** Why an instruction is not approved on its current hash, or null. */
+/** Why an instruction is not approved on its current hash, or null. Every claim on its list that is not
+ *  dropped needs cases, and every case of a listed claim must pass; a case of an unlisted claim blocks. */
 export function checkInstruction(root, item, cases, pass) {
   const hash = fileHash(root, item.file)
-  const mine = claimCases(cases, item)
-  if (!mine.length) return { hash, why: 'no case with a claim: run /eval-instruction' }
+  const file = listFile(item)
+  if (!existsSync(join(root, file))) return { hash, why: `no claims list: write ${file} with the user (evals/eval-loop.md)` }
+  const { list, error } = parseList(readFileSync(join(root, file), 'utf8'))
+  if (error) return { hash, why: `claims list ${error}: ${file}` }
+  const listed = new Set(list.claims.map((c) => c?.id))
+  const live = list.claims.filter((c) => c?.id && !('dropped' in c)).map((c) => c.id)
+  if (!live.length) return { hash, why: `no claim on the list that is not dropped: ${file}` }
+  const all = claimCases(cases, item)
+  const unlisted = [...new Set(all.filter((c) => !listed.has(c.claim)).map((c) => c.claim))]
+  if (unlisted.length) return { hash, why: `claim(s) not on the list: ${unlisted.join(', ')}` }
+  const untested = live.filter((id) => !all.some((c) => c.claim === id))
+  if (untested.length) return { hash, why: `claim(s) not tested: ${untested.join(', ')}` }
+  const mine = all.filter((c) => live.includes(c.claim))
   const locked = mine.filter((c) => existsSync(join(c.dir, LOCK_FILE)) && !checkCase(c.dir))
   if (locked.length < mine.length) return { hash, why: `case not locked or its lock is broken: ${mine.filter((c) => !locked.includes(c)).map((c) => c.id).join(', ')}` }
   const lockOf = (c) => JSON.parse(readFileSync(join(c.dir, LOCK_FILE), 'utf8')).sha256
