@@ -14,7 +14,9 @@ export function steps(base) {
     ['npm', ['run', '-s', 'process:check']],
     // Test first for instructions: a new skill, agent or node comes after its locked cases and red run.
     ['npm', ['run', '-s', 'eval:first', ...(base ? ['--', '--base', base] : [])]],
-    // Only evaluated instructions are approved (decision 0022). It reports until every instruction is
+    // A claim never leaves a claims list silently: it stays with a dropped reason (decision 0023).
+    ['npm', ['run', '-s', 'eval:claims', ...(base ? ['--', '--base', base] : [])]],
+    // Only evaluated instructions are approved (decisions 0022 and 0023). It reports until every instruction is
     // approved; then one commit adds '--', '--strict' here.
     ['npm', ['run', '-s', 'eval:approved']],
     ['npm', ['test', '--', '--reporter=dot']]

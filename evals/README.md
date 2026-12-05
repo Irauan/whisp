@@ -131,12 +131,34 @@ The evidence is content, not commits: a squash or a rebase keeps it. Each result
 
 A new rule of `CLAUDE.md` is not checked: the loop in `evals/eval-loop.md` still applies to it.
 
+## Claims lists
+
+Each instruction has at most one claims list: every claim the user says it must meet (decision 0023). The user states each claim; never derive one from the instruction's file.
+
+```json
+{
+  "subject": { "kind": "skill", "id": "next" },
+  "claims": [
+    { "id": "next-status", "says": "Asking where the features stand picks /next." },
+    { "id": "next-old", "says": "...", "dropped": "Replaced by next-status, on the user's word, 2026-12-05." }
+  ]
+}
+```
+
+- The file is `evals/claim-lists/<kind>/<id>.json`, `kind` one of `node`, `skill`, `agent`, `rule`. `CLAUDE.md` is `rule/CLAUDE.md.json`, one list for all its rules.
+- `id` is the claim id the cases carry in `claim`, and the name of the loop record `evals/claims/<id>.md`. A listed claim with no case yet is not tested.
+- A claim never leaves a list. To drop it, keep it with `dropped` and the user's reason; it no longer counts.
+
+`npm run eval:claims` (a step of `process:prepush`) fails on a list that does not parse, whose `subject` does not match its path, with a claim without `id` or `says`, an id twice, or `dropped` empty; and on a claim or a list that is on the base (the merge base with `origin/main`, or `--base`) and gone now. It reports a reworded `says` without failing.
+
 ## Approved instructions
 
 `npm run eval:approved` (a step of `process:prepush`) lists every instruction and whether it is approved: the skills, the agents, the nodes of `process.json`, and `CLAUDE.md` as one item for its rules. An instruction is approved when:
 
-1. it has at least one locked case with a `claim` whose subject it is (for `CLAUDE.md`, any rule case), its lock unbroken;
-2. each such case has a result in `evals/results/` with the same `lock` hash, every run passed, and every run recorded the current hash of the instruction (`versions.subject`).
+1. it has a claims list with at least one claim that is not dropped;
+2. every such claim has at least one locked case with that `claim` whose subject it is (for `CLAUDE.md`, a rule case), its lock unbroken;
+3. each such case has a result in `evals/results/` with the same `lock` hash, every run passed, and every run recorded the current hash of the instruction (`versions.subject`);
+4. no case of the instruction has a `claim` that is not on its list.
 
 The hash is the first 12 hex digits of the SHA-256 of the file, with CRLF read as LF, so Windows and Linux checkouts agree. Any edit to the file needs its cases to pass again; an edit to `CLAUDE.md` needs every rule case to pass again. The engine cases in `evals/cases/engine/` have no claim and approve nothing.
 

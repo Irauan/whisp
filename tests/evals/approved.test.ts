@@ -1,5 +1,5 @@
-// eval:approved: an instruction is approved only when every locked case with a claim passed on the current
-// hash of its file (decision 0022). It reports by default and fails with --strict.
+// eval:approved: an instruction is approved only when every claim on its claims list has locked cases that
+// passed on the current hash of its file (decisions 0022 and 0023). It reports by default and fails with --strict.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -48,10 +48,14 @@ function run(root: string, argv: string[] = []) {
 
 const line = (text: string, item: string) => text.split('\n').find((l) => l.startsWith(`eval:approved: ${item} `)) ?? ''
 
-/** A repository whose skill fresh has one locked case with a claim; returns it and the lock. */
+/** A claims list of one subject: each claim is an id, or [id, dropped reason]. */
+const list = (kind: string, id: string, claims: (string | [string, string])[]) =>
+  JSON.stringify({ subject: { kind, id }, claims: claims.map((c) => (Array.isArray(c) ? { id: c[0], says: `${c[0]} says`, dropped: c[1] } : { id: c, says: `${c} says` })) })
+
+/** A repository whose skill fresh lists the claim fresh-picks and has one locked case of it; returns it and the lock. */
 function withCase(extra: object = {}) {
   const r = repo()
-  r.write({ 'evals/cases/skills/fresh/a/case.json': kase({ skill: 'fresh', claim: 'fresh-picks', ...extra }) })
+  r.write({ 'evals/claim-lists/skill/fresh.json': list('skill', 'fresh', ['fresh-picks']), 'evals/cases/skills/fresh/a/case.json': kase({ skill: 'fresh', claim: 'fresh-picks', ...extra }) })
   return { ...r, lock: lockCase(join(r.root, 'evals/cases/skills/fresh/a')).sha256 }
 }
 
@@ -64,7 +68,7 @@ describe('eval:approved', () => {
   it('reports and exits 0 without --strict, and fails with it', () => {
     const r = repo()
     expect(run(r.root)).toMatchObject({ code: 0, text: expect.stringMatching(/0 of 4 instruction\(s\) approved\. Report only/) })
-    expect(run(r.root, ['--strict'])).toMatchObject({ code: 1, text: expect.stringMatching(/no case with a claim/) })
+    expect(run(r.root, ['--strict'])).toMatchObject({ code: 1, text: expect.stringMatching(/no claims list/) })
   })
 
   it('approves an instruction whose locked cases all passed on its current hash', () => {
@@ -101,12 +105,51 @@ describe('eval:approved', () => {
     expect(line(run(r.root).text, 'skill fresh')).toMatch(/no passing result on hash \w+: skills\/fresh\/b$/)
   })
 
-  it('approves CLAUDE.md from its rule cases, on the hash of the whole file', () => {
+  it('approves CLAUDE.md from the cases of its listed rule claims, on the hash of the whole file', () => {
     const r = repo()
-    r.write({ 'evals/cases/rules/signing/a/case.json': kase({ rule: 'signing', claim: 'signing-waits' }) })
+    r.write({ 'evals/claim-lists/rule/CLAUDE.md.json': list('rule', 'CLAUDE.md', ['signing-waits']), 'evals/cases/rules/signing/a/case.json': kase({ rule: 'signing', claim: 'signing-waits' }) })
     const lock = lockCase(join(r.root, 'evals/cases/rules/signing/a')).sha256
     r.write({ 'evals/results/r1.json': result('rules/signing/a', lock, [{ pass: true, subject: fileHash(r.root, 'CLAUDE.md') }]) })
     expect(line(run(r.root).text, 'rule CLAUDE.md')).toMatch(/: approved$/)
+  })
+
+  it('does not approve passing cases without a claims list', () => {
+    const r = withCase()
+    rmSync(join(r.root, 'evals/claim-lists'), { recursive: true })
+    r.write({ 'evals/results/r1.json': result('skills/fresh/a', r.lock, [{ pass: true, subject: fileHash(r.root, '.claude/skills/fresh/SKILL.md') }]) })
+    expect(line(run(r.root).text, 'skill fresh')).toContain('no claims list: write evals/claim-lists/skill/fresh.json')
+  })
+
+  it('needs every listed claim to have passing cases, and names the untested ones', () => {
+    const r = withCase()
+    r.write({ 'evals/claim-lists/skill/fresh.json': list('skill', 'fresh', ['fresh-picks', 'fresh-asks', 'fresh-stops']) })
+    r.write({ 'evals/results/r1.json': result('skills/fresh/a', r.lock, [{ pass: true, subject: fileHash(r.root, '.claude/skills/fresh/SKILL.md') }]) })
+    expect(line(run(r.root).text, 'skill fresh')).toMatch(/not tested: fresh-asks, fresh-stops$/)
+  })
+
+  it('blocks approval while a case has a claim that is not on the list', () => {
+    const r = withCase()
+    const hash = fileHash(r.root, '.claude/skills/fresh/SKILL.md')
+    r.write({ 'evals/cases/skills/fresh/c/case.json': kase({ skill: 'fresh', claim: 'fresh-extra' }) })
+    const lock = lockCase(join(r.root, 'evals/cases/skills/fresh/c')).sha256
+    r.write({ 'evals/results/r1.json': result('skills/fresh/a', r.lock, [{ pass: true, subject: hash }]), 'evals/results/r2.json': result('skills/fresh/c', lock, [{ pass: true, subject: hash }]) })
+    expect(line(run(r.root).text, 'skill fresh')).toMatch(/not on the list: fresh-extra$/)
+  })
+
+  it('does not count dropped claims, and approves nothing when every claim is dropped', () => {
+    const r = withCase()
+    const hash = fileHash(r.root, '.claude/skills/fresh/SKILL.md')
+    r.write({ 'evals/results/r1.json': result('skills/fresh/a', r.lock, [{ pass: true, subject: hash }]) })
+    r.write({ 'evals/claim-lists/skill/fresh.json': list('skill', 'fresh', ['fresh-picks', ['fresh-old', 'Replaced by fresh-picks.']]) })
+    expect(line(run(r.root).text, 'skill fresh')).toMatch(/: approved$/)
+    r.write({ 'evals/claim-lists/skill/fresh.json': list('skill', 'fresh', [['fresh-picks', 'No longer wanted.']]) })
+    expect(line(run(r.root).text, 'skill fresh')).toMatch(/no claim on the list that is not dropped/)
+  })
+
+  it('does not approve from a list that does not parse', () => {
+    const r = withCase()
+    r.write({ 'evals/claim-lists/skill/fresh.json': '{ not json' })
+    expect(line(run(r.root).text, 'skill fresh')).toMatch(/claims list does not parse/)
   })
 
   it('hashes CRLF and LF checkouts alike', () => {

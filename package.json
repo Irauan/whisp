@@ -51,7 +51,8 @@
     "eval": "node scripts/evals/run.mjs",
     "eval:lock": "node scripts/evals/lock.mjs",
     "eval:first": "node scripts/evals/first.mjs",
-    "eval:approved": "node scripts/evals/approved.mjs"
+    "eval:approved": "node scripts/evals/approved.mjs",
+    "eval:claims": "node scripts/evals/claims.mjs"
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "^0.112.0",

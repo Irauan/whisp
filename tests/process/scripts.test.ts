@@ -137,6 +137,13 @@ describe('process:prepush', () => {
     expect(names.indexOf('run -s eval:approved')).toBeLessThan(names.findIndex((n: string) => n.startsWith('test')))
   })
 
+  it('checks the claims lists before the approved instructions, against the base when given', () => {
+    const names = steps(null).map(([, a]: [string, string[]]) => a.join(' '))
+    expect(names.indexOf('run -s eval:claims')).toBeGreaterThan(names.indexOf('run -s eval:first'))
+    expect(names.indexOf('run -s eval:claims')).toBeLessThan(names.indexOf('run -s eval:approved'))
+    expect(steps('origin/release/m9').map(([, a]: [string, string[]]) => a.join(' '))).toContain('run -s eval:claims -- --base origin/release/m9')
+  })
+
   it('checks that new instructions came test first, before the unit tests, against the base when given', () => {
     const names = steps(null).map(([, a]: [string, string[]]) => a.join(' '))
     expect(names.indexOf('run -s eval:first')).toBeGreaterThan(names.indexOf('run -s process:check'))
